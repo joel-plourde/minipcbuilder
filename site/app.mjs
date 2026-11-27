@@ -23,7 +23,7 @@ function update(){
   if(!privateId){try{localStorage.setItem(draftKey,JSON.stringify(build));}catch{tell('Browser storage is unavailable. Export to keep this build.');}}
   render();
 }
-function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';update();location.hash='editor';}
+function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';compare='single';update();location.hash='editor';}
 function drawStage(){
   const configurations=[build];
   if(compare==='pair') configurations.push({...build,finish:build.finish==='black'?'silver':'black',gpuFinish:build.gpuFinish==='white'?'grey':'white'});
@@ -41,7 +41,7 @@ function drawStage(){
     if(compare!=='single'){
       const caption=document.createElement('figcaption');
       const choose=button(config.finish+' FF07 · '+finishNames[config.gpuFinish],()=>{
-        build.finish=config.finish;build.gpuFinish=config.gpuFinish;update();
+        build.finish=config.finish;build.gpuFinish=config.gpuFinish;compare='single';update();
       });
       choose.setAttribute('aria-pressed',config.finish===build.finish && config.gpuFinish===build.gpuFinish);
       caption.append(choose,document.createTextNode(estimate(config).map(money).filter((value,index,all)=>all.indexOf(value)===index).join(' – ')));figure.append(caption);

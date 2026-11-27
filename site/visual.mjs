@@ -34,7 +34,10 @@ function gradient(name, colors, direction = 'x2="1" y2="1"') {
 function materials(silver, gpuFinish) {
   const white = gpuFinish === 'white';
   const shroud = white ? ['#faf9f5','#c6cbd0','#f6f7f5','#adb2b7'] : gpuFinish === 'grey'
-    ? ['#dddcd8','#929295','#c4c2c0','#6c7075'] : ['#aaa8a5','#595a60','#919094','#43464d'];
+    ? ['#e0e1df','#a9adaf','#d0d1ce','#81878a'] : ['#252a31','#101318','#2e343b','#0c1014'];
+  const collar = gpuFinish === 'black'
+    ? [[0,'#14171c'],[.34,'#424951'],[.55,'#242a31'],[.8,'#39404a'],[1,'#191c21']]
+    : [[0,'#64666c'],[.18,'#e1dfdc'],[.36,'#66686e'],[.54,'#fcfcf9'],[.77,'#88888a'],[1,'#d0ceca']];
   const frame = silver ? ['#fbfcfa', '#b7bfca', '#dde1e4', '#7d8790'] :
     ['#51565b', '#282d32', '#3e4247', '#161a20'];
   const rim = silver ? ['#88959f', '#fff', '#9ca5af', '#59636c'] :
@@ -45,7 +48,7 @@ function materials(silver, gpuFinish) {
     ${gradient('shroud', shroud.map((c, i) => [i / 3, c]))}
     ${gradient('blade', white ? [[0,'#f6f5f1'],[.55,'#d0d1d1'],[1,'#92979d']] :
       [[0,'#121318'],[.33,'#33353a'],[.56,'#56565a'],[.78,'#292a30'],[1,'#0d0e12']])}
-    ${gradient('chrome', [[0,'#64666c'],[.18,'#e1dfdc'],[.36,'#66686e'],[.54,'#fcfcf9'],[.77,'#88888a'],[1,'#d0ceca']])}
+    ${gradient('chrome', collar)}
     ${gradient('rotor', [[0,'#646a72'],[.45,'#383f47'],[1,'#191d22']])}
     ${gradient('bolt', [[0,'#dddfe2'],[.48,'#747d86'],[1,'#363c42']])}
     ${gradient('light', [[0,'#6378e8'],[.38,'#9abaff'],[.7,'#987bec'],[1,'#615baf']], 'x2="1" y2="0"')}
