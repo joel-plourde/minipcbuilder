@@ -9,3 +9,9 @@ The interactive case artwork is an original vector assembly study. Exterior and 
 
 The MIT license covers the project’s own work. Product names and trademarks belong to their respective owners.
 
+The header artwork, hardware pictograms and favicon are original vector drawings. Barlow and Barlow Condensed are served by Google Fonts with local system fallbacks. [Barlow font project](https://github.com/jpt/barlow)
+
+The standard Astral OC render uses metal grey and black. Graphite is an alternative visual study using that same retail identifier. [ASUS Astral 5080 OC](https://rog.asus.com/us/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/) · [Amazon.ca reference](https://www.amazon.ca/dp/B0DQSD7YQC)
+
+The optional 64 GB kit is G.Skill F5-6000J3040G32GX2-TZ5NR, DDR5-6000 CL30-40-40-96. Its $1,699.99 CAD planning amount comes from a previously indexed Canadian marketplace listing, outside the historical offer series. [Amazon.ca listing](https://www.amazon.ca/dp/B0BJNTLJ5X) · [Newegg.ca listing](https://www.newegg.ca/p/N82E16820374445)
+
