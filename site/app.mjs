@@ -1,0 +1,125 @@
+import {catalog,categories,preset,items,validate,estimate,fit,money} from './model.mjs';
+import {renderCase} from './visual.mjs';
+import * as cloud from './cloud.mjs';
+import {historyView} from './history.mjs';
+const el=id=>document.getElementById(id);
+const button=(title,action)=>{const node=document.createElement('button');node.textContent=title;node.onclick=action;return node;};
+const opt=(value,label)=>new Option(label,value);
+const draftKey='minipcbuilder.v1';
+function draft(){try{return validate(JSON.parse(localStorage.getItem(draftKey)));}catch{return preset();}}
+let build=draft(),privateId=null,view='exterior',compare=false,months=3,tracked='gpu',historyRequest=0,timer;
+let offers=[],feedState='',lastSku='';
+function tell(message){el('status').textContent=message;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',6000);}
+async function guard(action){try{await action();}catch(error){tell(error.message);}}
+function update(){
+  if(!privateId){try{localStorage.setItem(draftKey,JSON.stringify(build));}catch{tell('Browser storage is unavailable. Export to keep this build.');}}
+  render();
+}
+function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';update();location.hash='editor';}
+function drawStage(){
+  const configurations=[build];
+  if(compare) configurations.push({...build,finish:build.finish==='black'?'silver':'black',gpuFinish:build.gpuFinish==='black'?'white':'black'});
+  el('stage').replaceChildren(...configurations.map(config=>{
+    const figure=document.createElement('figure');
+    figure.innerHTML=renderCase({...config,view});
+    if(compare){const caption=document.createElement('figcaption');caption.textContent=config.finish+' / '+config.gpuFinish+' · '+estimate(config).map(money).filter((value,index,all)=>all.indexOf(value)===index).join(' – ');figure.append(caption);}
+    return figure;
+  }));
+  el('stage-label').textContent=build.finish.toUpperCase()+' FF07  /  '+(build.parts.gpu?'ASTRAL '+build.parts.gpu:'EMPTY GPU BAY');
+  for(const control of el('views').children) control.setAttribute('aria-pressed',control.dataset.view===view);
+}
+function rows(){
+  const selected=items(build);
+  el('count').textContent=selected.length+' / 9 parts';
+  el('parts').replaceChildren(...Object.entries(catalog).map(([key,choices])=>{
+    const row=document.createElement('div');row.className='part';
+    const icon=document.createElement('i');icon.textContent=({gpu:'GPU',cpu:'CPU',board:'MB',ram:'RAM',storage:'M.2',cooler:'FAN',psu:'PSU',frame:'AM5'})[key];
+    const label=document.createElement('label');label.textContent=categories[key];const select=document.createElement('select');
+    select.append(opt('','Select component…'),...choices.map(([id,name])=>opt(id,name)));select.value=build.parts[key];
+    select.onchange=()=>{build.parts[key]=select.value;update();el('parts').querySelectorAll('select')[Object.keys(catalog).indexOf(key)].focus();};
+    const price=document.createElement('small');const item=selected.find(item=>item.key===key);
+    price.textContent=item?money(item.price)+(key==='gpu'&&build.gpuFinish==='white'?' + premium':''):'—';
+    label.append(select);row.append(icon,label,price);return row;
+  }));
+  el('tracked').replaceChildren(...selected.map(item=>opt(item.key,item.name)));
+  if(!selected.some(item=>item.key===tracked))tracked='case';
+  el('tracked').value=tracked;
+}
+function paintHistory(){
+  el('months').replaceChildren(...[1,3,6,12].map(number=>{
+    const control=button(number===12?'1Y':number+'M',()=>{months=number;paintHistory();});
+    control.setAttribute('aria-pressed',number===months);return control;
+  }));
+  if(feedState) el('history').textContent=feedState;
+  else el('history').innerHTML=historyView(offers,months,cloud.configured);
+}
+async function refreshHistory(){
+  const sku=items(build).find(item=>item.key===tracked)?.sku;
+  if(sku===lastSku){paintHistory();return;}
+  lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
+  try{const result=await cloud.observations(sku);if(request!==historyRequest)return;offers=result;feedState='';}
+  catch{if(request!==historyRequest)return;feedState='Offer history could not be loaded. Select the component again to retry.';lastSku='';}
+  paintHistory();
+}
+function render(){
+  for(const key of ['name','finish','gpuFinish','budget','extras']) el(key).value=build[key];
+  el('tax').checked=build.tax;el('compare').checked=compare;el('template').value='';
+  const range=estimate(build);el('total').textContent=range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
+  const room=build.budget-range[1];
+  el('balance').textContent=build.budget?money(Math.abs(room))+(room>=0?' remaining at the upper estimate':' over budget at the upper estimate'):'';
+  el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
+  rows();drawStage();refreshHistory();
+}
+for(const key of ['name','finish','gpuFinish','budget','extras','tax']){
+  el(key).onchange=()=>guard(async()=>{
+    const input=el(key);
+    const value=key==='tax'?input.checked:input.type==='number'?Number(input.value):input.value;
+    try{build=validate({...build,[key]:value});}finally{update();}
+  });
+}
+el('compare').onchange=()=>{compare=el('compare').checked;drawStage();};
+el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;drawStage();}};
+el('template').onchange=()=>{if(el('template').value)loadBuild(preset(el('template').value));};
+el('tracked').onchange=()=>{tracked=el('tracked').value;refreshHistory();};
+el('new').onclick=()=>{if(!confirm('Start an empty FF07 build? Export or save your current changes to keep them.'))return;const fresh=preset();fresh.name='Untitled FF07';for(const key of Object.keys(fresh.parts))fresh.parts[key]='';loadBuild(fresh);};
+el('import').onclick=()=>el('file').click();
+el('file').onchange=()=>guard(async()=>{const file=el('file').files[0];el('file').value='';if(!file)return;if(file.size>32000)throw Error('Build files must be under 32 KB.');loadBuild(JSON.parse(await file.text()));tell('Imported build.');});
+function download(extension,body){
+  const url=URL.createObjectURL(new Blob([body],{type:extension==='json'?'application/json':'text/markdown'}));
+  const link=document.createElement('a');link.href=url;link.download=(build.name.replace(/[^a-z0-9-]+/gi,'-')||'FF07')+'.'+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el('export').onclick=()=>download('json',JSON.stringify(build,null,2));
+el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates in CAD (July 2026).','',...items(build).map(item=>'- '+item.name+' ('+item.sku+') · '+money(item.price)),'','Estimated total: '+el('total').textContent,'',...fit(build).map(note=>'- '+note)].join('\n'));
+el('print').onclick=()=>window.print();
+el('save').onclick=()=>guard(async()=>{if(!cloud.signedIn()){location.hash='saved';tell('Sign in to save the current build.');return;}privateId=await cloud.save(build,privateId);tell('Build saved to your workspace.');});
+const guide='https://github.com/joel-plourde/minipcbuilder/blob/main/docs/self-hosting.md';
+async function vault(){
+  const node=el('vault');
+  if(!cloud.signedIn()){
+    node.innerHTML='<h2>Private build library</h2><p>The owner can save configurations here. Everyone can use the studio and export builds.</p><a href="'+guide+'">Set up your own workspace ↗</a>';
+    if(cloud.configured && location.hash==='#owner'){
+      const form=document.createElement('form');form.innerHTML='<label>Owner email<input type="email" autocomplete="username" required name="email"></label><label>Password<input type="password" autocomplete="current-password" required name="password"></label><button class="primary">Sign in</button>';
+      form.onsubmit=event=>{event.preventDefault();guard(async()=>{const values=new FormData(form);await cloud.signIn(values.get('email'),values.get('password'));form.reset();await vault();});};node.append(form);
+    }else if(cloud.configured)node.insertAdjacentHTML('beforeend','<p>Open your owner link to sign in.</p>');
+    return;
+  }
+  node.textContent='Loading saved builds…';
+  const list=await cloud.library();
+  node.replaceChildren(button('Save current build',()=>guard(async()=>{privateId=await cloud.save(build,privateId);await vault();tell('Saved.');})),button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;build=draft();render();}await vault();}})));
+  for(const record of list){
+    const row=document.createElement('div');row.className='vaultrow';const title=document.createElement('strong');title.textContent=record.build.name;
+    row.append(title,button('Open build & offers',()=>guard(async()=>loadBuild(record.build,record.id))));node.append(row);
+  }
+}
+function route(){
+  const saved=['#saved','#owner'].includes(location.hash);
+  el('saved').hidden=!saved;el('editor').hidden=saved;
+  for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(saved?'#saved':'#editor'));
+  if(saved)guard(vault);
+}
+if(new URLSearchParams(location.hash.slice(1)).has('access_token')){
+  history.replaceState(null,'',location.pathname+'#owner');
+  tell('Email confirmed. Sign in to open your library.');
+}
+window.addEventListener('hashchange',route);render();route();
+

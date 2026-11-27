@@ -1,0 +1,59 @@
+# Canadian price observations
+
+The collector reads a reviewed list of exact manufacturer SKUs. Keepa supplies Amazon.ca direct-offer history. The Newegg Canada Marketplace API supplies a participating seller's current listing price and inventory. Both providers start disabled. Enable a provider only with existing access and permission to retain its observations and display them to the site's audience. The project's observations table is publicly readable.
+
+## Reviewed Canadian listings
+
+The links identify products. A catalog match alone supplies neither a price observation nor seller authorization. Empty provider entries in `catalog.json` cause zero requests for that SKU on that provider.
+
+| Manufacturer SKU | Amazon.ca ASIN | Newegg.ca catalog item |
+| --- | --- | --- |
+| `ROG-ASTRAL-RTX5080-O16G-GAMING` | [B0DQSD7YQC](https://www.amazon.ca/Graphics-3-8-slot-Axial-tech-Patented-Phase-change/dp/B0DQSD7YQC) | [N82E16814126742](https://www.newegg.ca/p/N82E16814126742) |
+| `ROG-ASTRAL-RTX5090-O32G-GAMING` | [B0DS2WQZ2M](https://www.amazon.ca/Astral-GeForce-GDDR7-Gaming-Graphics/dp/B0DS2WQZ2M) | [N82E16814126751](https://www.newegg.ca/p/N82E16814126751) |
+| `F5-6000J3038F16GX2-TZ5NR` | — | [N82E16820374427](https://www.newegg.ca/p/N82E16820374427) |
+| `ROG-LOKI-1000P-SFX-L-GAMING` | Pending | [N82E16817320035](https://www.newegg.ca/p/N82E16817320035) |
+| `100-100001084WOF` | — | [N82E16819113877](https://www.newegg.ca/p/N82E16819113877) |
+| `ROG STRIX X870-I GAMING WIFI` | [B0DDZWJ1KX](https://www.amazon.ca/ROG-STRIX-X870-I-GAMING-WIFI/dp/B0DDZWJ1KX) | [N82E16813119685](https://www.newegg.ca/p/N82E16813119685) |
+| `IS-67-XT` | Variant pending | Variant pending |
+| `MZ-VAP2T0B/AM` | — | [N82E16820147903](https://www.newegg.ca/p/N82E16820147903) |
+| `MZ-V9P2T0B/AM` | [B0BHJJ9Y77](https://www.amazon.ca/Internal-Expansion-Graphics-MZ-V9P2T0B-AM/dp/B0BHJJ9Y77) | [N82E16820147861](https://www.newegg.ca/p/N82E16820147861) |
+
+The build notes identify ASIN `B0BHJDQJNC` for the Loki. The accessible Canadian listing evidence did not confirm its exact manufacturer identifier. Keep it pending until the Canadian listing or a licensed product record confirms the model. [Build-note Amazon listing](https://www.amazon.ca/dp/B0BHJDQJNC)
+
+ID-COOLING lists separate `IS-67-XT BLACK` and `IS-67-XT WHITE` models. Confirm the build's color and coordinate the exact SKU with the site's catalog before enabling a cooler mapping. Newegg Canada lists the black variant under `3C6-03NB-00003`. [ID-COOLING catalog](https://www.idcooling.com/product/list?category=64&category_parent=25) · [Black cooler listing](https://www.newegg.ca/id-cooling-is-67-xt-black/p/3C6-03NB-00003)
+
+## Enable collection
+
+The GitHub Actions workflow **Canadian price observations** runs daily at 11:23 UTC and supports **Run workflow**. It runs the offline tests first. Use GitHub repository variables for authorization switches and Actions secrets for the values below. Local runs use environment variables with the same names. An enabled provider with incomplete configuration fails before issuing requests.
+
+| Setting | Value |
+| --- | --- |
+| `SUPABASE_URL` | Hosted Supabase project origin for the existing schema |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side project secret key (`sb_secret_`) or legacy service-role JWT |
+| `KEEPA_AUTHORIZED` | Variable set to `true` after confirming existing API access and data-use rights |
+| `KEEPA_API_KEY` | Authorized Keepa API key with available tokens |
+| `NEWEGG_AUTHORIZED` | Variable set to `true` after confirming seller authority and display rights |
+| `NEWEGG_SELLER_ID`, `NEWEGG_AUTHORIZATION`, `NEWEGG_SECRET_KEY` | Seller ID and the two API header values issued for that seller |
+| `NEWEGG_BINDINGS_JSON` | JSON object keyed by exact catalog SKU, as described below |
+
+For each Newegg binding, confirm the manufacturer identifier, new condition, Canadian catalog parent and seller-specific offer in the authorized seller account. Enter its `seller_id`, `seller_part` (SellerPartNumber), and `item_number` (the offer's ItemNumber) as strings. These values come from the seller account. The public product page can have several sellers with distinct offer IDs under the same catalog parent. Only bind offers verified for this account. The output links to the parent with the seller item selected. Both API responses must echo all three identifiers. Keep one seller offer per manufacturer SKU because the database key has a single Newegg observation per timestamp. The source measures this seller's offer, with stock from the default warehouse. [Newegg Canadian price query](https://developer.newegg.com/newegg_marketplace_api/item_management/get_item_price/) · [Newegg Canadian inventory query](https://developer.newegg.com/newegg_marketplace_api/item_management/get_item_inventory/)
+
+From the repository root with Python 3.11 or later:
+
+```sh
+python3 -B -m unittest discover -s pricing -p 'test_*.py' -v
+python3 -B pricing/collect.py
+```
+
+With both switches unset or `false`, the collector exits successfully before any network access. A configured run reads only the reviewed listings and writes to the configured Supabase project.
+
+## Interpreting rows and reruns
+
+- **Amazon.ca** uses Keepa domain 6 and series `csv[0]` (Amazon's own offer). Canada fixes the unit to CAD cents. Each price change uses the provider's original UTC minute. A positive historical price has unknown stock. A historical `-1` records a missing Amazon offer as out of stock with a null price. At the provider's last product update, explicit shippable availability plus a positive price yields in stock. Preorder, backorder and absent offers yield out of stock. Delayed or unknown availability yields unknown. The adapter checks the exact ASIN and manufacturer part number, falling back to an exact model only when the part number is absent. Gaps remain gaps. [Keepa product request](https://keepa.com/api-docs/product.html) · [Product, history and availability fields](https://keepa.com/api-docs/product-object.html)
+- **Newegg.ca** queries the Canadian price and version 304 inventory endpoints. Newegg defines CAD for this platform and its documented responses can omit the currency field. An explicit conflicting currency rejects the record. Decimal selling prices convert exactly to cents. The collector omits checkout-only and below-MAP offers. An active listing with a positive quantity and price yields in stock. Zero quantity or an inactive listing yields out of stock. Missing quantity or an unavailable price on an otherwise active listing yields unknown unless zero inventory establishes out of stock. Inactive listings carry a null price. Prices exclude tax and shipping. [Newegg currency and selling price](https://developer.newegg.com/newegg_marketplace_api/datafeed_management/submit_feed/item_creation_update_feed/)
+- **Daily snapshots** use UTC midnight in `observed_at` as the Newegg sampling-day label. The first successful write for that day wins, even if a later manual run sees a changed price. Keepa rows use source times and replay safely on overlapping history requests.
+- **Supabase** receives only `sku`, `retailer`, `price_cents`, `stock`, `observed_at` and `url`, in one atomic insert per listing with data. PostgREST targets `public.offer_observations` and ignores conflicts on its primary key `(sku, retailer, observed_at)`. The submitted count includes replays. A provider validation or transport failure reports the affected listing, continues independent work and returns a failing status. A rejected database write stops the run. Rerun after resolving the error. [PostgREST insert and conflict handling](https://docs.postgrest.org/en/stable/references/api/tables_views.html#upsert) · [Supabase server-side keys](https://supabase.com/docs/guides/getting-started/api-keys)
+
+## Request bounds
+
+The catalog accepts up to 32 SKUs. A run makes one cached Keepa request per mapped ASIN with a 366-day lookback, then accepts up to 2,048 change points plus one dated availability observation. Basic requests consume the existing account's tokens. Each configured Newegg binding uses two read operations. Requests are serial, with a 15-second socket timeout, a 2 MB response ceiling, redirects disabled and zero automatic retries. The workflow has a 12-minute deadline and allows one collection job at a time. Public listing pages are used for identity review only. [Keepa request costs](https://keepa.com/api-docs/plans-tokens.html)

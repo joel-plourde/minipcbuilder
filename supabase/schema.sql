@@ -1,0 +1,36 @@
+begin;
+create table public.builder_owner (
+  singleton boolean primary key default true check (singleton),
+  user_id uuid not null unique references auth.users(id) on delete cascade
+);
+create table public.saved_builds (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.builder_owner(user_id) on delete cascade,
+  build jsonb not null check (jsonb_typeof(build) = 'object' and octet_length(build::text)<24000)
+);
+create index saved_builds_owner_idx on public.saved_builds(user_id);
+create table public.offer_observations (
+  sku text not null,
+  retailer text not null check (retailer in ('Amazon.ca','Newegg.ca')),
+  price_cents integer check(price_cents>0),
+  stock text not null check(stock in ('in_stock','out_of_stock','unknown')),
+  observed_at timestamptz not null,
+  url text not null,
+  primary key(sku,retailer,observed_at),
+  check(stock<>'in_stock' or price_cents is not null)
+);
+alter table public.builder_owner enable row level security;
+alter table public.saved_builds enable row level security;
+alter table public.offer_observations enable row level security;
+revoke all on public.builder_owner,public.saved_builds,public.offer_observations from public,anon,authenticated;
+grant select on public.builder_owner to authenticated;
+grant select, insert, update, delete on public.saved_builds to authenticated;
+grant select on public.offer_observations to anon,authenticated;
+grant all on public.offer_observations to service_role;
+create policy owner_identity on public.builder_owner for select to authenticated using(user_id=(select auth.uid()));
+create policy owner_builds on public.saved_builds for all to authenticated
+using(user_id=(select auth.uid()) and exists(select 1 from public.builder_owner))
+with check(user_id=(select auth.uid()) and exists(select 1 from public.builder_owner));
+create policy read_offers on public.offer_observations for select to anon,authenticated using(true);
+commit;
+
