@@ -22,10 +22,11 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.mjs
+      - run: node scripts/prepare-pages.mjs "$GITHUB_SHA"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: dist
       - id: publish
         uses: actions/deploy-pages@v4
 
