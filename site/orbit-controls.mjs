@@ -1,4 +1,4 @@
-export function installOrbit(stage, resetButton) {
+export function installOrbit(stage, resetButton, inspectPart) {
   let yaw=-24,pitch=-16,drag=null;
   function frameModels(){
     const turn=yaw*Math.PI/180,tilt=pitch*Math.PI/180;
@@ -18,15 +18,19 @@ export function installOrbit(stage, resetButton) {
   function reset(interior=false){yaw=interior?156:-24;pitch=-16;paint();}
   stage.addEventListener('pointerdown',event=>{
     if(event.button!==0 || !event.isPrimary || event.target.closest('button'))return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0,part:event.target.closest('[data-part]')?.dataset.part};
     stage.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
   });
   stage.addEventListener('pointermove',event=>{
     if(drag?.id!==event.pointerId)return;
+    drag.distance+=Math.hypot(event.clientX-drag.x,event.clientY-drag.y);
     yaw=(yaw+(event.clientX-drag.x)*.55)%360;
     pitch=(pitch-(event.clientY-drag.y)*.55)%360;
     drag.x=event.clientX;drag.y=event.clientY;paint();
+  });
+  stage.addEventListener('pointerup',event=>{
+    if(drag?.id===event.pointerId && drag.distance<5 && drag.part)inspectPart?.(drag.part);
   });
   stage.addEventListener('lostpointercapture',()=>{drag=null;stage.classList.remove('dragging');});
   stage.addEventListener('keydown',event=>{

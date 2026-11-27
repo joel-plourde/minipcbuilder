@@ -4,19 +4,20 @@ import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView} from './history.mjs';
+import {chassisOptions,drawProduct} from './details.mjs';
 const el=id=>document.getElementById(id);
 const button=(title,action)=>{const node=document.createElement('button');node.textContent=title;node.onclick=action;return node;};
 const opt=(value,label)=>new Option(label,value);
 const draftKey='minipcbuilder.v1';
 function draft(){try{return validate(JSON.parse(localStorage.getItem(draftKey)));}catch{return preset();}}
 let build=draft(),privateId=null,view='exterior',compare='single',months=3,tracked='gpu',historyRequest=0,timer;
-const camera=installOrbit(el('stage'),el('reset-camera'));
+const camera=installOrbit(el('stage'),el('reset-camera'),key=>{if(Object.hasOwn(catalog,key))openDetail(key);});
 const finishNames={black:'Graphite study',grey:'Metal grey / black',white:'Arctic white'};
 let offers=[],feedState='',lastSku='';
 const listingIndex=fetch(new URL('./listings.json',import.meta.url)).then(response=>response.json()).catch(()=>({}));
 let listing={};
 let allListings={};
-listingIndex.then(index=>{allListings=index;rows();});
+listingIndex.then(index=>{allListings=index;drawDetail();});
 function tell(message){el('status').textContent=message;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',6000);}
 async function guard(action){try{await action();}catch(error){tell(error.message);}}
 function update(){
@@ -52,53 +53,74 @@ function drawStage(){
   camera.frameModels();
   for(const control of el('views').children) control.setAttribute('aria-pressed',control.dataset.view===view);
 }
+const detail=el('part-detail');
+function priceLabel(item){
+  if(!item) return '—';
+  if(item.key==='gpu' && build.gpuFinish==='white') return money(item.price+100)+' – '+money(item.price+200);
+  return money(item.price);
+}
 function rows(){
   const selected=items(build);
   el('count').textContent=selected.length+' / 9 parts';
-  const choicesByPart={case:[['black','XIKII FF07 · Onyx black'],['silver','XIKII FF07 · Machined silver']],...catalog};
-  el('parts').replaceChildren(...Object.entries(choicesByPart).map(([key,choices])=>{
-    const row=document.createElement('div');row.className='part';
+  el('parts').replaceChildren(...Object.keys({case:true,...catalog}).map(key=>{
+    const item=selected.find(row=>row.key===key);
+    const row=button('',()=>openDetail(key));row.className='part inspect-part';
+    row.dataset.category=key;row.setAttribute('aria-haspopup','dialog');
     const icon=document.createElement('i');icon.innerHTML=partIcon(key);
-    const label=document.createElement('label');label.textContent=categories[key]||'Chassis';const select=document.createElement('select');
-    if(key!=='case')select.append(opt('','Select component…'));
-    select.append(...choices.map(([id,name])=>opt(id,name)));select.value=key==='case'?build.finish:build.parts[key];
-    select.onchange=()=>{if(key==='case') build.finish=select.value;else build.parts[key]=select.value;update();el('parts').querySelectorAll('select')[Object.keys(choicesByPart).indexOf(key)].focus();};
-    const price=document.createElement('small');const item=selected.find(item=>item.key===key);
-    price.textContent=item?money(item.price)+(key==='gpu'&&build.gpuFinish==='white'?' + premium':''):'—';
-    label.append(select);row.append(icon,label,price);
-    if(item){
-      const links=document.createElement('div');links.className='part-links';
-      const listing=allListings[item.sku]||{};
-      const sources=[];
-      if(key==='cooler')sources.push(['ID-Cooling · black reference','https://www.idcooling.com/product/detail?id=395&name=IS-67-XT+BLACK']);
-      if(key==='frame')sources.push(['Thermalright · black reference','https://www.thermalright.com/product/am5-secure-frame-black/']);
-      if(item.sku==='ROG-LOKI-1200T-SFX-L-GAMING')sources.push(['ASUS ROG','https://rog.asus.com/us/power-supply-units/rog-loki/rog-loki-1200t-sfx-l-gaming-model/spec/']);
-      if(key==='case')sources.push(['XIKII',build.finish==='silver'?'https://xikii.com/products/xikii-industry-ff07-silver':'https://xikii.com/products/ff07']);
-      if(listing.asin)sources.push(['Amazon.ca','https://www.amazon.ca/dp/'+encodeURIComponent(listing.asin)]);
-      if(listing.newegg)sources.push(['Newegg.ca','https://www.newegg.ca/p/'+encodeURIComponent(listing.newegg)]);
-      for(const [title,url] of sources){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=title+' ↗';links.append(link);}
-      if(sources.length)row.append(links);
-    }
-    return row;
+    const label=document.createElement('span'),name=document.createElement('strong');
+    label.className='part-name';label.textContent=categories[key]||'Chassis';
+    name.textContent=item?.name||'Choose component';label.append(name);
+    const price=document.createElement('small');price.textContent=priceLabel(item);
+    const arrow=document.createElement('span');arrow.className='row-arrow';arrow.textContent='›';arrow.ariaHidden='true';
+    row.append(icon,label,price,arrow);return row;
   }));
-  el('tracked').replaceChildren(...selected.map(item=>opt(item.key,item.name)));
-  if(!selected.some(item=>item.key===tracked))tracked='case';
-  el('tracked').value=tracked;
 }
+function openDetail(key){
+  tracked=key;
+  if(!detail.open)detail.showModal();
+  drawDetail();
+}
+function drawDetail(){
+  if(!detail.open)return;
+  const item=items(build).find(row=>row.key===tracked);
+  el('detail-category').textContent=categories[tracked]||'Chassis';
+  el('detail-title').textContent=item?.name||'Choose a component';
+  el('detail-price').textContent=priceLabel(item);
+  const select=el('part-choice'),choices=tracked==='case'?chassisOptions:catalog[tracked];
+  select.replaceChildren(...choices.map(([id,title])=>opt(id,title)));
+  if(tracked!=='case')select.prepend(opt('','Empty slot'));
+  select.value=tracked==='case'?build.finish:build.parts[tracked];
+  listing=allListings[item?.sku]||{};
+  drawProduct(item,tracked,listing);
+  refreshHistory();
+}
+el('part-choice').onchange=()=>{
+  if(tracked==='case')build.finish=el('part-choice').value;
+  else build.parts[tracked]=el('part-choice').value;
+  update();
+};
+el('close-detail').onclick=()=>detail.close();
+detail.addEventListener('close',()=>document.querySelector('[data-category="'+tracked+'"]')?.focus({preventScroll:true}));
+detail.addEventListener('click',event=>{
+  if(event.target!==detail)return;
+  const box=detail.getBoundingClientRect();
+  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)detail.close();
+});
 function paintHistory(){
   el('months').replaceChildren(...[1,3,6,12].map(number=>{
     const control=button(number===12?'1Y':number+'M',()=>{months=number;paintHistory();});
     control.setAttribute('aria-pressed',number===months);return control;
   }));
-  if(feedState) el('history').textContent=feedState;
-  else el('history').innerHTML=historyView(offers,months,cloud.configured,listing);
+  el('history-status').textContent=feedState;
+  el('history').innerHTML=historyView(offers,months,cloud.configured,listing,feedState);
 }
 async function refreshHistory(){
   const sku=items(build).find(item=>item.key===tracked)?.sku;
+  if(!sku){historyRequest++;lastSku='';offers=[];feedState='Select a component to view retailer observations.';paintHistory();return;}
   if(sku===lastSku){paintHistory();return;}
   lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
   try{const [result,index]=await Promise.all([cloud.observations(sku),listingIndex]);if(request!==historyRequest)return;offers=result;listing=index[sku]||{};feedState='';}
-  catch{if(request!==historyRequest)return;feedState='Offer history could not be loaded. Select the component again to retry.';lastSku='';}
+  catch{if(request!==historyRequest)return;feedState='Price feed unavailable. Reopen these details to retry.';lastSku='';}
   paintHistory();
 }
 function render(){
@@ -108,7 +130,7 @@ function render(){
   const room=build.budget-range[1];
   el('balance').textContent=build.budget?money(Math.abs(room))+(room>=0?' remaining at the upper estimate':' over budget at the upper estimate'):'';
   el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
-  rows();drawStage();refreshHistory();
+  rows();drawStage();drawDetail();
 }
 for(const key of ['name','finish','gpuFinish','budget','extras','tax']){
   el(key).onchange=()=>guard(async()=>{
@@ -120,7 +142,6 @@ for(const key of ['name','finish','gpuFinish','budget','extras','tax']){
 el('comparison').onclick=event=>{if(event.target.dataset.mode){compare=event.target.dataset.mode;drawStage();}};
 el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;camera.reset(view==='interior');drawStage();}};
 el('template').onchange=()=>{if(el('template').value)loadBuild(preset(el('template').value));};
-el('tracked').onchange=()=>{tracked=el('tracked').value;refreshHistory();};
 el('new').onclick=()=>{if(!confirm('Start an empty FF07 build? Export or save your current changes to keep them.'))return;const fresh=preset();fresh.name='Untitled FF07';for(const key of Object.keys(fresh.parts))fresh.parts[key]='';loadBuild(fresh);};
 el('import').onclick=()=>el('file').click();
 el('file').onchange=()=>guard(async()=>{const file=el('file').files[0];el('file').value='';if(!file)return;if(file.size>32000)throw Error('Build files must be under 32 KB.');loadBuild(JSON.parse(await file.text()));tell('Imported build.');});

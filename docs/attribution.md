@@ -9,7 +9,9 @@ The interactive case artwork is an original vector assembly study. Exterior and 
 
 The MIT license covers the project’s own work. Product names and trademarks belong to their respective owners.
 
-The header artwork, hardware pictograms and favicon are original vector drawings. Barlow and Barlow Condensed are served by Google Fonts with local system fallbacks. [Barlow font project](https://github.com/jpt/barlow)
+The header uses an original AI-generated macro illustration of a machined aluminium chassis. Hardware pictograms and the favicon are original vector drawings. Barlow and Barlow Condensed are served by Google Fonts with local system fallbacks. [Barlow font project](https://github.com/jpt/barlow)
+
+Component details load product photos directly from retailer and manufacturer image hosts. The photo caption links to the corresponding product page. Source credits and URLs are maintained per part in site/product-media.mjs. These externally hosted photos remain the property of their respective owners.
 
 The standard Astral OC render uses metal grey and black. Graphite is an alternative visual study using that same retail identifier. [ASUS Astral 5080 OC](https://rog.asus.com/us/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/) · [Amazon.ca reference](https://www.amazon.ca/dp/B0DQSD7YQC)
 
