@@ -184,8 +184,7 @@ def newegg_rows(sku, catalog_id, binding, price, inventory, now):
         if quantity and cents is not None:
             stock = "in_stock"
     url = f"https://www.newegg.ca/p/{catalog_id}?Item={binding['item_number']}"
-    day = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    return [observation(sku, "Newegg.ca", cents, stock, day, url)]
+    return [observation(sku, "Newegg.ca", cents, stock, now, url)]
 
 
 def required(env, name):
@@ -284,6 +283,6 @@ def collect(env, catalog, send=request, clock=lambda: datetime.now(UTC)):
 
 if __name__ == "__main__":
     try:
-        sys.exit(collect(os.environ, catalog_from(Path(__file__).with_name("catalog.json"))))
+        sys.exit(collect(os.environ, catalog_from(Path(__file__).resolve().parents[1] / "site/listings.json")))
     except Error as exc:
         sys.exit(str(exc))

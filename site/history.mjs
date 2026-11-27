@@ -8,7 +8,7 @@ export function windowRows(rows,months,now=new Date()){
   start.setUTCDate(Math.min(day,monthEnd));
   return rows.filter(row=>Date.parse(row.observed_at)>=start && Date.parse(row.observed_at)<=now);
 }
-export function historyView(rows,months,connected){
+export function historyView(rows,months,connected,listing={}){
   const now=new Date();
   const filtered=windowRows(rows,months,now);
   const cards=shops.map(shop=>{
@@ -20,13 +20,16 @@ export function historyView(rows,months,connected){
       detail=(old?'Last seen · ':'')+state+'<br>'+new Date(row.observed_at).toLocaleString('en-CA');
     }
     let link='';
-    try{const url=new URL(row.url);
+    const id=shop==='Amazon.ca'?listing.asin:listing.newegg;
+    const catalogUrl=id?'https://www.'+shop.toLowerCase()+(shop==='Amazon.ca'?'/dp/':'/p/')+encodeURIComponent(id):'';
+    if(!id && !row) detail='Exact listing awaiting verification';
+    try{const url=new URL(row?.url||catalogUrl);
       if(url.protocol==='https:' && [shop.toLowerCase(),'www.'+shop.toLowerCase()].includes(url.hostname))link='<a rel="noopener noreferrer" target="_blank" href="'+encodeURI(url.href).replaceAll('"','%22')+'">View listing ↗</a>';
     }catch{}
     return '<div><strong>'+shop+'</strong><p>'+detail+'</p>'+link+'</div>';
   }).join('');
-  const points=filtered.filter(row=>shops.includes(row.retailer)&&row.stock==='in_stock'&&Number.isInteger(row.price_cents)&&row.price_cents>0);
-  let plot='<p class="empty">No verified in-stock prices for this period.</p>';
+  const points=filtered.filter(row=>shops.includes(row.retailer)&&row.stock!=='out_of_stock'&&Number.isInteger(row.price_cents)&&row.price_cents>0);
+  let plot='<p class="empty">No verified price observations for this period.</p>';
   if(points.length){
     const times=points.map(row=>Date.parse(row.observed_at)),prices=points.map(row=>row.price_cents);
     const first=Math.min(...times),last=Math.max(...times),min=Math.min(...prices),max=Math.max(...prices);
@@ -34,9 +37,9 @@ export function historyView(rows,months,connected){
     const y=row=>105-(max===min?40:(row.price_cents-min)/(max-min)*80);
     const series=shops.map((shop,index)=>{
       const subset=points.filter(row=>row.retailer===shop).sort((left,right)=>Date.parse(left.observed_at)-Date.parse(right.observed_at));
-      return subset.map(row=>'<circle cx="'+x(row)+'" cy="'+y(row)+'" r="4" fill="'+palette[index]+'"><title>'+shop+' · '+money(row.price_cents/100)+' · '+new Date(row.observed_at).toLocaleDateString()+'</title></circle>').join('');
+      return subset.map(row=>'<circle cx="'+x(row)+'" cy="'+y(row)+'" r="4" stroke="'+palette[index]+'" fill="'+(row.stock==='in_stock'?palette[index]:'none')+'"><title>'+shop+' · '+money(row.price_cents/100)+' · '+(row.stock==='in_stock'?'in stock':'stock unknown')+' · '+new Date(row.observed_at).toLocaleDateString()+'</title></circle>').join('');
     }).join('');
-    plot='<svg viewBox="0 0 590 145" class="chart" role="img" aria-label="Observed in-stock prices in Canadian dollars"><path d="M35 18V116H560" stroke="#6d8194" fill="none"/>'+series+'<g fill="#adbfce" font-size="11"><text x="35" y="135">'+new Date(first).toLocaleDateString('en-CA')+'</text><text x="555" y="135" text-anchor="end">'+new Date(last).toLocaleDateString('en-CA')+'</text></g></svg><p>Blue · Amazon.ca &nbsp; / &nbsp; Amber · Newegg.ca &nbsp; / &nbsp; '+points.length+' observations · '+money(min/100)+' to '+money(max/100)+'</p>';
+    plot='<svg viewBox="0 0 590 145" class="chart" role="img" aria-label="Observed prices in Canadian dollars"><path d="M35 18V116H560" stroke="#6d8194" fill="none"/>'+series+'<g fill="#adbfce" font-size="11"><text x="35" y="135">'+new Date(first).toLocaleDateString('en-CA')+'</text><text x="555" y="135" text-anchor="end">'+new Date(last).toLocaleDateString('en-CA')+'</text></g></svg><p>Blue · Amazon.ca &nbsp; / &nbsp; Amber · Newegg.ca &nbsp; / &nbsp; '+points.length+' observations (hollow = stock unknown) · '+money(min/100)+' to '+money(max/100)+'</p>';
   }
   return '<div class="offergrid">'+cards+'</div>'+plot;
 }

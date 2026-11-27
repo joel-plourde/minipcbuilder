@@ -42,6 +42,14 @@ export async function observations(sku){
   if(!configured) return [];
   const start=new Date();start.setUTCFullYear(start.getUTCFullYear()-1);
   const query=new URLSearchParams({select:'retailer,stock,price_cents,observed_at,url',sku:'eq.'+sku,observed_at:'gte.'+start.toISOString(),order:'observed_at.desc'});
-  return call('/rest/v1/offer_observations?'+query);
+  const rows=[];
+  query.set('order','observed_at.desc,retailer.asc');
+  query.set('limit','500');
+  for(let offset=0;;offset+=500){
+    query.set('offset',String(offset));
+    const page=await call('/rest/v1/offer_observations?'+query);
+    rows.push(...page);
+    if(page.length<500) return rows;
+  }
 }
 

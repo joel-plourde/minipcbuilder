@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 import collect as c
 
 
-CATALOG = c.catalog_from(Path(c.__file__).with_name("catalog.json"))
+CATALOG = c.catalog_from(Path(__file__).resolve().parents[1] / "site/listings.json")
 SKU = "MZ-V9P2T0B/AM"
 ASIN = CATALOG[SKU]["asin"]
 ITEM = CATALOG[SKU]["newegg"]
@@ -89,7 +89,7 @@ class NeweggTests(unittest.TestCase):
     def test_cad_snapshot_and_stock(self):
         row, = self.rows()
         self.assertEqual(row, dict(sku=SKU, retailer="Newegg.ca", price_cents=27049, stock="in_stock",
-                                   observed_at=NOW.replace(hour=0).isoformat(),
+                                   observed_at=NOW.isoformat(),
                                    url=f"https://www.newegg.ca/p/{ITEM}?Item={ITEM}"))
         for quantity, stock in ((0, "out_of_stock"), (None, "unknown")):
             self.assertEqual(self.rows(inventory={"AvailableQuantity": quantity})[0]["stock"], stock)
@@ -166,9 +166,9 @@ class CollectionTests(unittest.TestCase):
             self.stored.setdefault(key, row)
 
     def test_normal_entry_point_replay_and_next_day(self):
-        for hour in (0, 2, 24):
+        for hour, count in ((0, 3), (0, 3), (2, 4), (24, 5)):
             self.assertEqual(c.collect(self.env, self.catalog, self.send, lambda: NOW + timedelta(hours=hour)), 0)
-            self.assertEqual(len(self.stored), 4 if hour == 24 else 3)
+            self.assertEqual(len(self.stored), count)
         self.assertNotIn("marker", self.sink.getvalue())
 
     def test_disabled_and_invalid_configuration(self):

@@ -4,10 +4,12 @@ The collector reads a reviewed list of exact manufacturer SKUs. Keepa supplies A
 
 ## Reviewed Canadian listings
 
-The links identify products. A catalog match alone supplies neither a price observation nor seller authorization. Empty provider entries in `catalog.json` cause zero requests for that SKU on that provider.
+The editor and collector share [reviewed listings](../site/listings.json). Listing links are available before a provider supplies observations. Unmapped variants make zero provider requests.
 
 | Manufacturer SKU | Amazon.ca ASIN | Newegg.ca catalog item |
 | --- | --- | --- |
+| `ROG-ASTRAL-RTX5080-O16G-WHITE` | — | [N82E16814126816](https://www.newegg.ca/p/N82E16814126816) |
+| `ROG-ASTRAL-RTX5090-O32G-WHITE` | — | [N82E16814126814](https://www.newegg.ca/p/N82E16814126814) |
 | `ROG-ASTRAL-RTX5080-O16G-GAMING` | [B0DQSD7YQC](https://www.amazon.ca/Graphics-3-8-slot-Axial-tech-Patented-Phase-change/dp/B0DQSD7YQC) | [N82E16814126742](https://www.newegg.ca/p/N82E16814126742) |
 | `ROG-ASTRAL-RTX5090-O32G-GAMING` | [B0DS2WQZ2M](https://www.amazon.ca/Astral-GeForce-GDDR7-Gaming-Graphics/dp/B0DS2WQZ2M) | [N82E16814126751](https://www.newegg.ca/p/N82E16814126751) |
 | `F5-6000J3038F16GX2-TZ5NR` | — | [N82E16820374427](https://www.newegg.ca/p/N82E16820374427) |
@@ -51,7 +53,7 @@ With both switches unset or `false`, the collector exits successfully before any
 
 - **Amazon.ca** uses Keepa domain 6 and series `csv[0]` (Amazon's own offer). Canada fixes the unit to CAD cents. Each price change uses the provider's original UTC minute. A positive historical price has unknown stock. A historical `-1` records a missing Amazon offer as out of stock with a null price. At the provider's last product update, explicit shippable availability plus a positive price yields in stock. Preorder, backorder and absent offers yield out of stock. Delayed or unknown availability yields unknown. The adapter checks the exact ASIN and manufacturer part number, falling back to an exact model only when the part number is absent. Gaps remain gaps. [Keepa product request](https://keepa.com/api-docs/product.html) · [Product, history and availability fields](https://keepa.com/api-docs/product-object.html)
 - **Newegg.ca** queries the Canadian price and version 304 inventory endpoints. Newegg defines CAD for this platform and its documented responses can omit the currency field. An explicit conflicting currency rejects the record. Decimal selling prices convert exactly to cents. The collector omits checkout-only and below-MAP offers. An active listing with a positive quantity and price yields in stock. Zero quantity or an inactive listing yields out of stock. Missing quantity or an unavailable price on an otherwise active listing yields unknown unless zero inventory establishes out of stock. Inactive listings carry a null price. Prices exclude tax and shipping. [Newegg currency and selling price](https://developer.newegg.com/newegg_marketplace_api/datafeed_management/submit_feed/item_creation_update_feed/)
-- **Daily snapshots** use UTC midnight in `observed_at` as the Newegg sampling-day label. The first successful write for that day wins, even if a later manual run sees a changed price. Keepa rows use source times and replay safely on overlapping history requests.
+- **Timestamps** record the actual UTC retrieval time for Newegg. Each fresh lookup is a separate observation. Keepa rows use source times and replay safely on overlapping history requests.
 - **Supabase** receives only `sku`, `retailer`, `price_cents`, `stock`, `observed_at` and `url`, in one atomic insert per listing with data. PostgREST targets `public.offer_observations` and ignores conflicts on its primary key `(sku, retailer, observed_at)`. The submitted count includes replays. A provider validation or transport failure reports the affected listing, continues independent work and returns a failing status. A rejected database write stops the run. Rerun after resolving the error. [PostgREST insert and conflict handling](https://docs.postgrest.org/en/stable/references/api/tables_views.html#upsert) · [Supabase server-side keys](https://supabase.com/docs/guides/getting-started/api-keys)
 
 ## Request bounds

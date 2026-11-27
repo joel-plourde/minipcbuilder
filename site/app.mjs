@@ -9,6 +9,8 @@ const draftKey='minipcbuilder.v1';
 function draft(){try{return validate(JSON.parse(localStorage.getItem(draftKey)));}catch{return preset();}}
 let build=draft(),privateId=null,view='exterior',compare=false,months=3,tracked='gpu',historyRequest=0,timer;
 let offers=[],feedState='',lastSku='';
+const listingIndex=fetch(new URL('./listings.json',import.meta.url)).then(response=>response.json()).catch(()=>({}));
+let listing={};
 function tell(message){el('status').textContent=message;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',6000);}
 async function guard(action){try{await action();}catch(error){tell(error.message);}}
 function update(){
@@ -51,13 +53,13 @@ function paintHistory(){
     control.setAttribute('aria-pressed',number===months);return control;
   }));
   if(feedState) el('history').textContent=feedState;
-  else el('history').innerHTML=historyView(offers,months,cloud.configured);
+  else el('history').innerHTML=historyView(offers,months,cloud.configured,listing);
 }
 async function refreshHistory(){
   const sku=items(build).find(item=>item.key===tracked)?.sku;
   if(sku===lastSku){paintHistory();return;}
   lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
-  try{const result=await cloud.observations(sku);if(request!==historyRequest)return;offers=result;feedState='';}
+  try{const [result,index]=await Promise.all([cloud.observations(sku),listingIndex]);if(request!==historyRequest)return;offers=result;listing=index[sku]||{};feedState='';}
   catch{if(request!==historyRequest)return;feedState='Offer history could not be loaded. Select the component again to retry.';lastSku='';}
   paintHistory();
 }
