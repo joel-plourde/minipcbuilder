@@ -11,10 +11,12 @@ export const catalog = {
   frame: [['AM5-frame','Thermalright AM5 contact frame',15]]
 };
 export function preset(gpu='5080') {
+  const highPower=gpu==='5080-1200';
+  if(highPower)gpu='5080';
   const parts = Object.fromEntries(Object.entries(catalog).map(([key,options])=>[key,options[0][0]]));
   parts.gpu = gpu;
-  parts.psu = catalog.psu[gpu==='5090'?1:0][0];
-  return {version:1,name:'FF07 / RTX '+gpu,finish:'black',gpuFinish:'grey',parts,charges:{},tax:false};
+  parts.psu = catalog.psu[gpu==='5090'||highPower?1:0][0];
+  return {version:1,name:'FF07 / RTX '+gpu+(highPower?' / 1200 W':''),finish:'black',gpuFinish:'grey',parts,charges:{},tax:false};
 }
 export function validate(input) {
   if (!input || input.version!==1 || typeof input.name!=='string' || !input.name.trim() || input.name.length>100 ||
@@ -80,6 +82,7 @@ export function fit(build) {
   const missing=Object.entries(categories).filter(([key])=>key!=='frame'&&!build.parts[key]).map(([,name])=>name);
   if (missing.length) notes.push('Open slots · '+missing.join(', '));
   if(build.parts.ram && build.parts.cooler) notes.push('Check RAM clearance · Orient the IS-67-XT fins away from the 44 mm DIMMs. Confirm clearance on assembly.');
+  if(build.parts.gpu==='5080' && build.parts.psu===catalog.psu[1][0]) notes.push('Power headroom · 1200 W Loki is a valid option with the RTX 5080.');
   if(build.parts.gpu==='5090' && build.parts.psu===catalog.psu[0][0]) notes.push('Power target · Your 5090 plan specifies the 1200 W Loki. The selected unit is 1000 W.');
   if(build.finish==='silver') notes.push('Case option · Confirm the Loki shroud is included. The estimate allows $50–100 CAD for it.');
   if(build.parts.board && build.parts.cpu) notes.push('Platform match · AM5 processor, Mini-ITX board and DDR5 memory platform.');

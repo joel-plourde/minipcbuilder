@@ -29,3 +29,18 @@
 .scan-update{display:flex;align-items:flex-start;gap:8px;border:1px solid #38516b;border-left:3px solid #729fc9;background:#22374b40;border-radius:7px;padding:8px 10px;margin-top:12px;font-size:11px;color:var(--mute);line-height:1.45}
 .scan-icon{display:grid;place-items:center;flex:none;width:15px;height:15px;border:1px solid #729fc9;border-radius:50%;font-size:10px;font-weight:700;color:#9acbfa}
 .scan-update strong,.scan-update div>span{display:block}.scan-update strong{font-weight:600;font-size:11px;color:var(--text)}.scan-update div>span{margin-top:2px}
+
+/* Compact toolbar and blue price update. */
+.intro{grid-template-areas:"title art" "actions art";grid-template-rows:auto auto;overflow:visible;align-items:end}
+.intro-title{align-self:end}.intro .banner-actions{position:relative;z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.intro .banner-actions button,.export-menu>summary{border-radius:999px;padding:9px 15px;font-size:13px;line-height:1.35;min-height:36px}
+.export-menu{position:relative}.export-menu>summary{list-style:none;cursor:pointer;background:#1e2c3a;border:1px solid #415365;font-weight:650;white-space:nowrap}.export-menu>summary::-webkit-details-marker{display:none}.export-menu>summary span{margin-left:5px;color:var(--accent)}
+.export-menu>div{position:absolute;z-index:4;top:calc(100% + 7px);left:0;min-width:145px;padding:5px;background:#1c2733;border:1px solid #3e5265;border-radius:10px;box-shadow:0 10px 24px #0005;display:grid;gap:4px}
+.intro .export-menu button{border-radius:6px;text-align:left;background:transparent;border-color:transparent;white-space:nowrap}.intro .export-menu button:hover{background:#2c4054}
+.nav nav a{display:flex;align-items:center;gap:5px}.nav-lock{display:inline-block!important;width:15px;height:15px;opacity:.8;flex:none;color:var(--accent);margin:0;vertical-align:middle}
+.saved-shortcut{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-decoration:none;padding:9px 0}.saved-shortcut span{margin-left:auto;font-size:18px}
+.scan-update{border:1px solid #477ba5;border-left:3px solid #80cbff;background:#20394f;color:#b9e0ff;font-size:11px;font-weight:650}
+.scan-update strong,.scan-update div>span{font-size:inherit;font-weight:650;color:inherit}.scan-icon{border-color:#80cbff;color:#b9e0ff}
+.stage-foot a{color:inherit;text-decoration:none}
+@media(max-width:540px){.intro{grid-template-areas:"title" "art" "actions";grid-template-rows:auto auto auto;gap:8px}.intro .banner-actions{gap:6px}.intro .banner-actions button,.export-menu>summary{padding:8px 12px}.export-menu>div{left:auto;right:0}.nav-lock{width:13px;height:13px}}
+@media print{.saved-shortcut,.export-menu{display:none!important}}

@@ -28,3 +28,5 @@ test('a secondary quote has an isolated chart marker and cannot set current stoc
   assert.doesNotMatch(chart,/In stock|<circle |<path d="M[\d. -]+L[\d. -]+" fill="none"/);
   for(const key of Object.keys(archive))for(const row of referencesFor(key))assert.equal(new URL(row.url).protocol,'https:');
 });
+
+test('realistic GPU elevations use independent paint servers and hide absent fans',()=>{const b=preset();const a=renderElevation(b,'gpu'),c=renderElevation({...b,finish:'silver',gpuFinish:'white'},'gpu');assert.equal((a.match(/data-gpu-fan=/g)||[]).length,3);assert.doesNotMatch(renderElevation({...b,parts:{}},'gpu'),/data-gpu-fan=/);assert.notEqual(a.match(/id="([^"]+)-metal"/)[1],c.match(/id="([^"]+)-metal"/)[1]);});

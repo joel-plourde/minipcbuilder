@@ -3,10 +3,30 @@ import {preset,validate} from './model.mjs';
 export const configured=Boolean(projectUrl && publishableKey);
 let token='';
 let expires=0;
-export function signedIn(){return token && Date.now()<expires;}
+let linkKey='';
+export function hasLink(){return Boolean(linkKey);}
+export function passwordSession(){return Boolean(token && Date.now()<expires);}
+export function signedIn(){return hasLink()||passwordSession();}
+export function clearLink(){linkKey='';}
+async function capability(action,extra={}){
+  const res=await fetch(projectUrl+'/functions/v1/private-builds',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({key:linkKey,action,...extra}),cache:'no-store'});
+  const body=await res.json();if(!res.ok)throw Error(body.error||'Private workspace unavailable.');return body;
+}
+export async function acceptLink(key){
+  if(!/^[0-9a-f]{64}$/.test(key))throw Error('Invalid private workspace link.');
+  linkKey=key;try{await capability('list');}catch(error){clearLink();throw error;}
+}
+export async function createLink(){
+  if(!passwordSession())throw Error('Sign in with the owner account to create a private link.');
+  const key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),v=>v.toString(16).padStart(2,'0')).join('');
+  const owners=await call('/rest/v1/builder_owner?select=user_id',{},true);if(owners.length!==1)throw Error('Owner access required.');
+  await call('/rest/v1/builder_access?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:owners[0].user_id,token_hash:hash})},true);
+  return location.origin+location.pathname+'#access='+key;
+}
 async function call(path,options={},privateCall=false){
   if (!configured) throw Error('Connect Supabase in the self-hosting guide to enable this feature.');
-  if(privateCall && !signedIn()) throw Error('Your session expired. Sign in again.');
+  if(privateCall && !passwordSession()) throw Error('Your session expired. Sign in again.');
   const headers={apikey:publishableKey,'Content-Type':'application/json',...options.headers};
   if(privateCall) headers.Authorization='Bearer '+token;
   const response=await fetch(projectUrl+path,{...options,headers});
@@ -24,15 +44,17 @@ export async function signIn(email,password){
   } catch(error){await signOut();throw error;}
 }
 export async function signOut(){
-  try{if(signedIn()) await call('/auth/v1/logout',{method:'POST'},true);}
-  finally{token='';expires=0;}
+  try{if(passwordSession()) await call('/auth/v1/logout',{method:'POST'},true);}
+  finally{token='';expires=0;clearLink();}
 }
 export async function library(){
+  if(hasLink())return capability('list');
   const seeds=['5080','5090'].map((gpu,index)=>({id:'d5100000-0000-4000-8000-00000000000'+index,build:preset(gpu)}));
   await call('/rest/v1/saved_builds?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(seeds)},true);
   return call('/rest/v1/saved_builds?select=id,build&order=id',{},true);
 }
 export async function save(build,id){
+  if(hasLink())return (await capability('save',{build:validate(build),id:id||null})).id;
   const path='/rest/v1/saved_builds'+(id?'?id=eq.'+encodeURIComponent(id):'');
   const rows=await call(path,{method:id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({build:validate(build)})},true);
   if(!rows?.length) throw Error('Build could not be saved.');

@@ -31,3 +31,7 @@ Follow the [provider setup guide](../pricing/README.md). The collector writes da
 
 Run the tests in the README, check the Pages workflow, then open the site in a private browser. Confirm JSON round-trip and the locked saved-build screen. Using the publishable key alone, a read or insert against saved_builds must fail. Verify the owner can sign in through the owner link, save, reload, sign in again and reopen the record. Sign out after testing on shared devices.
 
+
+## Passwordless owner bookmark
+
+Apply the owner private-link migration in `supabase/owner-private-link.sql` to existing installations (new installations already include it in schema.sql). Deploy the `private-builds` Edge Function from `supabase/functions/private-builds/index.ts` with JWT verification disabled because it verifies a 256-bit owner capability itself. Keep the service-role key server-side. Sign in once at `#private-builds`, select **Create or rotate private link**, and bookmark the generated `#access=…` URL. Only a SHA-256 hash is retained in the owner access table. The fragment is removed on opening and the key remains in memory until sign-out or reload; open the bookmark again to regain access. Rotation revokes the previous link. Treat the bookmark like a password; it permits access to all owner builds. Never commit it or share it publicly.

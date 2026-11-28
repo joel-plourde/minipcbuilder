@@ -39,7 +39,7 @@ function materials(silver, gpuFinish) {
     ? [[0,'#14171c'],[.34,'#424951'],[.55,'#242a31'],[.8,'#39404a'],[1,'#191c21']]
     : [[0,'#64666c'],[.18,'#e1dfdc'],[.36,'#66686e'],[.54,'#fcfcf9'],[.77,'#88888a'],[1,'#d0ceca']];
   const frame = silver ? ['#fbfcfa', '#b7bfca', '#dde1e4', '#7d8790'] :
-    ['#51565b', '#282d32', '#3e4247', '#161a20'];
+    ['#6b7076', '#24292f', '#393e45', '#111419'];
   const rim = silver ? ['#88959f', '#fff', '#9ca5af', '#59636c'] :
     ['#393e44', '#9b9da0', '#44494e', '#1e2126'];
   return `<defs>
@@ -51,7 +51,7 @@ function materials(silver, gpuFinish) {
     ${gradient('chrome', collar)}
     ${gradient('rotor', [[0,'#646a72'],[.45,'#383f47'],[1,'#191d22']])}
     ${gradient('bolt', [[0,'#dddfe2'],[.48,'#747d86'],[1,'#363c42']])}
-    ${gradient('light', [[0,'#6378e8'],[.38,'#9abaff'],[.7,'#987bec'],[1,'#615baf']], 'x2="1" y2="0"')}
+    ${gradient('light', [[0,'#1e30c1'],[.38,'#5b7eff'],[.7,'#5146ef'],[1,'#24228a']], 'x2="1" y2="0"')}
     <pattern id="ff-fins" width="3.4" height="4" patternUnits="userSpaceOnUse"><rect width="3.4" height="4" fill="#15191e"/><path d="M.6 0v4" stroke="#626970" stroke-width=".85"/></pattern>
     <pattern id="ff-grain" width="18" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h11m2 2h5" stroke="white" stroke-width=".35" opacity=".09"/></pattern>
     <pattern id="ff-vents" width="7" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect x="1" width="3.7" height="6" fill="#12161b"/><path d="M5 0v6" stroke="#a1a6ab" stroke-width=".55"/></pattern>
@@ -90,7 +90,7 @@ function astralFan(x, y, position, indexedRing = false) {
 }
 
 function graphicsCard() {
-  const shell = 'M31 44l8-8h331l10 9v127l-9 9H38l-9-8z';
+  const shell = 'M29 40l10-9h332l12 12v130l-11 10H38l-12-10z';
   return component('gpu', `
     ${path(shell,'#080b10')}
     ${path('M30 40l8-7h333l9 8v126l-8 8H38l-8-7z','url(#ff-shroud)')}
@@ -99,6 +99,7 @@ function graphicsCard() {
     ${path('M39 43h190l36 41v47l28 32H39z','url(#ff-grain)')}
     ${path('M34 43l8-8h330l7 8v119l-7 11H38l-7-8 5-3 7 5h323l6-7V45h-53l-25 22-10-2-24-25H43l-6 6z','url(#ff-rotor)')}
     ${astralFan(92,104,'bracket')}${astralFan(204,104,'center')}${astralFan(317,104,'tip',true)}
+    ${path('M42 31h135l5 3H45z','url(#ff-light)')}${path('M244 34l8-3h112l4 3z','url(#ff-light)')}
     ${[46,105,173].map((x,i)=>placed(x,38,path(`M0 0h${i === 1 ? 54 : 46}l3 2.5H3z`,'url(#ff-light)'))).join('')}
     <text x="148" y="51" font-family="sans-serif" font-size="3.3" letter-spacing=".7" fill="#313237">ASTRAL</text>
     ${[[34,39],[374,39],[34,168],[374,168]].map(([x,y])=>screw(x,y,1.6)).join('')}`);
@@ -171,10 +172,14 @@ function frame() {
   const outline = 'M0 9l8-9h394l8 9v215l-7 8H7l-7-8z';
   return `${path(outline,edge)}${path('M3 10l7-7h389l8 8v209l-7 8H10l-7-7z',metal)}
     ${rect(4,4,402,222,'url(#ff-grain)',4)}
+    ${path('M3 10l7-7h389l8 8-15 6H18z',edge)}
+    ${path('M0 9l8-9 15 15-7 9L3 12z',metal)}${path('M402 0l8 9v179l-13-10V16z',edge)}
     ${path('M13 24l8-9h368l8 8v155l-9 8H20l-7-8z',edge)}
     ${path('M17 26l7-8h362l8 7v151l-8 7H24l-7-8z',lining)}
-    ${path('M0 196l12 5h386l12-5v17l-13-4H12L0 214z','#11151a')}
-    ${path('M8 216l8-5h377l9 5z',edge)}
+    ${path('M0 193l13 6h384l13-6v21l-13-5H13L0 215z','#0b0e12')}
+    ${path('M11 191l9 7h370l9-7-9 10H20z',edge)}
+    ${path('M0 218l13-8h384l13 8-10 10H10z',metal)}
+    ${path('M4 217l12-6h377l12 6-17 3H22z',edge)}
     ${rect(13,228,46,5,'#191c20',2)}${rect(351,228,46,5,'#191c20',2)}
     ${[[7,13],[403,13],[7,188],[403,188]].map(([x,y])=>screw(x,y)).join('')}`;
 }
@@ -346,14 +351,14 @@ function flatAssembly(p){
 }
 export function renderElevation({finish,gpuFinish,parts},angle){
   if(!['gpu','service'].includes(angle))return flatSection({parts,finish,gpuFinish},angle);
-  const silver=finish==='silver';
-  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
-  const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
-    outlined(17,21,375,164,'#1b2938',7,ink)+rect(22,221,50,6,ink,2)+rect(338,221,50,6,ink,2);
-  const fascia='<path d="M11 193h386" stroke="'+ink+'" stroke-width="3"/>'+
-    '<text x="22" y="210" fill="'+(silver?ink:'#b4ccdf')+'" font-family="system-ui,sans-serif" font-weight="700" font-size="9" letter-spacing="2">XIKII  /  FF07</text>'+
-    rect(335,202,20,5,ink,2)+rect(361,202,13,5,ink,2)+round(383,204,2.5,'#75bcff');
-  return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 '+(angle==='gpu'?'Astral side':'motherboard-side cutaway')+'">'+shell+(angle==='service'?flatAssembly(parts):parts.gpu?flatGpu(gpuFinish):'')+fascia+'</svg>';
+  const silver=finish==='silver',id='ff07-still-'+(++instance);
+  const p=Object.fromEntries(Object.keys(partNames).map(key=>[key,Boolean(parts?.[key])]));
+  if(angle==='service'){
+    const art=(materials(silver,gpuFinish)+frame()+inside(p)).replaceAll('id="ff-', 'id="'+id+'-').replaceAll('url(#ff-', 'url(#'+id+'-');
+    return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 motherboard-side cutaway">'+art+'</svg>';
+  }
+  const art=(materials(silver,gpuFinish)+frame()+gpuBay(p.gpu)).replaceAll('id="ff-', 'id="'+id+'-').replaceAll('url(#ff-', 'url(#'+id+'-');
+  return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 Astral side">'+art+'</svg>';
 }
 function face(name, surface, defs, prefix) {
   const [w,h,transform] = planes[name];

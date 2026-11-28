@@ -26,3 +26,5 @@ test('calendar windows clamp at month end and exclude future dates',()=>{
   assert.equal(historyView([],1,true),'');
 });
 
+
+test('5080 permits the 1200 W Loki without changing the GPU',()=>{const b=preset('5080-1200');assert.equal(b.parts.gpu,'5080');assert.match(b.parts.psu,/1200/);assert.deepEqual(estimate(b),[6469.98,6469.98]);assert.match(fit(b).join(' '),/Power headroom/);});

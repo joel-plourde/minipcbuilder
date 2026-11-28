@@ -238,7 +238,9 @@ el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates
   return '- '+item.name+' ('+item.sku+') · '+priceLabel(item)+' · shipping '+money(fees.shipping)+' · duties '+money(fees.duties);
 }),...(build.legacyFees?['Unassigned imported fees: '+money(build.legacyFees)]:[]),'','Estimated total: '+el('total').textContent,'',...fit(build).map(note=>'- '+note)].join('\n'));
 el('print').onclick=()=>window.print();
+for(const id of ['export','markdown','print'])el(id).addEventListener('click',()=>document.querySelector('.export-menu').open=false);
 let pendingSave=false,saving=false;
+const ownerRoute=()=>cloud.hasLink()?'#saved':'#private-builds';
 async function saveCurrent(){
   if(saving)return;
   saving=true;el('save').disabled=true;
@@ -250,7 +252,7 @@ async function saveCurrent(){
 el('save').onclick=()=>guard(async()=>{
   if(cloud.signedIn())return saveCurrent();
   if(!cloud.configured){download('json',JSON.stringify(build,null,2));tell('Saved a JSON copy to this device.');return;}
-  pendingSave=true;location.hash='private-builds';
+  pendingSave=true;location.hash=ownerRoute();
 });
 const guide='https://github.com/joel-plourde/minipcbuilder/blob/main/docs/self-hosting.md';
 async function vault(){
@@ -271,18 +273,27 @@ async function vault(){
     return;
   }
   node.textContent='Loading saved builds…';
-  const list=await cloud.library();
+  let list;try{list=await cloud.library();}catch(error){cloud.clearLink();node.textContent='Private link expired or unavailable. Open the owner sign-in page to recover access.';node.append(button('Owner sign-in',()=>{location.hash='private-builds';}));throw error;}
   node.replaceChildren(button('Save current build',()=>guard(async()=>{privateId=await cloud.save(build,privateId);await vault();tell('Saved.');})),button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;build=draft();render();}await vault();}})));
+  if(cloud.passwordSession())node.append(button('Create or rotate private link',()=>guard(async()=>{if(!confirm('Create a new private link? Any previous private link will stop working.'))return;const link=await cloud.createLink();const field=document.createElement('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','Private workspace link');node.prepend(field);field.select();try{await navigator.clipboard.writeText(link);tell('Private link copied. Bookmark it and keep it secret.');}catch{tell('Copy and bookmark the private link.');}})));
   for(const record of list){
     const row=document.createElement('div');row.className='vaultrow';const title=document.createElement('strong');title.textContent=record.build.name;
     row.append(title,button('Open build & offers',()=>guard(async()=>loadBuild(record.build,record.id))));node.append(row);
   }
 }
-function route(){
-  if(!['#owner','#private-builds'].includes(location.hash))pendingSave=false;
+async function route(){
+  const hash=location.hash;
+  if(hash.startsWith('#access=')){
+    const key=hash.slice(8);
+    history.replaceState(null,'',location.pathname+location.search+'#saved');
+    try{await cloud.acceptLink(key);tell('Private workspace unlocked.');}catch(error){cloud.clearLink();tell(error.message);}
+  }
+  if(!['#owner','#private-builds','#saved'].includes(location.hash))pendingSave=false;
   const saved=['#saved','#owner','#private-builds'].includes(location.hash);
   el('saved').hidden=!saved;el('editor').hidden=saved;
   for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(saved?'#saved':'#editor'));
+  const unlocked=Boolean(cloud.signedIn());
+  for(const svg of document.querySelectorAll('.nav-lock'))svg.classList.toggle('unlocked',unlocked);
   if(saved)guard(vault);
 }
 if(new URLSearchParams(location.hash.slice(1)).has('access_token')){
