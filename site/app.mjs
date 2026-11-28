@@ -219,6 +219,8 @@ async function refreshHistory(){
 }
 function render(){
   for(const key of ['name','finish','gpuFinish']) el(key).value=build[key];
+  el('case-swatch').dataset.finish=build.finish;
+  el('gpu-swatch').dataset.finish=build.gpuFinish;
   el('tax').checked=build.tax;el('template').value='';
   const costs=estimateBreakdown(build);
   const formatRange=range=>range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
