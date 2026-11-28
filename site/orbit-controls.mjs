@@ -17,7 +17,7 @@ export function installOrbit(stage, resetButton, inspectPart) {
   }
   function reset(interior=false){yaw=interior?156:-24;pitch=-16;paint();}
   stage.addEventListener('pointerdown',event=>{
-    if(event.button!==0 || !event.isPrimary || event.target.closest('button'))return;
+    if(stage.dataset.viewer==='still'||event.button!==0 || !event.isPrimary || event.target.closest('button'))return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0,part:event.target.closest('[data-part]')?.dataset.part};
     stage.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
@@ -35,7 +35,7 @@ export function installOrbit(stage, resetButton, inspectPart) {
   stage.addEventListener('lostpointercapture',()=>{drag=null;stage.classList.remove('dragging');});
   stage.addEventListener('keydown',event=>{
     const directions={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
-    if(!Object.hasOwn(directions,event.key))return;
+    if(stage.dataset.viewer==='still'||!Object.hasOwn(directions,event.key))return;
     event.preventDefault();const [horizontal,vertical]=directions[event.key];
     yaw+=horizontal;pitch+=vertical;paint();
   });

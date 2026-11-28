@@ -1,9 +1,11 @@
 import {catalog,categories,preset,items,validate,estimate,fit,money} from './model.mjs';
-import {renderCase} from './visual.mjs';
+import {renderCase,renderElevation} from './visual.mjs';
+import {productMedia} from './product-media.mjs';
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
-import {historyView} from './history.mjs';
+import {historyView,windowRows} from './history.mjs';
+import {referencesFor} from './price-references.mjs';
 import {chassisOptions,drawProduct} from './details.mjs';
 const el=id=>document.getElementById(id);
 const button=(title,action)=>{const node=document.createElement('button');node.textContent=title;node.onclick=action;return node;};
@@ -25,6 +27,17 @@ function update(){
   render();
 }
 function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';compare='single';update();location.hash='editor';}
+let viewer='still',angle='photo';
+function stillPreview(figure,config,displayAngle){
+  if(displayAngle!=='photo'){
+    figure.innerHTML=renderElevation(config,displayAngle);return;
+  }
+  const media=productMedia['FF07-'+config.finish];
+  const photo=new Image();photo.className='case-photo';photo.alt='XIKII FF07 in '+config.finish+' · manufacturer photograph';
+  const credit=document.createElement('a');credit.href=media.source;credit.textContent='Factory configuration · Photo by XIKII ↗';credit.className='photo-credit';credit.target='_blank';credit.rel='noopener noreferrer';
+  photo.onerror=()=>{figure.innerHTML=renderElevation(config,'gpu');credit.textContent='Configured elevation · View XIKII reference ↗';figure.append(credit);};
+  figure.append(photo,credit);photo.src=media.image+'&width=1000';
+}
 function drawStage(){
   const configurations=[build];
   if(compare==='pair') configurations.push({...build,finish:build.finish==='black'?'silver':'black',gpuFinish:build.gpuFinish==='white'?'grey':'white'});
@@ -33,12 +46,22 @@ function drawStage(){
       if(finish!==build.finish || gpuFinish!==build.gpuFinish) configurations.push({...build,finish,gpuFinish});
     }
   }
+  const still=viewer==='still';
+  const displayAngle=angle==='photo'&&(compare!=='single'||!build.parts.gpu)?'gpu':angle;
+  el('stage').dataset.viewer=viewer;el('stage').tabIndex=still?-1:0;
+  el('stage').ariaLabel=still?'FF07 still preview':'3D case viewer. Drag or use arrow keys to rotate.';
+  el('angle-picker').hidden=!still;el('views').hidden=still;
+  document.querySelector('.camera-tools').hidden=still;
+  el('still-angle').options[0].disabled=compare!=='single'||!build.parts.gpu;
+  el('still-angle').value=displayAngle;
+  for(const control of el('viewer-modes').children)control.setAttribute('aria-pressed',control.dataset.viewer===viewer);
   el('stage').dataset.mode=compare;
   el('stage').dataset.view=view;
   for(const control of el('comparison').children) control.setAttribute('aria-pressed',control.dataset.mode===compare);
   el('stage').replaceChildren(...configurations.map(config=>{
     const figure=document.createElement('figure');
-    figure.innerHTML=renderCase({...config,view});
+    if(still)stillPreview(figure,config,displayAngle);
+    else figure.innerHTML=renderCase({...config,view});
     if(compare!=='single'){
       const caption=document.createElement('figcaption');
       const choose=button(config.finish+' FF07 · '+finishNames[config.gpuFinish],()=>{
@@ -50,7 +73,8 @@ function drawStage(){
     return figure;
   }));
   el('stage-label').textContent=build.finish.toUpperCase()+' FF07  /  '+(build.parts.gpu?'ASTRAL '+build.parts.gpu:'EMPTY GPU BAY');
-  camera.frameModels();
+  if(still && displayAngle!=='gpu' && displayAngle!=='photo')el('stage-label').textContent='Approximate installed layout · '+displayAngle+' cutaway';
+  if(!still)camera.frameModels();
   for(const control of el('views').children) control.setAttribute('aria-pressed',control.dataset.view===view);
 }
 const detail=el('part-detail');
@@ -112,12 +136,15 @@ function paintHistory(){
     control.setAttribute('aria-pressed',number===months);return control;
   }));
   el('history-status').textContent=feedState;
-  el('history').innerHTML=historyView(offers,months,cloud.configured,listing,feedState);
+  const sku=items(build).find(row=>row.key===tracked)?.sku;
+  el('history').innerHTML=historyView(offers,months,cloud.configured,listing,feedState,referencesFor(sku));
 }
 async function refreshHistory(){
   const sku=items(build).find(item=>item.key===tracked)?.sku;
   if(!sku){historyRequest++;lastSku='';offers=[];feedState='Select a component to view retailer observations.';paintHistory();return;}
   if(sku===lastSku){paintHistory();return;}
+  const references=referencesFor(sku);
+  months=[3,6,12].find(period=>windowRows(references,period).length)||3;
   lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
   try{const [result,index]=await Promise.all([cloud.observations(sku),listingIndex]);if(request!==historyRequest)return;offers=result;listing=index[sku]||{};feedState='';}
   catch{if(request!==historyRequest)return;feedState='Price feed unavailable. Reopen these details to retry.';lastSku='';}
@@ -136,9 +163,13 @@ for(const key of ['name','finish','gpuFinish','budget','extras','tax']){
   el(key).onchange=()=>guard(async()=>{
     const input=el(key);
     const value=key==='tax'?input.checked:input.type==='number'?Number(input.value):input.value;
+    if(key==='gpuFinish' && angle==='photo')angle='gpu';
     try{build=validate({...build,[key]:value});}finally{update();}
   });
 }
+el('still-angle').onchange=event=>{angle=event.target.value;drawStage();};
+el('viewer-modes').onclick=event=>{if(event.target.dataset.viewer){viewer=event.target.dataset.viewer;drawStage();}};
+el('stage').addEventListener('click',event=>{const key=event.target.closest('[data-part]')?.dataset.part;if(viewer==='still'&&Object.hasOwn(catalog,key))openDetail(key);});
 el('comparison').onclick=event=>{if(event.target.dataset.mode){compare=event.target.dataset.mode;drawStage();}};
 el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;camera.reset(view==='interior');drawStage();}};
 el('template').onchange=()=>{if(el('template').value)loadBuild(preset(el('template').value));};

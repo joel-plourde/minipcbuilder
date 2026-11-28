@@ -251,7 +251,7 @@ function inside(p) {
   return `${rect(17,16,377,177,'#161c22',5)}${rect(19,18,372,172,'url(#ff-grain)',3)}
     ${rect(33,33,124,134,'url(#ff-vents)',4)}
     ${[212,371].map(x=>[27,184].map(y=>round(x,y,3,'#a9926e')).join('')).join('')}
-    ${p.gpu ? gpuBackplate(p.psu) : ''}
+    ${p.gpu ? component('gpu',gpuBackplate(p.psu)) : ''}
     ${p.psu ? powerSupply() : ''}${p.board ? board() : ''}
     ${p.frame ? component('frame',rect(275,71,47,47,edge,3)+rect(279,75,39,39,lining,1)) : ''}
     ${p.cpu ? component('cpu',rect(280,76,37,37,'#5e7664',1)+rect(283,79,31,31,edge,2)) : ''}
@@ -270,6 +270,43 @@ const planes = {
   bottom:  [410, 168, 'rotateX(-90deg) translateZ(116.5px)'],
 };
 
+const sectionParts = [
+  // Coordinates in the case, measured from front, lid and GPU side respectively.
+  // Bounds describe approximate occupied regions, including the installed cooler.
+  ['gpu','Astral GPU','#49647b',26,30,5,357,149,74],
+  ['board','Mini-ITX board','#497568',209,22,86,170,170,4],
+  ['psu','Loki PSU','#596183',27,36,91,130,125,63],
+  ['frame','AM5 frame','#997f5c',274,68,91,50,50,3],
+  ['cpu','Processor','#ba9770',278,72,94,42,42,4],
+  ['ram','Memory','#83759c',341,36,92,19,119,43],
+  ['cooler','CPU cooler','#638294',238,34,99,128,120,64],
+  ['storage','M.2 SSD','#658354',242,158,92,80,18,16],
+];
+function cutaway(parts,angle,silver){
+  const plan=angle==='top'||angle==='bottom';
+  const reverse=angle==='bottom'||angle==='rear';
+  const width=plan?410:168,height=plan?168:233;
+  const shapes=sectionParts.filter(([key])=>parts[key]).map(([key,label,color,x,y,z,w,h,d],i)=>{
+    const left=plan?x:reverse?168-z-d:z;
+    const top=plan?(reverse?168-z-d:z):y;
+    const sw=plan?w:d,sh=plan?d:h;
+    const depth=plan?(reverse?y+h:-y):(reverse?x+w:-x);
+    const block=rect(left,top,sw,sh,color,2);
+    const border='<rect x="'+left+'" y="'+top+'" width="'+sw+'" height="'+sh+'" rx="2" fill="none" stroke="#b5c8d6" stroke-width="1"/>';
+    const labelMark=Math.min(sw,sh)>17?'<text x="'+(left+sw/2)+'" y="'+(top+sh/2+4)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+(i+1)+'</text>':'';
+    return {depth,art:component(key,block+border+labelMark),label,key,color,index:i+1};
+  });
+  const legend=shapes.map(s=>'<span><i style="background:'+s.color+'">'+s.index+'</i>'+s.label+'</span>').join('');
+  const silhouette=rect(0,0,width,height,silver?'#b8c1cb':'#444e59',6)+rect(5,5,width-10,height-10,'#161d24',4);
+  return '<svg class="elevation" viewBox="-12 -10 '+(width+24)+' '+(height+20)+'" role="img" aria-label="FF07 '+angle+' cutaway">'+silhouette+shapes.sort((a,b)=>a.depth-b.depth).map(s=>s.art).join('')+'</svg><div class="section-legend">'+legend+'</div>';
+}
+export function renderElevation({finish,gpuFinish,parts},angle){
+  if(!['gpu','service'].includes(angle))return cutaway(parts,angle,finish==='silver');
+  const id='still-'+(++instance);
+  const surface=materials(finish==='silver',gpuFinish)+frame()+(angle==='gpu'?gpuBay(Boolean(parts.gpu)):inside(parts));
+  const art=surface.replaceAll('id="ff-','id="'+id+'-').replaceAll('url(#ff-','url(#'+id+'-');
+  return '<svg class="elevation" viewBox="-8 -8 426 249" role="img" aria-label="FF07 '+(angle==='gpu'?'Astral side':'motherboard-side cutaway')+'">'+art+'</svg>';
+}
 function face(name, surface, defs, prefix) {
   const [w,h,transform] = planes[name];
   const geometry = `position:absolute;left:50%;top:50%;width:${w}px;height:${h}px;margin-left:-${w/2}px;margin-top:-${h/2}px;backface-visibility:hidden;transform:${transform}`;

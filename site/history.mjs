@@ -8,9 +8,10 @@ export function windowRows(rows,months,now=new Date()){
   start.setUTCDate(Math.min(day,monthEnd));
   return rows.filter(row=>Date.parse(row.observed_at)>=start && Date.parse(row.observed_at)<=now);
 }
-export function historyView(rows,months,connected,listing={},status=''){
+export function historyView(rows,months,connected,listing={},status='',references=[]){
   const now=new Date();
   const filtered=windowRows(rows,months,now);
+  const published=windowRows(references,months,now);
   const cards=shops.map(shop=>{
     const row=rows.find(point=>point.retailer===shop);
     let detail=connected?'Awaiting a verified observation':'Price feed is offline';
@@ -34,8 +35,8 @@ export function historyView(rows,months,connected,listing={},status=''){
   start.setUTCMonth(start.getUTCMonth()-months);
   const endOfMonth=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate();
   start.setUTCDate(Math.min(now.getUTCDate(),endOfMonth));
-  const prices=points.map(row=>row.price_cents);
-  const min=points.length?Math.min(...prices):0,max=points.length?Math.max(...prices):0;
+  const prices=[...points,...published].map(row=>row.price_cents);
+  const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
   const pad=Math.max(max*.025,(max-min)*.15,1);
   const lower=Math.max(0,min-pad),upper=max+pad;
   const x=row=>62+(Date.parse(row.observed_at)-start)/(now-start)*490;
@@ -43,7 +44,7 @@ export function historyView(rows,months,connected,listing={},status=''){
   const ticks=Array.from({length:4},(_,index)=>{
     const value=lower+(upper-lower)*index/3,level=y(value);
     return '<path d="M62 '+level+'H552" stroke="#2d343c" stroke-dasharray="3 5"/>'+
-      (points.length?'<text x="54" y="'+(level+4)+'" text-anchor="end">'+money(value/100)+'</text>':'');
+      (prices.length?'<text x="54" y="'+(level+4)+'" text-anchor="end">'+money(value/100)+'</text>':'');
   }).join('');
   const series=shops.map((shop,index)=>{
     const samples=filtered.filter(row=>row.retailer===shop).sort((first,second)=>Date.parse(first.observed_at)-Date.parse(second.observed_at));
@@ -57,9 +58,13 @@ export function historyView(rows,months,connected,listing={},status=''){
     return '<path d="'+lines+'" fill="none" stroke="'+palette[index]+'" stroke-width="2"/>'+dots;
   }).join('');
   const dateLabel=date=>date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'2-digit'});
-  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations"><g fill="#a8b2bd" font-size="11">'+ticks+series+
+  const diamonds=published.map(row=>'<path transform="translate('+x(row)+' '+y(row.price_cents)+')" d="M0 -5L5 0 0 5 -5 0Z" fill="#baedba"><title>'+row.date+' · '+row.retailer+' · '+money(row.price_cents/100)+'</title></path>').join('');
+  const count=points.length+published.length;
+  const sources=published.length?'<details class="price-sources" open><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
+  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g fill="#a8b2bd" font-size="11">'+ticks+series+diamonds+
     '<text x="62" y="159">'+dateLabel(start)+'</text><text x="552" y="159" text-anchor="end">'+dateLabel(now)+'</text></g></svg>'+
-    (points.length?'':'<span class="plot-empty">'+(status?'Chart awaiting data':'No verified prices in this period')+'</span>')+'</div>';
-  return plot+'<div class="legend"><span>Amazon.ca</span><span>Newegg.ca</span><small>'+points.length+' observations'+(points.some(row=>row.stock==='unknown')?' · Hollow points indicate unknown stock':'')+'</small></div><div class="offergrid">'+cards+'</div>';
+    (count?'':'<span class="plot-empty">'+(status?'Chart awaiting data':'No verified prices in this period')+'</span>')+'</div>';
+  const coverage=!rows.length&&!status?'<p class="coverage">No automatic retailer checks recorded for this part. <a href="https://github.com/joel-plourde/minipcbuilder/blob/main/pricing/README.md">Price feed setup ↗</a></p>':'';
+  return plot+'<div class="legend"><span>Amazon.ca</span><span>Newegg.ca</span><small>◆ Published reference · '+points.length+' feed observations</small></div>'+sources+coverage+'<div class="offergrid">'+cards+'</div>';
 }
 
