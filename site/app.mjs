@@ -4,7 +4,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
-import {historyView} from './history.mjs';
+import {historyView,windowRows} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
 import {chassisOptions,drawProduct} from './details.mjs';
 const el=id=>document.getElementById(id);
@@ -154,7 +154,8 @@ async function refreshHistory(){
   if(!sku){historyRequest++;lastSku='';offers=[];feedState='Select a component to view retailer observations.';paintHistory();return;}
   if(sku===lastSku){paintHistory();return;}
   const references=referencesFor(sku);
-  months=references.length?12:3;
+  const yearCount=windowRows(references,12).length;
+  months=yearCount?([1,3,6,12].find(period=>windowRows(references,period).length===yearCount)||12):3;
   lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
   try{const [result,index]=await Promise.all([cloud.observations(sku),listingIndex]);if(request!==historyRequest)return;offers=result;listing=index[sku]||{};feedState='';}
   catch{if(request!==historyRequest)return;feedState='Price feed unavailable. Reopen these details to retry.';lastSku='';}

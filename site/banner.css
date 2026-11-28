@@ -1,6 +1,7 @@
 .intro{display:grid;grid-template-columns:minmax(230px,0.95fr) minmax(0,1.85fr);grid-template-areas:"title art" "actions art";align-content:center;align-items:end;justify-content:stretch;gap:16px 12px;min-height:clamp(198px,16vw,240px);padding:20px clamp(20px,3vw,46px);background:#181d24;border-color:#38424e}
 .intro::before{content:"";position:static;display:block;grid-area:art;align-self:stretch;z-index:auto;opacity:1;min-height:165px;background:url('./bingo-banner.svg') center / contain no-repeat}
 .intro-title{grid-area:title;align-self:end}.intro .actions{grid-area:actions;align-self:start;justify-self:start;flex-wrap:wrap;padding:0;border:0;box-shadow:none;background:none}
+@media(min-width:900px){.intro{grid-template-columns:minmax(350px,1fr) minmax(0,1.75fr)}.intro .actions{gap:7px}.intro .actions button{padding:9px 12px}}
 @media(min-width:1480px){.intro::before{min-height:202px}}
 @media(max-width:760px){.intro{grid-template-columns:minmax(175px,.9fr) minmax(0,1.35fr);gap:10px 0;padding:19px 16px}.intro .actions{gap:5px}.intro .actions button{padding:8px 10px}}
 @media(max-width:540px){.intro{grid-template-areas:"title" "art" "actions";grid-template-columns:1fr;gap:2px;padding:16px 17px}.intro::before{min-height:0;height:auto;aspect-ratio:780/244;width:100%}.intro .actions{margin-top:5px}.intro h1{margin-bottom:0}}

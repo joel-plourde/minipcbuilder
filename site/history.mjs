@@ -58,7 +58,8 @@ export function historyView(rows,months,connected,listing={},status='',reference
     return '<path d="'+lines+'" fill="none" stroke="'+palette[index]+'" stroke-width="2"/>'+dots;
   }).join('');
   const dateLabel=date=>date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'2-digit'});
-  const diamonds=published.map(row=>'<path transform="translate('+x(row)+' '+y(row.price_cents)+')" d="M0 -5L5 0 0 5 -5 0Z" fill="#baedba"><title>'+row.date+' · '+row.retailer+' · '+money(row.price_cents/100)+'</title></path>').join('');
+  const stems=published.map(row=>'<path d="M'+x(row)+' 134V'+y(row.price_cents)+'" stroke="#77a5bd" opacity=".35"/>').join('');
+  const diamonds=published.map(row=>'<path transform="translate('+x(row)+' '+y(row.price_cents)+')" d="M0 -5.5L5.5 0 0 5.5 -5.5 0Z" fill="#baedba"><title>'+row.date+' · '+row.retailer+' · '+money(row.price_cents/100)+'</title></path>').join('');
   let links='';
   for(let i=1;i<published.length;i++){
     const first=published[i-1],next=published[i];
@@ -72,7 +73,7 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const summary=latest?'<p class="chart-summary"><strong>'+money(latest.price_cents/100)+'</strong> '+(latest.date||dateLabel(new Date(latest.observed_at)))+' · '+latest.retailer+'<br><small>'+count+' recorded '+(count===1?'price':'prices')+' in this period</small></p>':'';
   const elsewhere=(rows.length||references.length)&&months<12?' · Try 1Y':'';
   const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
-  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g fill="#a8b2bd" font-size="11">'+ticks+series+dailyLine+diamonds+
+  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g fill="#a8b2bd" font-size="13">'+ticks+stems+series+dailyLine+diamonds+
     '<text x="62" y="159">'+dateLabel(start)+'</text><text x="552" y="159" text-anchor="end">'+dateLabel(now)+'</text></g></svg>'+
     (count?'':'<span class="plot-empty">'+(status||('No verified CAD prices in this period'+elsewhere))+'</span>')+'</div>';
   const coverage=!rows.length&&!status?'<p class="coverage">No automatic retailer checks recorded for this part. <a href="https://github.com/joel-plourde/minipcbuilder/blob/main/pricing/README.md">Price feed setup ↗</a></p>':'';
