@@ -1,0 +1,43 @@
+import {items,estimateBreakdown,componentFees,catalog,categories,validate} from './model.mjs';
+const labels={case:'Chassis',gpu:'GPU',cpu:'CPU',board:'Motherboard',ram:'RAM',storage:'SSD',cooler:'Cooling',psu:'PSU',frame:'Contact frame'};
+export const palette={gpu:'#86cafa',case:'#758ca8',ram:'#91aaa0',cpu:'#a69bc1',board:'#d0a16e',storage:'#7b9cbb',cooler:'#8c9aab',psu:'#5b788e',frame:'#b1beca',reserve:'#354451'};
+export function budgetDistribution(build){
+  const rows=items(build).map(item=>{const extra=item.key==='case'&&build.finish==='silver'?75:item.key==='gpu'&&build.gpuFinish==='white'?150:0;return {key:item.key,label:labels[item.key],value:item.price+extra};}).sort((a,b)=>b.value-a.value);
+  return {rows,total:rows.reduce((s,x)=>s+x.value,0)};
+}
+// Planning allowances, not measurements or guaranteed maximums. Reference GPUs: 360/575 W; CPU TDP: 120 W.
+export function powerDistribution(build){
+  const rows=items(build).flatMap(({key,sku})=>{
+    const value=key==='gpu'?(build.parts.gpu==='5090'?600:400):key==='cpu'?162:key==='board'?35:key==='ram'?(sku.includes('G32GX2')?12:8):key==='storage'?(sku.includes('VAP')?12:9):key==='cooler'?5:0;
+    return value?[{key,label:labels[key],value}]:[];
+  }).sort((a,b)=>b.value-a.value);
+  const load=rows.reduce((s,x)=>s+x.value,0);
+  const capacity=build.parts.psu===catalog.psu[1][0]?1200:build.parts.psu===catalog.psu[0][0]?1000:0;
+  const recommended=build.parts.gpu==='5090'?1000:build.parts.gpu==='5080'?850:0;
+  return {rows,load,capacity,recommended,reserve:capacity?capacity-load:null,utilization:capacity?Math.round(100*load/capacity):null};
+}
+export function compatibility(build){
+  const required=Object.keys(catalog).filter(k=>k!=='frame');
+  const missing=required.filter(k=>!build.parts[k]).map(k=>categories[k]);
+  const power=powerDistribution(build);
+  const warnings=[];
+  if(power.capacity&&power.capacity<power.recommended)warnings.push('PSU below reference recommendation');
+  if(power.capacity&&power.load>power.capacity)warnings.push('Estimated load exceeds PSU rating');
+  if(build.parts.gpu==='5090'&&power.capacity===1000)warnings.push('5090 reference build prefers 1200 W');
+  if(build.parts.ram&&build.parts.cooler)warnings.push('Verify RAM and cooler clearance');
+  if(build.finish==='silver')warnings.push('Verify included PSU shroud');
+  if(build.gpuFinish==='black'&&build.parts.gpu)warnings.push('Graphite is a finish study');
+  return {state:missing.length?'incomplete':warnings.length?'review':'pass',missing,warnings};
+}
+export function snapshot(build){const normalized=validate(build);const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;return JSON.stringify(stable(normalized));}
+export function compareBuilds(left,right){
+  const rows=[...new Set(['case',...Object.keys(catalog)])].map(key=>{
+    const a=items(left).find(x=>x.key===key),b=items(right).find(x=>x.key===key);
+    const fee=(build,item)=>item?componentFees(build,item.sku):{shipping:0,duties:0};
+    const af=fee(left,a),bf=fee(right,b);
+    return {key,label:labels[key],left:a?.name||'Empty slot',right:b?.name||'Empty slot',different:a?.sku!==b?.sku||a?.name!==b?.name||af.shipping!==bf.shipping||af.duties!==bf.duties,leftPrice:a?.price??null,rightPrice:b?.price??null,leftFees:af.shipping+af.duties,rightFees:bf.shipping+bf.duties};
+  });
+  const a=estimateBreakdown(left),b=estimateBreakdown(right);
+  const delta=[Math.round((b.total[0]-a.total[1])*100)/100,Math.round((b.total[1]-a.total[0])*100)/100];
+  return {rows,left:a,right:b,delta,leftPower:powerDistribution(left),rightPower:powerDistribution(right)};
+}

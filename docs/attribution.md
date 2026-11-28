@@ -21,3 +21,7 @@ The optional 64 GB kit is G.Skill F5-6000J3040G32GX2-TZ5NR, DDR5-6000 CL30-40-40
 
 
 The 2D previews use the original flat chassis and cutaway palette. The GPU-side elevation retains the detailed shaded Astral fan assembly from the orbit artwork. The 3D orbit retains its machined frame, split blue accent, and recessed base rail referenced from the official FF07 black product photography. The CAD-like views are approximate, not a manufacturable model.
+
+## Planning power and budget
+
+The power chart uses explicitly estimated DC-side allowances (RTX 5080 400 W, RTX 5090 600 W, CPU 162 W, motherboard 35 W, 32/64 GB RAM 8/12 W, PCIe 4/5 SSD 9/12 W, cooler fan 5 W). NVIDIA's reference graphics ratings are [360 W for RTX 5080](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/) and [575 W for RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/); [AMD lists 120 W TDP](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3D.html). The model is not a benchmark, maximum draw guarantee, AC wall-power estimate or transient test. PSU capacity is not a consuming component. The budget distribution uses the midpoint of finish allowances and excludes tax and fees. Compatibility status only evaluates known catalog and configuration checks, not physical fit.

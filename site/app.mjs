@@ -3,6 +3,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
@@ -12,7 +13,7 @@ const button=(title,action)=>{const node=document.createElement('button');node.t
 const opt=(value,label)=>new Option(label,value);
 const draftKey='minipcbuilder.v1';
 function draft(){try{return validate(JSON.parse(localStorage.getItem(draftKey)));}catch{return preset();}}
-let build=draft(),privateId=null,view='exterior',compare='single',months=3,tracked='gpu',historyRequest=0,timer;
+let build=draft(),privateId=null,savedSnapshot=null,view='exterior',compare='single',months=3,tracked='gpu',historyRequest=0,timer;
 const camera=installOrbit(el('stage'),el('reset-camera'),key=>{if(Object.hasOwn(catalog,key))openDetail(key);});
 const finishNames={black:'Graphite study',grey:'Metal grey / black',white:'Arctic white'};
 let offers=[],feedState='',lastSku='';
@@ -26,7 +27,7 @@ function update(){
   if(!privateId){try{localStorage.setItem(draftKey,JSON.stringify(build));}catch{tell('Browser storage is unavailable. Export to keep this build.');}}
   render();
 }
-function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';compare='single';update();location.hash='editor';}
+function loadBuild(value,id=null){build=validate(value);privateId=id;savedSnapshot=id?snapshot(build):null;lastSku='';compare='single';update();location.hash='editor';}
 let viewer='still',angle='gpu';
 function drawStage(){
   const configurations=[build];
@@ -217,6 +218,40 @@ async function refreshHistory(){
   catch{if(request!==historyRequest)return;feedState='Price feed unavailable. Reopen these details to retry.';lastSku='';}
   paintHistory();
 }
+function metricElement(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+function rangeText(range,format=money){return range[0]===range[1]?format(range[0]):range.map(format).join(' – ');}
+function distribution(node,rows,total,format){
+  const bar=metricElement('div','distribution-bar');bar.setAttribute('aria-hidden','true');
+  const legend=metricElement('div','distribution-legend');
+  for(const row of rows){
+    const segment=metricElement('span','distribution-segment');segment.style.background=palette[row.key];segment.style.flex=String(row.value);segment.title=row.label+': '+format(row.value);bar.append(segment);
+    const line=metricElement('div','distribution-line'),dot=metricElement('i','distribution-dot');dot.style.background=palette[row.key];
+    const name=metricElement('span','',row.label),value=metricElement('strong','',format(row.value));line.append(dot,name,value);legend.append(line);
+  }
+  if(total<=0)node.append(metricElement('p','metric-note','No selected load to display.'));else node.append(bar,legend);
+}
+function paintSaveState(){
+  const state=el('save-state'),same=privateId&&savedSnapshot===snapshot(build);
+  state.dataset.state=same?'saved':privateId?'dirty':'local';
+  state.textContent=same?'✓ All changes saved':privateId?'● Unsaved changes':'○ Not saved to library';
+}
+function paintMetrics(){
+  const check=compatibility(build),status=el('compatibility');
+  status.dataset.state=check.state;
+  const description=check.state==='incomplete'?'Open slots: '+check.missing.join(', '):check.state==='review'?check.warnings.join(' · '):'Selected parts match the catalog checks; physical fit still needs verification.';
+  const link=metricElement('a','compatibility-detail','Assembly notes ↗');link.href='#notes';link.onclick=event=>{event.preventDefault();el('notes').scrollIntoView({block:'nearest',behavior:'smooth'});};
+  const header=metricElement('strong','',check.state==='pass'?'✓ Catalog checks passed':check.state==='review'?'◉ Compatibility review':'○ Incomplete build');
+  status.replaceChildren(header,metricElement('span','',description),link);
+  const budget=budgetDistribution(build),budgetNode=el('budget-distribution');budgetNode.replaceChildren();distribution(budgetNode,budget.rows,budget.total,money);
+  const power=powerDistribution(build),powerNode=el('power-distribution');powerNode.replaceChildren();
+  const hero=metricElement('div','power-hero');hero.append(metricElement('span','','Estimated planning load'),metricElement('strong','',power.load+' W'));powerNode.append(hero);
+  const rows=[...power.rows];if(power.reserve>0)rows.push({key:'reserve',label:'PSU reserve',value:power.reserve});
+  distribution(powerNode,rows,Math.max(power.load,power.capacity),v=>v+' W');
+  const note=power.capacity?power.capacity+' W PSU · '+power.utilization+'% estimated load · '+(power.reserve>=0?power.reserve+' W reserve':Math.abs(power.reserve)+' W over capacity'):'Select a PSU to calculate reserve.';
+  const readout=metricElement('p','power-summary',note);readout.dataset.warning=String(power.reserve!==null&&power.reserve<0);powerNode.append(readout);
+  if(power.recommended)powerNode.append(metricElement('p','metric-note','Reference GPU PSU recommendation: '+power.recommended+' W. Planning load is not a worst-case limit.'));
+  paintSaveState();
+}
 function render(){
   for(const key of ['name','finish','gpuFinish']) el(key).value=build[key];
   el('case-swatch').dataset.finish=build.finish;
@@ -231,7 +266,7 @@ function render(){
   el('legacy-fees').hidden=!build.legacyFees;
   if(build.legacyFees)el('legacy-fees').querySelector('span').textContent=money(build.legacyFees)+' in unassigned fees from this older build.';
   el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
-  rows();drawStage();drawDetail();refreshHistory();
+  rows();paintMetrics();drawStage();drawDetail();refreshHistory();
 }
 for(const key of ['name','finish','gpuFinish','tax']){
   el(key).onchange=()=>guard(async()=>{
@@ -261,14 +296,22 @@ el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates
 }),...(build.legacyFees?['Unassigned imported fees: '+money(build.legacyFees)]:[]),'','Estimated total: '+el('total').textContent,'',...fit(build).map(note=>'- '+note)].join('\n'));
 el('print').onclick=()=>window.print();
 for(const id of ['export','markdown','print'])el(id).addEventListener('click',()=>document.querySelector('.export-menu').open=false);
+// Fullscreen is optional; a fixed overlay is the fallback for unsupported browsers.
+const preview=el('stage').closest('.preview'),expand=el('expand-preview');
+function syncPreview(){const active=document.fullscreenElement===preview||preview.classList.contains('preview-expanded');expand.setAttribute('aria-label',active?'Exit expanded preview':'Expand chassis preview');expand.title=expand.getAttribute('aria-label');expand.setAttribute('aria-pressed',String(active));expand.querySelector('path').setAttribute('d',active?'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');camera.frameModels();}
+function closeExpanded(){preview.classList.remove('preview-expanded');document.body.classList.remove('preview-overlay-open');syncPreview();}
+expand.onclick=async()=>{if(document.fullscreenElement===preview){await document.exitFullscreen();return;}if(preview.classList.contains('preview-expanded')){closeExpanded();return;}try{if(preview.requestFullscreen){await preview.requestFullscreen();return;}}catch{}preview.classList.add('preview-expanded');document.body.classList.add('preview-overlay-open');syncPreview();};
+document.addEventListener('fullscreenchange',syncPreview);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&preview.classList.contains('preview-expanded'))closeExpanded();});
 let pendingSave=false,saving=false;
 const ownerRoute=()=>cloud.hasLink()?'#saved':'#private-builds';
 async function saveCurrent(){
   if(saving)return;
   saving=true;el('save').disabled=true;
   try{
-    privateId=await cloud.save(build,privateId);
-    tell('Saved '+build.name+' to your private library.');
+    const captured=validate(JSON.parse(JSON.stringify(build)));const id=privateId;
+    const savedId=await cloud.save(captured,id);
+    if(privateId===id){privateId=savedId;savedSnapshot=snapshot(captured);paintSaveState();}
+    tell('Saved '+captured.name+' to your private library.');
   }finally{saving=false;el('save').disabled=false;}
 }
 el('save').onclick=()=>guard(async()=>{
@@ -296,12 +339,36 @@ async function vault(){
   }
   node.textContent='Loading saved builds…';
   let list;try{list=await cloud.library();}catch(error){cloud.clearLink();node.textContent='Private link expired or unavailable. Open the owner sign-in page to recover access.';node.append(button('Owner sign-in',()=>{location.hash='private-builds';}));throw error;}
-  node.replaceChildren(button('Save current build',()=>guard(async()=>{privateId=await cloud.save(build,privateId);await vault();tell('Saved.');})),button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;build=draft();render();}await vault();}})));
+  node.replaceChildren(button('Save current build',()=>guard(async()=>{await saveCurrent();await vault();})),button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;savedSnapshot=null;build=draft();render();}await vault();}})));
   if(cloud.passwordSession())node.append(button('Create or rotate private link',()=>guard(async()=>{if(!confirm('Create a new private link? Any previous private link will stop working.'))return;const link=await cloud.createLink();const field=document.createElement('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','Private workspace link');node.prepend(field);field.select();try{await navigator.clipboard.writeText(link);tell('Private link copied. Bookmark it and keep it secret.');}catch{tell('Copy and bookmark the private link.');}})));
+  if(list.length>=2)node.append(savedComparison(list));
   for(const record of list){
     const row=document.createElement('div');row.className='vaultrow';const title=document.createElement('strong');title.textContent=record.build.name;
     row.append(title,button('Open build & offers',()=>guard(async()=>loadBuild(record.build,record.id))));node.append(row);
   }
+}
+function savedComparison(list){
+  const section=metricElement('section','saved-comparison');
+  const heading=metricElement('h2','','Compare saved builds');section.append(heading);
+  const controls=metricElement('div','comparison-selects'),selectors=[0,1].map(index=>{
+    const label=metricElement('label','',index===0?'Build A':'Build B'),select=document.createElement('select');
+    select.replaceChildren(...list.map(record=>opt(record.id,record.build.name)));select.selectedIndex=index;label.append(select);controls.append(label);return select;
+  });const output=metricElement('div','comparison-output');section.append(controls,output);
+  function paint(){
+    const a=list.find(r=>r.id===selectors[0].value),b=list.find(r=>r.id===selectors[1].value);output.replaceChildren();
+    if(!a||!b||a.id===b.id){output.textContent='Choose two different saved builds.';return;}
+    const data=compareBuilds(a.build,b.build),table=metricElement('table','compare-table'),head=document.createElement('thead'),body=document.createElement('tbody');
+    const row=(parent,values,header=false,changed=false)=>{const tr=document.createElement('tr');if(changed)tr.className='compare-changed';for(const value of values)tr.append(metricElement(header?'th':'td','',value));parent.append(tr);};
+    row(head,['Component',a.build.name,b.build.name],true);
+    for(const item of data.rows){const describe=(name,price,fees)=>name+(price===null?'':' · '+money(price))+(fees?' + '+money(fees)+' fees':'');row(body,[item.label,describe(item.left,item.leftPrice,item.leftFees),describe(item.right,item.rightPrice,item.rightFees)],false,item.different);}
+    row(body,['Estimated total',rangeText(data.left.total),rangeText(data.right.total)],false,true);
+    row(body,['Planning load',data.leftPower.load+' W',data.rightPower.load+' W']);
+    row(body,['PSU reserve',data.leftPower.reserve===null?'No PSU':data.leftPower.reserve+' W',data.rightPower.reserve===null?'No PSU':data.rightPower.reserve+' W']);
+    table.append(head,body);const scroll=metricElement('div','comparison-scroll');scroll.append(table);
+    const signed=v=>v>0?'+'+money(v):money(v);
+    output.append(metricElement('p','compare-delta','Estimated difference (B − A): '+rangeText(data.delta,signed)),scroll,metricElement('p','metric-note','Highlighted rows differ. Component prices are base estimates; total includes finish allowances, selected fees and tax settings.'));
+  }
+  selectors.forEach(s=>s.onchange=paint);paint();return section;
 }
 async function route(){
   const hash=location.hash;
@@ -312,6 +379,7 @@ async function route(){
   }
   if(!['#owner','#private-builds','#saved'].includes(location.hash))pendingSave=false;
   const saved=['#saved','#owner','#private-builds'].includes(location.hash);
+  if(saved&&preview.classList.contains('preview-expanded'))closeExpanded();
   el('saved').hidden=!saved;el('editor').hidden=saved;
   for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(saved?'#saved':'#editor'));
   const unlocked=Boolean(cloud.signedIn());
