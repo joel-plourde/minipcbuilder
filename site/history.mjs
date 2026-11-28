@@ -1,4 +1,5 @@
 import {money} from './model.mjs';
+import {lastAgentScan} from './price-references.mjs';
 const shops=['Amazon.ca','Newegg.ca'];
 const palette=['#80cbff','#f7b575'];
 function periodStart(months,now){
@@ -61,7 +62,7 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const points=filtered.filter(row=>shops.includes(row.retailer)&&valid(row));
   const recorded=[...points,...published].sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at));
   const count=recorded.length;
-  const cardsHtml='<div class="offergrid">'+cards+'</div>';
+  const cardsHtml='<div class="offergrid">'+cards+'</div><p class="kicker" title="Manual scan of published prices; not a live provider refresh">Last agent scan: '+escapeText(lastAgentScan.date)+' · '+escapeText(lastAgentScan.coverage)+'</p>';
   if(!count){
     const message=status||((rows.length||references.length)&&months<12?'Try a longer period to see earlier records.':'No verified CAD prices for this part in the selected period.');
     return '<div class="no-prices"><strong>No price data</strong><p>'+message+'</p>'+agentLink(item)+'</div>'+(compact?'':cardsHtml);
