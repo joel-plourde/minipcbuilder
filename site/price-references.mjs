@@ -7,6 +7,9 @@ const tracker='https://techtracker.ca/p/cc:267145/asus-rog-astral-geforce-rtx-50
 const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08-22','08-23','08-24','08-25','08-26','09-19','09-20','09-21','09-22','09-23','09-24','09-25','09-26','09-27','09-28','09-29']
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
+// Latest manual scan date; partial scans do not imply full catalog coverage.
+export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 2 same-day direct retailer quotes'};
+
 export const archive={
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
     ['2026-07',250999,'Retailer unspecified','FF07 build notes',notes],...astralSamples,
@@ -37,7 +40,8 @@ export const archive={
     ['2026-04-02',56698,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1sah0gb/'],
     ['2026-07',54999,'Newegg.ca','FF07 build notes',notes],
     ['2026-09-05',56999,'Newegg.ca','Canadian deal report · included game','https://www.reddit.com/r/bapcsalescanada/comments/1w86nek/'],
-    ['2026-11-20',54998,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/36940']
+    ['2026-11-20',54998,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/36940'],
+    ['2026-11-28',52999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16819113877']
   ],
   'MZ-V9P2T0B/AM':[
     ['2026-11-26',59999,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/43'],
@@ -50,7 +54,8 @@ export const archive={
     ['2026-11-26',80000,'Amazon.ca','DiskPrices · whole-dollar quote',board]
   ],
   'F5-6000J3040G32GX2-TZ5NR':[
-    ['2026-11-26',196500,'Amazon.ca','DiskPrices · whole-dollar quote',board]
+    ['2026-11-26',196500,'Amazon.ca','DiskPrices · whole-dollar quote',board],
+    ['2026-11-28',184999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16820374445']
   ]
 };
 export function referencesFor(sku){
