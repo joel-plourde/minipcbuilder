@@ -351,14 +351,17 @@ function flatAssembly(p){
 }
 export function renderElevation({finish,gpuFinish,parts},angle){
   if(!['gpu','service'].includes(angle))return flatSection({parts,finish,gpuFinish},angle);
-  const silver=finish==='silver',id='ff07-still-'+(++instance);
-  const p=Object.fromEntries(Object.keys(partNames).map(key=>[key,Boolean(parts?.[key])]));
-  if(angle==='service'){
-    const art=(materials(silver,gpuFinish)+frame()+inside(p)).replaceAll('id="ff-', 'id="'+id+'-').replaceAll('url(#ff-', 'url(#'+id+'-');
-    return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 motherboard-side cutaway">'+art+'</svg>';
-  }
-  const art=(materials(silver,gpuFinish)+frame()+gpuBay(p.gpu)).replaceAll('id="ff-', 'id="'+id+'-').replaceAll('url(#ff-', 'url(#'+id+'-');
-  return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 Astral side">'+art+'</svg>';
+  const silver=finish==='silver';
+  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
+  const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
+    outlined(17,21,375,164,'#1b2938',7,ink)+rect(22,221,50,6,ink,2)+rect(338,221,50,6,ink,2);
+  const fascia='<path d="M11 193h386" stroke="'+ink+'" stroke-width="3"/>'+
+    '<text x="22" y="210" fill="'+(silver?ink:'#b4ccdf')+'" font-family="system-ui,sans-serif" font-weight="700" font-size="9" letter-spacing="2">XIKII  /  FF07</text>'+
+    rect(335,202,20,5,ink,2)+rect(361,202,13,5,ink,2)+round(383,204,2.5,'#75bcff');
+  // Use the original flat shell and cutaway palette, with detailed Astral art only on the GPU side.
+  const id='ff07-still-'+(++instance);
+  const gpu=angle==='gpu'&&parts.gpu?(materials(silver,gpuFinish)+graphicsCard()).replaceAll('id="ff-','id="'+id+'-').replaceAll('url(#ff-','url(#'+id+'-'):'';
+  return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 '+(angle==='gpu'?'Astral side':'motherboard-side cutaway')+'">'+shell+(angle==='service'?flatAssembly(parts):gpu)+fascia+'</svg>';
 }
 function face(name, surface, defs, prefix) {
   const [w,h,transform] = planes[name];

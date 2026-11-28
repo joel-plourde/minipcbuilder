@@ -20,4 +20,4 @@ The standard Astral OC render uses metal grey and black. Graphite is an alternat
 The optional 64 GB kit is G.Skill F5-6000J3040G32GX2-TZ5NR, DDR5-6000 CL30-40-40-96. Its $1,699.99 CAD planning amount comes from a previously indexed Canadian marketplace listing, outside the historical offer series. [Amazon.ca listing](https://www.amazon.ca/dp/B0BJNTLJ5X) · [Newegg.ca listing](https://www.newegg.ca/p/N82E16820374445)
 
 
-The updated GPU-side and motherboard-side previews reuse the shaded original orbit surfaces, with the machined frame, split blue accent, and recessed base rail referenced from the official FF07 black product photography. The CAD-like views are approximate, not a manufacturable model.
+The 2D previews use the original flat chassis and cutaway palette. The GPU-side elevation retains the detailed shaded Astral fan assembly from the orbit artwork. The 3D orbit retains its machined frame, split blue accent, and recessed base rail referenced from the official FF07 black product photography. The CAD-like views are approximate, not a manufacturable model.

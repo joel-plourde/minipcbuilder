@@ -30,3 +30,5 @@ test('a secondary quote has an isolated chart marker and cannot set current stoc
 });
 
 test('realistic GPU elevations use independent paint servers and hide absent fans',()=>{const b=preset();const a=renderElevation(b,'gpu'),c=renderElevation({...b,finish:'silver',gpuFinish:'white'},'gpu');assert.equal((a.match(/data-gpu-fan=/g)||[]).length,3);assert.doesNotMatch(renderElevation({...b,parts:{}},'gpu'),/data-gpu-fan=/);assert.notEqual(a.match(/id="([^"]+)-metal"/)[1],c.match(/id="([^"]+)-metal"/)[1]);});
+
+test('2D service and other cutaways retain the flat palette; GPU keeps detailed Astral fans',()=>{const b=preset();const side=renderElevation(b,'gpu'),service=renderElevation(b,'service');assert.match(side,/#344457/);assert.match(side,/XIKII  \/  FF07/);assert.equal((side.match(/data-gpu-fan=/g)||[]).length,3);assert.match(service,/#344457/);assert.match(service,/#395469/);assert.doesNotMatch(service,/<linearGradient|data-gpu-fan=/);for(const angle of ['top','bottom','front','rear'])assert.doesNotMatch(renderElevation(b,angle),/<linearGradient/);assert.match(renderElevation({...b,finish:'silver'},'gpu'),/#b5c9db/);});

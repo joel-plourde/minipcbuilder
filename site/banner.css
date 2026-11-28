@@ -44,3 +44,14 @@
 .stage-foot a{color:inherit;text-decoration:none}
 @media(max-width:540px){.intro{grid-template-areas:"title" "art" "actions";grid-template-rows:auto auto auto;gap:8px}.intro .banner-actions{gap:6px}.intro .banner-actions button,.export-menu>summary{padding:8px 12px}.export-menu>div{left:auto;right:0}.nav-lock{width:13px;height:13px}}
 @media print{.saved-shortcut,.export-menu{display:none!important}}
+
+/* Clear CAD planning estimates, styled as compact blue callouts. */
+.part.inspect-part .row-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:none;white-space:normal;text-align:right}
+.part.inspect-part .price-callout{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;padding:5px 9px 5px 7px;min-height:29px;border:1px solid #385c79;border-left:3px solid var(--accent);border-radius:7px;background:#21374a;color:var(--accent);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s}
+.price-callout svg{width:14px;height:14px;flex:0 0 14px;opacity:.9}
+.price-amount{min-width:0;max-width:100%;text-align:right}.price-amount>span{white-space:nowrap}
+.part.inspect-part .row-price-empty{color:var(--mute)}
+.part.inspect-part:hover .price-callout,.part.inspect-part:focus-visible .price-callout{background:#29465e;border-color:#5c9ac5;border-left-color:var(--accent)}
+.part.inspect-part .row-fees{margin-right:2px}
+@media(max-width:680px){.part.inspect-part .price-callout{gap:4px;padding:4px 6px 4px 5px;min-height:25px;max-width:138px}.price-callout svg{width:12px;height:12px;flex-basis:12px}.part.inspect-part .price-amount{max-width:105px}}
+@media print{.part.inspect-part .price-callout{background:none;color:#223e55;border:0;padding:0;min-height:0}.price-callout svg{display:none}}
