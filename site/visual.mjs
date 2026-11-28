@@ -276,9 +276,9 @@ const planes = {
 };
 
 function sectionShell(w,h,silver){
-  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
+  const body=silver?'#b5c9db':'#111316',edge=silver?'#d6e8f6':'#41454b';
   return '<path d="M12 3H'+(w-12)+'l9 9v'+(h-24)+'l-9 9H12l-9-9V12z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
-    outlined(13,13,w-26,h-26,'#1b2938',6)+
+    outlined(13,13,w-26,h-26,silver?'#1b2938':'#090c10',6,silver?ink:'#252c34')+
     [[9,12],[w-9,12],[9,h-12],[w-9,h-12]].map(([x,y])=>round(x,y,2,ink)).join('');
 }
 function flatSection({parts,finish,gpuFinish},angle){
@@ -352,10 +352,10 @@ function flatAssembly(p){
 export function renderElevation({finish,gpuFinish,parts},angle){
   if(!['gpu','service'].includes(angle))return flatSection({parts,finish,gpuFinish},angle);
   const silver=finish==='silver';
-  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
+  const body=silver?'#b5c9db':'#111316',edge=silver?'#d6e8f6':'#41454b';
   const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
-    outlined(17,21,375,164,'#1b2938',7,ink)+rect(22,221,50,6,ink,2)+rect(338,221,50,6,ink,2);
-  const fascia='<path d="M11 193h386" stroke="'+ink+'" stroke-width="3"/>'+
+    outlined(17,21,375,164,silver?'#1b2938':'#090c10',7,silver?ink:'#252c34')+rect(22,221,50,6,silver?ink:'#0b0d10',2)+rect(338,221,50,6,silver?ink:'#0b0d10',2);
+  const fascia='<path d="M11 193h386" stroke="'+(silver?ink:'#30363c')+'" stroke-width="3"/>'+
     '<text x="22" y="210" fill="'+(silver?ink:'#b4ccdf')+'" font-family="system-ui,sans-serif" font-weight="700" font-size="9" letter-spacing="2">XIKII  /  FF07</text>'+
     rect(335,202,20,5,ink,2)+rect(361,202,13,5,ink,2)+round(383,204,2.5,'#75bcff');
   // Use the original flat shell and cutaway palette, with detailed Astral art only on the GPU side.
