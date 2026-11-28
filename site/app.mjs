@@ -1,4 +1,4 @@
-import {catalog,categories,preset,items,validate,estimate,fit,money,componentFees,totalFees} from './model.mjs';
+import {catalog,categories,preset,items,validate,estimate,estimateBreakdown,fit,money,componentFees,totalFees} from './model.mjs';
 import {renderCase,renderElevation} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
@@ -220,8 +220,12 @@ async function refreshHistory(){
 function render(){
   for(const key of ['name','finish','gpuFinish']) el(key).value=build[key];
   el('tax').checked=build.tax;el('template').value='';
-  const range=estimate(build);el('total').textContent=range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
-  el('fee-total').textContent=totalFees(build)?money(totalFees(build))+' shipping and duties included':'';
+  const costs=estimateBreakdown(build);
+  const formatRange=range=>range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
+  el('total').textContent=formatRange(costs.total);
+  el('component-total').textContent=formatRange(costs.components);
+  el('fee-total').textContent=money(costs.shipping);
+  el('tax-total').textContent=formatRange(costs.taxes);
   el('legacy-fees').hidden=!build.legacyFees;
   if(build.legacyFees)el('legacy-fees').querySelector('span').textContent=money(build.legacyFees)+' in unassigned fees from this older build.';
   el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));

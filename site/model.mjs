@@ -68,14 +68,20 @@ export function totalFees(build){
     return sum+fees.shipping+fees.duties;
   },build.legacyFees??build.extras??0);
 }
-export function estimate(build) {
+export function estimateBreakdown(build) {
   const base=items(build).reduce((sum,item)=>sum+item.price,0);
   const white=build.parts.gpu && build.gpuFinish==='white';
   const low=base+(white?100:0)+(build.finish==='silver'?50:0);
   const high=base+(white?200:0)+(build.finish==='silver'?100:0);
   const fees=totalFees(build);
-  return [low,high].map(value=>Math.round((value*(build.tax?1.14975:1)+fees)*100)/100);
+  const round=value=>Math.round(value*100)/100;
+  const components=[low,high].map(round);
+  const total=[low,high].map(value=>round(value*(build.tax?1.14975:1)+fees));
+  const shipping=round(fees);
+  const taxes=total.map((value,i)=>build.tax?round(value-components[i]-shipping):0);
+  return {components,shipping,taxes,total};
 }
+export function estimate(build) {return estimateBreakdown(build).total;}
 export function fit(build) {
   const notes=[];
   if(build.parts.gpu && build.gpuFinish==='black') notes.push('Finish study · Graphite uses the standard metal grey / black card’s SKU and planning price.');
