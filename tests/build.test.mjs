@@ -23,6 +23,6 @@ test('incomplete configurations retain open slots and render',()=>{
 test('calendar windows clamp at month end and exclude future dates',()=>{
   const rows=['2026-02-27','2026-02-28','2026-03-31','2026-04-01'].map(observed_at=>({observed_at}));
   assert.deepEqual(windowRows(rows,1,new Date('2026-03-31')),rows.slice(1,3));
-  assert.match(historyView([],1,true),/No verified/);
+  assert.equal(historyView([],1,true),'');
 });
 
