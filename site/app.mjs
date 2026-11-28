@@ -106,11 +106,8 @@ function rows(){
     }else{price.classList.add('row-price-empty');price.textContent='—';}
     const fee=componentFees(build,item?.sku);
     if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
-    const action=document.createElement('span');action.className='part-card-action';
-    action.textContent=item?'Details & options':'Choose component';
-    const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.setAttribute('aria-hidden','true');chevron.innerHTML='<path d="m9 5 7 7-7 7"/>';action.append(chevron);
-    const footer=document.createElement('span');footer.className='part-card-footer';footer.append(price,action);
-    row.append(icon,label,footer);return row;
+    const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('class','part-card-chevron');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.setAttribute('aria-hidden','true');chevron.innerHTML='<path d="m9 5 7 7-7 7"/>';
+    row.append(icon,label,price,chevron);return row;
   }));
 }
 function openDetail(key){

@@ -59,23 +59,22 @@
 /* Currency belongs with the assembly pricing, not the global navigation. */
 .assembly-kicker{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.assembly-market{display:inline-flex;align-items:center;gap:4px;padding-left:9px;border-left:1px solid #47637a;letter-spacing:.08em;color:#a8bdd1;font-size:10px;font-weight:650;line-height:1.2;white-space:nowrap}
 
-/* Assembly component cards: hardware left, estimate and options right. */
+/* Assembly component cards: horizontally aligned, one accessible hit target. */
 #parts{display:grid;gap:10px}
-.part.inspect-part{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,42%);grid-template-areas:"icon footer" "description footer";align-items:start;column-gap:14px;row-gap:8px;min-height:136px;padding:12px 14px;width:100%;text-align:left;background:#1b222a;border:1px solid #35434f;border-radius:11px;transition:background .15s,border-color .15s}
-.part.inspect-part:hover,.part.inspect-part:focus-visible{background:#202c37;border-color:#618bb0;filter:none}
-.part.inspect-part .part-card-icon{grid-area:icon;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border-radius:9px;background:#243443;color:var(--accent);border:1px solid #39546d}
+.part.inspect-part{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,auto) 16px;align-items:center;gap:12px;min-height:104px;padding:12px 14px;width:100%;text-align:left;background:#1b222a;border:1px solid #35434f;border-radius:11px;transition:background .15s,border-color .15s;cursor:pointer}
+.part.inspect-part:hover,.part.inspect-part:focus-visible{background:#253545;border-color:var(--accent);filter:none}
+.part.inspect-part .part-card-icon{display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border-radius:9px;background:#243443;color:var(--accent);border:1px solid #39546d}
 .part.inspect-part .part-card-icon svg{width:28px;height:28px}
-.part.inspect-part .part-name{grid-area:description;display:grid;gap:3px;min-width:0;line-height:1.25}
+.part.inspect-part .part-name{display:grid;gap:4px;min-width:0;line-height:1.25}
 .part-category{display:block;color:var(--accent);font-size:10px;letter-spacing:.105em;text-transform:uppercase;font-weight:700}
 .part.inspect-part .part-name strong{font-size:15px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
 .part-card-spec{font-size:12px;font-weight:400;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
-.part-card-footer{grid-area:footer;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;align-self:stretch;gap:12px;min-width:0;max-width:100%}
 .part.inspect-part .row-price{align-items:flex-end;text-align:right;min-width:0;max-width:100%}
-.part.inspect-part .price-callout{max-width:100%;min-height:36px;padding:8px 11px 8px 8px;font-size:15px}
+.part.inspect-part .price-callout{max-width:100%;min-height:32px;padding:6px 9px 6px 7px;font-size:14px}
 .part.inspect-part .price-amount{max-width:100%;text-align:right}
-.part-card-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;background:#283542;border:1px solid #40566a;border-radius:7px;font-size:12px;line-height:1.35;font-weight:650;white-space:normal;text-align:center;color:#d8e5f0;flex-shrink:0;max-width:100%}
-.part-card-action svg{width:17px;height:17px;color:var(--accent);flex:none}
-.part.inspect-part:hover .part-card-action,.part.inspect-part:focus-visible .part-card-action{border-color:#6b9cc4;background:#304960}
-@media(max-width:540px){#parts{gap:9px}.part.inspect-part{grid-template-columns:minmax(0,1fr) minmax(113px,43%);gap:7px 10px;padding:11px;min-height:127px}.part.inspect-part .part-card-icon{width:40px;height:40px}.part.inspect-part .part-card-icon svg{width:25px;height:25px}.part.inspect-part .part-name strong{font-size:14px}.part-card-spec{font-size:11px}.part-card-action{gap:5px;padding:6px 8px;font-size:11px}.part.inspect-part .price-callout{max-width:100%;font-size:13px;padding:6px 7px 6px 5px;min-height:32px}.part.inspect-part .price-amount{max-width:100%}.part-card-footer{gap:9px}}
-@media(max-width:360px){.part.inspect-part{grid-template-columns:minmax(0,1fr) minmax(100px,43%);column-gap:8px}.part-card-action{padding:6px;font-size:10px}.part-card-action svg{width:13px;height:13px}.part.inspect-part .price-callout{font-size:12px;gap:4px}}
-@media print{#parts{gap:0}.part.inspect-part{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"icon description footer";min-height:0;break-inside:avoid;border:0;border-bottom:1px solid #aaa;border-radius:0;background:white;padding:7px 0}.part.inspect-part .part-card-icon{width:28px;height:28px;background:white;color:#34516b;border:0}.part.inspect-part .part-card-icon svg{width:21px;height:21px}.part.inspect-part .part-name strong,.part-card-spec,.part-category{color:#243345}.part-card-footer{align-self:center;gap:0}.part-card-action{display:none}.part.inspect-part .price-callout{background:none;border:0;padding:0;min-height:0;color:#223e55;font-size:13px}}
+.part-card-chevron{width:16px;height:16px;color:var(--accent);transition:transform .15s;justify-self:end}
+.part.inspect-part:hover .part-card-chevron,.part.inspect-part:focus-visible .part-card-chevron{transform:translateX(2px)}
+@media(max-width:540px){#parts{gap:9px}.part.inspect-part{grid-template-columns:38px minmax(0,1fr) minmax(0,auto) 12px;gap:7px;padding:10px;min-height:100px}.part.inspect-part .part-card-icon{width:38px;height:38px}.part.inspect-part .part-card-icon svg{width:24px;height:24px}.part.inspect-part .part-name strong{font-size:14px}.part-card-spec{font-size:11px}.part.inspect-part .price-callout{max-width:104px;font-size:12px;gap:4px;padding:5px 6px 5px 5px;min-height:30px}.part.inspect-part .price-amount{max-width:100%}.part-card-chevron{width:12px;height:12px}}
+@media(max-width:360px){.part.inspect-part{grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 10px;gap:5px;padding:9px}.part.inspect-part .part-card-icon{width:32px;height:32px}.part.inspect-part .part-card-icon svg{width:21px;height:21px}.part.inspect-part .part-name strong{font-size:13px}.part.inspect-part .price-callout{padding:4px;max-width:90px}.part.inspect-part .price-callout svg{width:10px;height:10px;flex-basis:10px}}
+@media(prefers-reduced-motion:reduce){.part.inspect-part,.part-card-chevron{transition:none}}
+@media print{#parts{gap:0}.part.inspect-part{grid-template-columns:30px minmax(0,1fr) auto;min-height:0;break-inside:avoid;border:0;border-bottom:1px solid #aaa;border-radius:0;background:white;padding:7px 0}.part.inspect-part .part-card-icon{width:28px;height:28px;background:white;color:#34516b;border:0}.part.inspect-part .part-card-icon svg{width:21px;height:21px}.part.inspect-part .part-name strong,.part-card-spec,.part-category{color:#243345}.part-card-chevron{display:none}.part.inspect-part .price-callout{background:none;border:0;padding:0;min-height:0;color:#223e55;font-size:13px}}
