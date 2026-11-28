@@ -24,6 +24,17 @@ export function specifications(item){
     case 'frame': return {'Socket':'AMD AM5','Type':'CPU contact frame'};
   }
 }
+// Compact specifications for the assembly cards; use the same data as the detail dialog.
+export function componentSummary(item){
+  if(!item)return 'Select an option to complete this slot';
+  const s=specifications(item);
+  const fields={
+    case:['Motherboard','Dimensions'],gpu:['Memory','Cooling'],cpu:['Socket','Cores / threads','Architecture'],
+    board:['Form factor','Chipset','Memory type'],ram:['Kit','Speed','CAS latency','Profile'],
+    storage:['Form factor','Interface'],cooler:['Height','Design'],psu:['Form factor','Efficiency'],frame:['Socket','Type']
+  }[item.key]||[];
+  return fields.map(key=>s?.[key]).filter(Boolean).join(' · ');
+}
 export function drawProduct(item,key,listing,build){
   const photo=document.getElementById('photo');
   const specs=document.getElementById('specs');

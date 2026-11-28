@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {preset,catalog,items} from '../site/model.mjs';
 import {productMedia} from '../site/product-media.mjs';
-import {specifications} from '../site/details.mjs';
+import {specifications,componentSummary} from '../site/details.mjs';
+import {partIcon} from '../site/icons.mjs';
 import {historyView,retailerView,scanUpdate} from '../site/history.mjs';
 
 test('every selectable component has specifications and an attributed HTTPS product image',()=>{
@@ -53,4 +54,9 @@ test('history chart plots actual prices and breaks across unavailable stock',()=
   assert.match(chart,/<path d="M[\d. -]+L[\d. -]+" fill="none"/);
   assert.equal(historyView([],1,true),'');
   assert.doesNotMatch(historyView([],1,true),/<circle /);
+});
+
+test('assembly cards summarize every selectable component and use an FF07 chassis icon',()=>{
+  for(const [key,choices] of Object.entries(catalog))for(const [sku] of choices){const b=preset();b.parts[key]=sku;const item=items(b).find(x=>x.key===key);assert.ok(componentSummary(item).includes(' · '),sku);assert.doesNotMatch(componentSummary(item),/undefined/);}
+  const chassis=items(preset()).find(x=>x.key==='case');assert.match(componentSummary(chassis),/Mini-ITX.*410/);assert.match(componentSummary(null),/Select/);const icon=partIcon('case');assert.equal((icon.match(/a1\.8 1\.8 0 1 0 3\.6 0/g)||[]).length,3);assert.match(icon,/M3\.5 17\.7h17/);
 });

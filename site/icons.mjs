@@ -1,5 +1,6 @@
 const shapes={
-  case:'M4 5h16v14H4z M7 8h10 M7 11h10 M7 16h2',
+  // FF07 silhouette: exposed three-fan Astral, chamfered rails and recessed base.
+  case:'M4 4.8 20 4.8 22 6.8V18l-2 2H4l-2-2V6.8z M3.7 7.3h16.6v8.8H3.7z M3.5 17.7h17 M5 20v.9m14-.9v.9 M5.2 11.7a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0 M10.2 11.7a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0 M15.2 11.7a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0',
   gpu:'M2 6h19v11H3V6 M6 17v2h9v-2 M19 6V4 M6 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M13 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   cpu:'M6 6h12v12H6z M9 9h6v6H9z M8 3v3m4-3v3m4-3v3M8 18v3m4-3v3m4-3v3M3 8h3m-3 4h3m-3 4h3m12-8h3m-3 4h3m-3 4h3',
   board:'M5 3h14v18H5z M8 6h6v6H8z M16 6v8 M8 15h5m-5 3h8',

@@ -6,7 +6,7 @@ import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
-import {chassisOptions,drawProduct} from './details.mjs';
+import {chassisOptions,drawProduct,componentSummary} from './details.mjs';
 const el=id=>document.getElementById(id);
 const button=(title,action)=>{const node=document.createElement('button');node.textContent=title;node.onclick=action;return node;};
 const opt=(value,label)=>new Option(label,value);
@@ -83,10 +83,13 @@ function rows(){
     const item=selected.find(row=>row.key===key);
     const row=button('',()=>openDetail(key));row.className='part inspect-part';
     row.dataset.category=key;row.setAttribute('aria-haspopup','dialog');
-    const icon=document.createElement('i');icon.innerHTML=partIcon(key);
-    const label=document.createElement('span'),name=document.createElement('strong');
-    label.className='part-name';label.textContent=categories[key]||'Chassis';
-    name.textContent=item?.name||'Choose component';label.append(name);
+    const icon=document.createElement('i');icon.className='part-card-icon';icon.innerHTML=partIcon(key);icon.setAttribute('aria-hidden','true');
+    const label=document.createElement('span'),name=document.createElement('strong'),spec=document.createElement('span');
+    label.className='part-name';
+    const category=document.createElement('span');category.className='part-category';category.textContent=categories[key]||'Chassis';
+    name.textContent=item?.name||'Choose component';
+    spec.className='part-card-spec';spec.textContent=componentSummary(item);
+    label.append(category,name,spec);
     const price=document.createElement('small');price.className='row-price';
     if(item){
       const callout=document.createElement('span');callout.className='price-callout';callout.title='Planning estimate in Canadian dollars';
@@ -103,8 +106,11 @@ function rows(){
     }else{price.classList.add('row-price-empty');price.textContent='—';}
     const fee=componentFees(build,item?.sku);
     if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
-    const arrow=document.createElement('span');arrow.className='row-arrow';arrow.textContent='›';arrow.ariaHidden='true';
-    row.append(icon,label,price,arrow);return row;
+    const action=document.createElement('span');action.className='part-card-action';
+    action.textContent=item?'Details & options':'Choose component';
+    const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.setAttribute('aria-hidden','true');chevron.innerHTML='<path d="m9 5 7 7-7 7"/>';action.append(chevron);
+    const footer=document.createElement('span');footer.className='part-card-footer';footer.append(price,action);
+    row.append(icon,label,footer);return row;
   }));
 }
 function openDetail(key){
