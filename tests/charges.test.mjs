@@ -41,6 +41,8 @@ test('GPU dates and finish drawings match the configured retail SKU',()=>{
   assert.equal(referencesFor(sku.replace('GAMING','WHITE')).filter(row=>row.retailer==='Canada Computers').length,0);
   const current={...daily[0],observed_at:new Date(Date.now()-86400000).toISOString()};
   assert.match(historyView([],12,false,{},'',[current],true),/1 recorded price/);
-  assert.doesNotMatch(renderElevation(build,'gpu'),/<image|gradient/i);
-  assert.equal(new Set(['black','grey','white'].map(gpuFinish=>renderElevation({...build,gpuFinish},'gpu'))).size,3);
+  assert.doesNotMatch(renderElevation(build,'gpu'),/<image/i);
+  const shrouds=['black','grey','white'].map(gpuFinish=>renderElevation({...build,gpuFinish},'gpu').match(/<linearGradient id="[^"]+-shroud"[^>]*>(.*?)<\/linearGradient>/)?.[1]);
+  assert.ok(shrouds.every(Boolean));
+  assert.equal(new Set(shrouds).size,3);
 });

@@ -269,7 +269,7 @@ async function vault(){
         else await vault();
       });};node.append(form);
       if(pendingSave)node.append(button('Download a JSON copy instead',()=>download('json',JSON.stringify(build,null,2))));
-    }else if(cloud.configured)node.insertAdjacentHTML('beforeend','<p>Owner access is password protected. Open your private workspace link to sign in.</p>');
+    }else if(cloud.configured)node.insertAdjacentHTML('beforeend','<p>Open your private workspace bookmark to unlock this library.</p>');
     return;
   }
   node.textContent='Loading saved builds…';
