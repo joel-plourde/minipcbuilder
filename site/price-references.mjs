@@ -8,7 +8,7 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 4 same-day direct quotes; additional cached references'};
+export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 4 direct quotes, 1 Amazon tracker quote, cached references'};
 
 export const archive={
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
@@ -41,6 +41,7 @@ export const archive={
     ['2026-07',54999,'Newegg.ca','FF07 build notes',notes],
     ['2026-09-05',56999,'Newegg.ca','Canadian deal report · included game','https://www.reddit.com/r/bapcsalescanada/comments/1w86nek/'],
     ['2026-11-20',54998,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/36940'],
+    ['2026-11-28',52998,'Amazon.ca','BasketPrice Canada · verified 09:35 UTC; seller and stock unconfirmed','https://www.basketprice.com/cpu'],
     ['2026-11-28',52999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16819113877']
   ],
   'MZ-V9P2T0B/AM':[
