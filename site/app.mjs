@@ -4,7 +4,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
-import {historyView,windowRows} from './history.mjs';
+import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
 import {chassisOptions,drawProduct} from './details.mjs';
 const el=id=>document.getElementById(id);
@@ -75,7 +75,10 @@ function priceLabel(item){
 }
 function rows(){
   const selected=items(build);
-  el('count').textContent=selected.length+' / 9 parts';
+  const total=1+Object.keys(catalog).length;
+  el('count').dataset.complete=String(selected.length===total);
+  el('count-label').textContent=selected.length+' / '+total+' parts';
+  el('count').style.setProperty('--progress',String(selected.length/total));
   el('parts').replaceChildren(...Object.keys({case:true,...catalog}).map(key=>{
     const item=selected.find(row=>row.key===key);
     const row=button('',()=>openDetail(key));row.className='part inspect-part';
@@ -153,8 +156,13 @@ function paintHistory(){
   const excluded=!item||tracked==='case';
   const refs=excluded?[]:referencesFor(item.sku);
   const hasData=offers.some(p=>p.stock!=='out_of_stock'&&Number.isInteger(p.price_cents)&&p.price_cents>0)||refs.length>0;
-  const section=el('pricing-section')||el('history').parentElement;
-  if(el('pricing-section'))section.hidden=excluded;
+  const section=el('pricing-section');
+  const retailer=el('retailer-links');
+  const links=excluded?'':retailerView(offers,listing,refs,item);
+  retailer.hidden=!links;
+  retailer.innerHTML=links;
+  section.hidden=excluded||!hasData;
+  el('scan-update').innerHTML=excluded||!hasData?'':scanUpdate();
   el('history-status').textContent='';
   const heading=detail.querySelector('.history-heading');
   heading.hidden=excluded||!hasData;
