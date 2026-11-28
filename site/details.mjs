@@ -49,8 +49,7 @@ export function drawProduct(item,key,listing,build){
     term.textContent=title;definition.textContent=value;specs.append(term,definition);
   }
   const destinations=[];
-  if(listing.asin) destinations.push(['Amazon.ca','https://www.amazon.ca/dp/'+encodeURIComponent(listing.asin)]);
-  if(listing.newegg) destinations.push(['Newegg.ca','https://www.newegg.ca/p/'+encodeURIComponent(listing.newegg)]);
+  // Retailer links live exclusively in the pricing panel. Chassis uses XIKII only.
   const reference=references[item.sku]||references[key];if(reference)destinations.push(reference);
   for(const [name,url] of destinations){
     const link=document.createElement('a');link.textContent=name+' ↗';link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);
