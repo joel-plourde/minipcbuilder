@@ -17,7 +17,7 @@ select id from auth.users
 where id = 'YOUR-OWNER-UUID'::uuid and email_confirmed_at is not null;
 ```
 
-5. Open the deployed site with `#owner` appended and sign in. The link selects the login screen. Supabase checks the authenticated UUID and database allowlist on each private request. The session stays in memory until sign-out, expiry or reload. Opening the library creates the two FF07 reference records once. Opening a saved build lets you edit, view retailer history and update the same record. Exports create portable copies.
+5. Open the deployed site with `#private-builds` appended and sign in (the legacy `#owner` link still works). The link selects the login screen. Supabase checks the authenticated UUID and database allowlist on each private request. The session stays in memory until sign-out, expiry or reload. Opening the library creates the two FF07 reference records once. Opening a saved build lets you edit, view retailer history and update the same record. Exports create portable copies.
 
 ## Budget and fit
 
@@ -25,7 +25,7 @@ July planning estimates include separate allowances for a white GPU and silver-c
 
 ## Price collection
 
-Follow the [provider setup guide](../pricing/README.md). The collector writes dated CAD observations to offer_observations. Public users can read that table. Charts filter in-stock samples by calendar month. Stock last checked over 24 hours ago appears as historical. A source with no observations remains empty.
+Follow the [provider setup guide](../pricing/README.md). The collector writes dated CAD observations to offer_observations. Public users can read that table. Charts filter in-stock samples by calendar month. Stock last checked over 24 hours ago appears as historical. Retailer links without verified quotes are collapsed under Other retailer links. Price history appears only in component details; the FF07 chassis links to XIKII and is excluded from Amazon/Newegg tracking.
 
 ## Verification
 
