@@ -8,7 +8,7 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 2 same-day direct retailer quotes'};
+export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 4 same-day direct quotes; additional cached references'};
 
 export const archive={
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
@@ -45,13 +45,16 @@ export const archive={
   ],
   'MZ-V9P2T0B/AM':[
     ['2026-11-26',59999,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/43'],
-    ['2026-11-26',69000,'Amazon.ca','DiskPrices · whole-dollar quote',board]
+    ['2026-11-26',69000,'Amazon.ca','DiskPrices · whole-dollar quote',board],
+    ['2026-11-28',59997,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/samsung-2tb-990-pro-nvme-2-0/p/N82E16820147861?Item=N82E16820147861&SoldByNewegg=1']
   ],
   'MZ-VAP2T0B/AM':[
-    ['2026-11-26',92500,'Amazon.ca','DiskPrices · whole-dollar quote',board]
+    ['2026-11-26',92500,'Amazon.ca','DiskPrices · whole-dollar quote',board],
+    ['2026-11-28',59997,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/samsung-2tb-9100-pro-nvme-2-0/p/N82E16820147903']
   ],
   'F5-6000J3038F16GX2-TZ5NR':[
-    ['2026-11-26',80000,'Amazon.ca','DiskPrices · whole-dollar quote',board]
+    ['2026-11-26',80000,'Amazon.ca','DiskPrices · whole-dollar quote',board],
+    ['2026-11',81999,'Newegg.ca','November cached listing · sold and shipped by Newegg; exact day unavailable','https://www.newegg.ca/p/N82E16820374427']
   ],
   'F5-6000J3040G32GX2-TZ5NR':[
     ['2026-11-26',196500,'Amazon.ca','DiskPrices · whole-dollar quote',board],
