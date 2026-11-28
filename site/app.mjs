@@ -3,7 +3,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
-import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette} from './metrics.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
@@ -239,7 +239,7 @@ function paintMetrics(){
   const check=compatibility(build),status=el('compatibility');
   status.dataset.state=check.state;
   const description=check.state==='incomplete'?'Open slots: '+check.missing.join(', '):check.state==='review'?check.warnings.join(' · '):'Selected parts match the catalog checks; physical fit still needs verification.';
-  const link=metricElement('a','compatibility-detail','Assembly notes ↗');link.href='#notes';link.onclick=event=>{event.preventDefault();el('notes').scrollIntoView({block:'nearest',behavior:'smooth'});};
+  const link=metricElement('a','compatibility-detail','Assembly notes ↗');link.href='#assembly-notes-title';link.onclick=event=>{event.preventDefault();el('assembly-notes-title').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
   const header=metricElement('strong','',check.state==='pass'?'✓ Catalog checks passed':check.state==='review'?'◉ Compatibility review':'○ Incomplete build');
   status.replaceChildren(header,metricElement('span','',description),link);
   const budget=budgetDistribution(build),budgetNode=el('budget-distribution');budgetNode.replaceChildren();distribution(budgetNode,budget.rows,budget.total,money);
@@ -265,7 +265,12 @@ function render(){
   el('tax-total').textContent=formatRange(costs.taxes);
   el('legacy-fees').hidden=!build.legacyFees;
   if(build.legacyFees)el('legacy-fees').querySelector('span').textContent=money(build.legacyFees)+' in unassigned fees from this older build.';
-  el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
+  el('notes').replaceChildren(...assemblyNotes(build).map(note=>{
+    const li=metricElement('li','fit-note');li.dataset.tone=note.tone;
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');
+    icon.innerHTML=note.tone==='positive'?'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5 5.5-6"/>':note.tone==='warning'?'<path d="M10.3 4.6 2.7 18a1.5 1.5 0 0 0 1.3 2.2h16a1.5 1.5 0 0 0 1.3-2.2L13.7 4.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>';
+    const body=metricElement('div','fit-note-body');body.append(metricElement('strong','fit-note-title',note.title),metricElement('span','fit-note-description',note.description));li.append(icon,body);return li;
+  }));
   rows();paintMetrics();drawStage();drawDetail();refreshHistory();
 }
 for(const key of ['name','finish','gpuFinish','tax']){

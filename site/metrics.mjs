@@ -1,4 +1,4 @@
-import {items,estimateBreakdown,componentFees,catalog,categories,validate} from './model.mjs';
+import {items,estimateBreakdown,componentFees,catalog,categories,validate,fit} from './model.mjs';
 const labels={case:'Chassis',gpu:'GPU',cpu:'CPU',board:'Motherboard',ram:'RAM',storage:'SSD',cooler:'Cooling',psu:'PSU',frame:'Contact frame'};
 export const palette={gpu:'#86cafa',case:'#758ca8',ram:'#91aaa0',cpu:'#a69bc1',board:'#d0a16e',storage:'#7b9cbb',cooler:'#8c9aab',psu:'#5b788e',frame:'#b1beca',reserve:'#354451'};
 export function budgetDistribution(build){
@@ -40,4 +40,14 @@ export function compareBuilds(left,right){
   const a=estimateBreakdown(left),b=estimateBreakdown(right);
   const delta=[Math.round((b.total[0]-a.total[1])*100)/100,Math.round((b.total[1]-a.total[0])*100)/100];
   return {rows,left:a,right:b,delta,leftPower:powerDistribution(left),rightPower:powerDistribution(right)};
+}
+
+// Preserve the model's note text, changing only presentation and classification.
+export function assemblyNotes(build){
+  return fit(build).map(note=>{
+    const split=note.indexOf(' · ');
+    const title=split<0?note:note.slice(0,split),description=split<0?'':note.slice(split+3);
+    const tone=['Power headroom','Platform match'].includes(title)?'positive':['Check RAM clearance','Power target','Case option','Open slots'].includes(title)?'warning':'info';
+    return {title,description,tone};
+  });
 }
