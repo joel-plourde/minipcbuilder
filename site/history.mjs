@@ -37,35 +37,39 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const now=new Date();
   const filtered=windowRows(rows,months,now);
   const published=windowRows(references,months,now);
-  const cards=shops.map(shop=>{
-    const row=rows.find(point=>point.retailer===shop);
-    let detail=connected?'Awaiting a verified observation':'Price feed is offline';
-    if(row){
-      const old=now-Date.parse(row.observed_at)>86400000;
-      const amount=Number.isInteger(row.price_cents)&&row.price_cents>0?' · <strong class="offer-price">'+money(row.price_cents/100)+'</strong>':'';
-      const state=row.stock==='out_of_stock'?'Out of stock':(row.stock==='in_stock'?'In stock':'Availability unknown')+amount;
-      detail=(old?'Last seen · ':'')+state+'<br>'+new Date(row.observed_at).toLocaleString('en-CA');
-    }
-    let link='';
+  if(!item||item.key==='case')return '';
+  const valid=row=>row.stock!=='out_of_stock'&&Number.isInteger(row.price_cents)&&row.price_cents>0;
+  const visible=[],unpriced=[];
+  for(const shop of shops){
+    const row=rows.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
+    const archived=references.filter(p=>p.retailer===shop&&valid(p)).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
     const id=shop==='Amazon.ca'?listing.asin:listing.newegg;
     const catalogUrl=id?'https://www.'+shop.toLowerCase()+(shop==='Amazon.ca'?'/dp/':'/p/')+encodeURIComponent(id):'';
-    const archived=references.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
-    if(!row)detail=archived?'Last published · '+money(archived.price_cents/100)+'<br>'+archived.date:'No price data';
-    if(!id&&!row&&!archived)detail='No verified listing or price';
+    let link='';
     try{const url=new URL(row?.url||catalogUrl);
-      if(url.protocol==='https:' && [shop.toLowerCase(),'www.'+shop.toLowerCase()].includes(url.hostname))link='<a rel="noopener noreferrer" target="_blank" href="'+encodeURI(url.href).replaceAll('"','%22')+'">View listing ↗</a>';
+      if(url.protocol==='https:' && [shop.toLowerCase(),'www.'+shop.toLowerCase()].includes(url.hostname))link='<a rel="noopener noreferrer" target="_blank" href="'+escapeText(url.href)+'">View listing ↗</a>';
     }catch{}
-    if(!link&&shop==='Amazon.ca'&&item)link='<a href="https://www.amazon.ca/s?k='+encodeURIComponent(item.name+' '+item.sku)+'" rel="noopener noreferrer" target="_blank">Search Amazon.ca ↗</a>';
-    return '<div><strong>'+shop+'</strong><p>'+detail+'</p>'+link+(!row&&!archived?agentLink(item,shop):'')+'</div>';
-  }).join('');
-  const valid=row=>row.stock!=='out_of_stock'&&Number.isInteger(row.price_cents)&&row.price_cents>0;
+    if(!link&&item)link='<a href="https://www.'+shop.toLowerCase()+(shop==='Amazon.ca'?'/s?k=':'/p/pl?d=')+encodeURIComponent(item.name+' '+item.sku)+'" rel="noopener noreferrer" target="_blank">Search retailer ↗</a>';
+    const latest=row&&(!archived||Date.parse(row.observed_at)>=Date.parse(archived.observed_at))?row:archived;
+    if(latest&&valid(latest)){
+      const isArchive=Boolean(latest.source);
+      const state=isArchive?'Published quote · current stock unverified':latest.stock==='in_stock'?'In stock when checked':'Availability unverified';
+      visible.push('<div><strong>'+shop+'</strong><p class="retailer-price"><strong class="offer-price">'+money(latest.price_cents/100)+'</strong></p><small>'+state+'<br>'+escapeText(latest.date||shortDate(new Date(latest.observed_at)))+'</small>'+ (link?'<p>'+link+'</p>':'')+'</div>');
+    }else{
+      const state=row?.stock==='out_of_stock'?'Out of stock when checked':'Price not verified';
+      unpriced.push('<div><strong>'+shop+'</strong> <span>'+state+'</span> · '+link+' '+agentLink(item,shop)+'</div>');
+    }
+  }
   const points=filtered.filter(row=>shops.includes(row.retailer)&&valid(row));
-  const recorded=[...points,...published].sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at));
+  const recorded=[...points,...published.filter(valid)].sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at));
   const count=recorded.length;
-  const cardsHtml='<div class="offergrid">'+cards+'</div><p class="kicker" title="Manual scan of published prices; not a live provider refresh">Last agent scan: '+escapeText(lastAgentScan.date)+' · '+escapeText(lastAgentScan.coverage)+'</p>';
+  const cardsHtml=(visible.length?'<h3 class="offer-heading">Retailer prices</h3><div class="offergrid">'+visible.join('')+'</div>':'')+
+    (unpriced.length?'<details class="retailer-disclosure"><summary>Other retailer links ('+unpriced.length+')</summary>'+unpriced.join('')+'</details>':'')+
+    (visible.length||count?'<p class="scan-note" title="Manual scan of published prices; not a live provider refresh">Last agent scan: '+escapeText(lastAgentScan.date)+' · '+escapeText(lastAgentScan.coverage)+'</p>':'');
   if(!count){
-    const message=status||((rows.length||references.length)&&months<12?'Try a longer period to see earlier records.':'No verified CAD prices for this part in the selected period.');
-    return '<div class="no-prices"><strong>No price data</strong><p>'+message+'</p>'+agentLink(item)+'</div>'+(compact?'':cardsHtml);
+    const hasHistory=rows.some(valid)||references.some(valid);
+    const message=hasHistory?'<p class="muted">No recorded prices in this period. Try a longer range.</p>':'';
+    return compact?message:message+cardsHtml;
   }
   const prices=recorded.map(p=>p.price_cents);
   const axis=priceAxis(prices),start=periodStart(months,now);
@@ -113,6 +117,6 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const plot='<div class="chart-card">'+summary+'<svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg><div class="chart-key">'+legend+'<small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div><output class="quote-readout">'+escapeText(labelFor(latest))+'</output></div>';
   if(compact)return plot;
   const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
-  return plot+sources+cardsHtml;
+  return cardsHtml+plot+sources;
 }
 
