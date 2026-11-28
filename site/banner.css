@@ -126,7 +126,9 @@
 @media(min-width:821px){
   .estimate-workspace>.configuration-stack{align-self:stretch;grid-template-rows:auto minmax(0,1fr)}
   .configuration-stack>.configuration-panel{position:relative}
-  .configuration-panel::after{content:"";position:absolute;left:-10px;bottom:10px;width:10px;border-top:1px dashed var(--build-link-line);pointer-events:none}
-  .appearance-panel::after{content:"";position:absolute;left:-21px;width:11px;top:-26px;bottom:-48px;border-right:1px dashed var(--build-link-line);border-bottom:1px dashed var(--build-link-line);pointer-events:none}
+  /* Route the quiet sage connector directly from Build sheet to the Assembly header. */
+  .configuration-panel::after{content:"";position:absolute;left:-11px;bottom:-52px;width:11px;height:76px;border-left:1px dashed var(--build-link-line);border-top:1px dashed var(--build-link-line);pointer-events:none}
+  .assembly-panel{position:relative}
+  .assembly-panel::after{content:"";position:absolute;right:-11px;top:36px;width:11px;border-top:1px dashed var(--build-link-line);pointer-events:none}
 }
-@media print{.build-sheet-link-cue,.assembly-link-cue,.configuration-panel::after,.appearance-panel::after{display:none}}
+@media print{.build-sheet-link-cue,.assembly-link-cue,.configuration-panel::after,.assembly-panel::after{display:none}}
