@@ -300,12 +300,43 @@ function cutaway(parts,angle,silver){
   const silhouette=rect(0,0,width,height,silver?'#b8c1cb':'#444e59',6)+rect(5,5,width-10,height-10,'#161d24',4);
   return '<svg class="elevation" viewBox="-12 -10 '+(width+24)+' '+(height+20)+'" role="img" aria-label="FF07 '+angle+' cutaway">'+silhouette+shapes.sort((a,b)=>a.depth-b.depth).map(s=>s.art).join('')+'</svg><div class="section-legend">'+legend+'</div>';
 }
+const ink='#101e2e',sky='#9acfff';
+function outlined(x,y,w,h,fill,r=4,stroke=ink){
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.4"/>';
+}
+function flatFan(x,y,r,light=false){
+  const vanes=repeat(7,i=>'<path transform="rotate('+i*360/7+')" d="M-4-8Q-19-18-12-29Q-2-34 7-31Q-4-23 4-9Z" fill="'+(light?'#69849b':'#18334d')+'"/>');
+  return '<g transform="translate('+x+' '+y+') scale('+r/36+')">'+round(0,0,36,ink)+round(0,0,33,light?'#b9d3e5':'#48759b')+vanes+round(0,0,8,light?'#deedf9':sky)+'</g>';
+}
+function flatGpu(finish){
+  const color={grey:'#8399af',white:'#d9e7f2',black:'#334357'}[finish];
+  const edgeColor=finish==='black'?'#72869f':'#c0dcf3';
+  return component('gpu','<path d="M39 39h323l20 20v94l-17 19H39l-13-14V54z" fill="'+color+'" stroke="'+ink+'" stroke-width="4"/>'+
+    '<path d="M32 65l19-21h60m207 121h42l16-17" fill="none" stroke="'+edgeColor+'" stroke-width="4"/>'+
+    [95,205,315].map(x=>flatFan(x,105,47,finish==='white')).join('')+
+    '<path d="M145 133l10-11m99-42 10-11" stroke="'+edgeColor+'" stroke-width="3"/>');
+}
+function flatAssembly(p){
+  const part=(key,art)=>p[key]?component(key,art):'';
+  return part('gpu',outlined(26,42,350,116,'#354859')+'<path d="M43 55h104l18 16" stroke="#779bb9" fill="none" stroke-width="3"/>')+
+    part('board',outlined(205,28,173,151,'#395469')+'<path d="M215 38h35v22l17 16m-51 79h24l23-23m96 27h-20l-9-9" stroke="#7298af" stroke-width="2" fill="none"/>')+
+    part('psu',outlined(30,38,133,131,'#526980')+flatFan(96,103,43)+rect(41,152,37,4,sky,2))+
+    part('frame',outlined(263,62,55,55,'#89a4be'))+
+    part('cpu',outlined(270,69,41,41,'#b3cde3')+rect(280,79,21,21,'#648098',2))+
+    part('ram',[338,351].map(x=>outlined(x,40,10,100,'#7eb5e9',2)+rect(x+3,50,3,65,'#305674',1)).join(''))+
+    part('cooler','<path d="M232 42h98v93h-96v-15h79V59h-81z" fill="#617e97" stroke="'+ink+'" stroke-width="3"/><path d="M239 48h81m-79 80h79" stroke="'+sky+'" stroke-width="3"/>')+
+    part('storage',outlined(242,148,81,18,'#5183af',3)+rect(251,152,23,10,'#20374b',1)+rect(278,152,30,10,'#20374b',1));
+}
 export function renderElevation({finish,gpuFinish,parts},angle){
   if(!['gpu','service'].includes(angle))return cutaway(parts,angle,finish==='silver');
-  const id='still-'+(++instance);
-  const surface=materials(finish==='silver',gpuFinish)+frame()+(angle==='gpu'?gpuBay(Boolean(parts.gpu)):inside(parts));
-  const art=surface.replaceAll('id="ff-','id="'+id+'-').replaceAll('url(#ff-','url(#'+id+'-');
-  return '<svg class="elevation" viewBox="-8 -8 426 249" role="img" aria-label="FF07 '+(angle==='gpu'?'Astral side':'motherboard-side cutaway')+'">'+art+'</svg>';
+  const silver=finish==='silver';
+  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
+  const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
+    outlined(17,21,375,164,'#1b2938',7,ink)+rect(22,221,50,6,ink,2)+rect(338,221,50,6,ink,2);
+  const fascia='<path d="M11 193h386" stroke="'+ink+'" stroke-width="3"/>'+
+    '<text x="22" y="210" fill="'+(silver?ink:'#b4ccdf')+'" font-family="system-ui,sans-serif" font-weight="700" font-size="9" letter-spacing="2">XIKII  /  FF07</text>'+
+    rect(335,202,20,5,ink,2)+rect(361,202,13,5,ink,2)+round(383,204,2.5,'#75bcff');
+  return '<svg class="elevation flat-build" viewBox="-20 -12 450 250" role="img" aria-label="FF07 '+(angle==='gpu'?'Astral side':'motherboard-side cutaway')+'">'+shell+(angle==='service'?flatAssembly(parts):parts.gpu?flatGpu(gpuFinish):'')+fascia+'</svg>';
 }
 function face(name, surface, defs, prefix) {
   const [w,h,transform] = planes[name];

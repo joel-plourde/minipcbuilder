@@ -3,10 +3,14 @@ const september='https://nxpc.nxplace.com/post/rtx-5090-at-196c-splaves-54267-po
 const october='https://nxpc.nxplace.com/post/m5phoak2o7in';
 const notes='https://github.com/joel-plourde/minipcbuilder/blob/main/docs/price-references.md';
 const board='https://diskprices.ca/';
+const tracker='https://techtracker.ca/p/cc:267145/asus-rog-astral-geforce-rtx-5080-16gb-gddr7-oc-edition-quad';
+const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08-22','08-23','08-24','08-25','08-26','09-19','09-20','09-21','09-22','09-23','09-24','09-25','09-26','09-27','09-28','09-29']
+  .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 export const archive={
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
-    ['2026-07',250999,'Retailer unspecified','FF07 build notes',notes]
+    ['2026-07',250999,'Retailer unspecified','FF07 build notes',notes],...astralSamples,
+    ['2026-11-27',309999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00132361']
   ],
   'ROG-ASTRAL-RTX5080-O16G-WHITE':[
     ['2026-03-27',257999,'ASUS','Pangoly build sheet',pangoly]
@@ -19,8 +23,18 @@ export const archive={
   'ROG-ASTRAL-RTX5090-O32G-WHITE':[
     ['2026-09-10',939999,'Amazon.ca','NXplace price check',september]
   ],
+  'ROG STRIX X870-I GAMING WIFI':[
+    ['2026-11-27',48999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00131034']
+  ],
+  'ROG-LOKI-1200T-SFX-L-GAMING':[
+    ['2026-11',34999,'Newegg.ca','November listing snapshot','https://www.newegg.ca/p/N82E16817320049']
+  ],
+  'AM5-frame':[
+    ['2026-02-19',1490,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1r98zml/']
+  ],
   '100-100001084WOF':[
     ['2026-03-27',56998,'Amazon.ca','Pangoly build sheet',pangoly],
+    ['2026-04-02',56698,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1sah0gb/'],
     ['2026-07',54999,'Newegg.ca','FF07 build notes',notes],
     ['2026-09-05',56999,'Newegg.ca','Canadian deal report · included game','https://www.reddit.com/r/bapcsalescanada/comments/1w86nek/'],
     ['2026-11-20',54998,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/36940']

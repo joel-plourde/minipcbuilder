@@ -8,7 +8,7 @@ export function windowRows(rows,months,now=new Date()){
   start.setUTCDate(Math.min(day,monthEnd));
   return rows.filter(row=>Date.parse(row.observed_at)>=start && Date.parse(row.observed_at)<=now);
 }
-export function historyView(rows,months,connected,listing={},status='',references=[]){
+export function historyView(rows,months,connected,listing={},status='',references=[],compact=false){
   const now=new Date();
   const filtered=windowRows(rows,months,now);
   const published=windowRows(references,months,now);
@@ -59,12 +59,24 @@ export function historyView(rows,months,connected,listing={},status='',reference
   }).join('');
   const dateLabel=date=>date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'2-digit'});
   const diamonds=published.map(row=>'<path transform="translate('+x(row)+' '+y(row.price_cents)+')" d="M0 -5L5 0 0 5 -5 0Z" fill="#baedba"><title>'+row.date+' · '+row.retailer+' · '+money(row.price_cents/100)+'</title></path>').join('');
+  let links='';
+  for(let i=1;i<published.length;i++){
+    const first=published[i-1],next=published[i];
+    if(first.url===next.url&&first.retailer===next.retailer&&Date.parse(next.observed_at)-Date.parse(first.observed_at)===86400000){
+      links+='M'+x(first)+' '+y(first.price_cents)+'L'+x(next)+' '+y(next.price_cents);
+    }
+  }
+  const dailyLine=links?'<path d="'+links+'" fill="none" stroke="#baedba" stroke-width="1.8"/>':'';
   const count=points.length+published.length;
-  const sources=published.length?'<details class="price-sources" open><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
-  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g fill="#a8b2bd" font-size="11">'+ticks+series+diamonds+
+  const latest=[...points,...published].sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
+  const summary=latest?'<p class="chart-summary"><strong>'+money(latest.price_cents/100)+'</strong> '+(latest.date||dateLabel(new Date(latest.observed_at)))+' · '+latest.retailer+'<br><small>'+count+' recorded '+(count===1?'price':'prices')+' in this period</small></p>':'';
+  const elsewhere=(rows.length||references.length)&&months<12?' · Try 1Y':'';
+  const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
+  const plot='<div class="plot"><svg viewBox="0 0 576 170" class="chart" role="img" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g fill="#a8b2bd" font-size="11">'+ticks+series+dailyLine+diamonds+
     '<text x="62" y="159">'+dateLabel(start)+'</text><text x="552" y="159" text-anchor="end">'+dateLabel(now)+'</text></g></svg>'+
-    (count?'':'<span class="plot-empty">'+(status?'Chart awaiting data':'No verified prices in this period')+'</span>')+'</div>';
+    (count?'':'<span class="plot-empty">'+(status||('No verified CAD prices in this period'+elsewhere))+'</span>')+'</div>';
   const coverage=!rows.length&&!status?'<p class="coverage">No automatic retailer checks recorded for this part. <a href="https://github.com/joel-plourde/minipcbuilder/blob/main/pricing/README.md">Price feed setup ↗</a></p>':'';
-  return plot+'<div class="legend"><span>Amazon.ca</span><span>Newegg.ca</span><small>◆ Published reference · '+points.length+' feed observations</small></div>'+sources+coverage+'<div class="offergrid">'+cards+'</div>';
+  if(compact)return summary+plot;
+  return summary+plot+'<div class="legend"><span>Amazon.ca</span><span>Newegg.ca</span><small>◆ Dated CAD price · '+points.length+' feed observations</small></div>'+sources+coverage+'<div class="offergrid">'+cards+'</div>';
 }
 

@@ -1,5 +1,6 @@
 import {productMedia} from './product-media.mjs';
 import {partIcon} from './icons.mjs';
+import {renderElevation} from './visual.mjs';
 
 export const chassisOptions=[['black','XIKII FF07 · Onyx black'],['silver','XIKII FF07 · Machined silver']];
 const references={
@@ -23,7 +24,7 @@ export function specifications(item){
     case 'frame': return {'Socket':'AMD AM5','Type':'CPU contact frame'};
   }
 }
-export function drawProduct(item,key,listing){
+export function drawProduct(item,key,listing,build){
   const photo=document.getElementById('photo');
   const specs=document.getElementById('specs');
   const links=document.getElementById('product-links');
@@ -35,7 +36,8 @@ export function drawProduct(item,key,listing){
   links.replaceChildren();specs.replaceChildren();
   if(!item) return;
   const media=productMedia[item.sku];
-  if(media?.image){
+  if(key==='case')photo.innerHTML=renderElevation(build,'gpu');
+  else if(media?.image){
     const img=new Image();img.alt=item.name+' product photo';img.decoding='async';
     const source=document.createElement('a');source.href=media.source;source.target='_blank';source.rel='noopener noreferrer';
     const caption=document.createElement('span');caption.textContent=media.credit+' ↗';

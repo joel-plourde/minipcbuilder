@@ -1,10 +1,10 @@
-import {catalog,categories,preset,items,validate,estimate,fit,money} from './model.mjs';
+import {catalog,categories,preset,items,validate,estimate,fit,money,componentFees,totalFees} from './model.mjs';
 import {renderCase,renderElevation} from './visual.mjs';
-import {productMedia} from './product-media.mjs';
+
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import * as cloud from './cloud.mjs';
-import {historyView,windowRows} from './history.mjs';
+import {historyView} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
 import {chassisOptions,drawProduct} from './details.mjs';
 const el=id=>document.getElementById(id);
@@ -27,17 +27,7 @@ function update(){
   render();
 }
 function loadBuild(value,id=null){build=validate(value);privateId=id;lastSku='';compare='single';update();location.hash='editor';}
-let viewer='still',angle='photo';
-function stillPreview(figure,config,displayAngle){
-  if(displayAngle!=='photo'){
-    figure.innerHTML=renderElevation(config,displayAngle);return;
-  }
-  const media=productMedia['FF07-'+config.finish];
-  const photo=new Image();photo.className='case-photo';photo.alt='XIKII FF07 in '+config.finish+' · manufacturer photograph';
-  const credit=document.createElement('a');credit.href=media.source;credit.textContent='Factory configuration · Photo by XIKII ↗';credit.className='photo-credit';credit.target='_blank';credit.rel='noopener noreferrer';
-  photo.onerror=()=>{figure.innerHTML=renderElevation(config,'gpu');credit.textContent='Configured elevation · View XIKII reference ↗';figure.append(credit);};
-  figure.append(photo,credit);photo.src=media.image+'&width=1000';
-}
+let viewer='still',angle='gpu';
 function drawStage(){
   const configurations=[build];
   if(compare==='pair') configurations.push({...build,finish:build.finish==='black'?'silver':'black',gpuFinish:build.gpuFinish==='white'?'grey':'white'});
@@ -47,12 +37,12 @@ function drawStage(){
     }
   }
   const still=viewer==='still';
-  const displayAngle=angle==='photo'&&(compare!=='single'||!build.parts.gpu)?'gpu':angle;
+  const displayAngle=angle;
   el('stage').dataset.viewer=viewer;el('stage').tabIndex=still?-1:0;
   el('stage').ariaLabel=still?'FF07 still preview':'3D case viewer. Drag or use arrow keys to rotate.';
   el('angle-picker').hidden=!still;el('views').hidden=still;
   document.querySelector('.camera-tools').hidden=still;
-  el('still-angle').options[0].disabled=compare!=='single'||!build.parts.gpu;
+
   el('still-angle').value=displayAngle;
   for(const control of el('viewer-modes').children)control.setAttribute('aria-pressed',control.dataset.viewer===viewer);
   el('stage').dataset.mode=compare;
@@ -60,7 +50,7 @@ function drawStage(){
   for(const control of el('comparison').children) control.setAttribute('aria-pressed',control.dataset.mode===compare);
   el('stage').replaceChildren(...configurations.map(config=>{
     const figure=document.createElement('figure');
-    if(still)stillPreview(figure,config,displayAngle);
+    if(still)figure.innerHTML=renderElevation(config,displayAngle);
     else figure.innerHTML=renderCase({...config,view});
     if(compare!=='single'){
       const caption=document.createElement('figcaption');
@@ -73,7 +63,7 @@ function drawStage(){
     return figure;
   }));
   el('stage-label').textContent=build.finish.toUpperCase()+' FF07  /  '+(build.parts.gpu?'ASTRAL '+build.parts.gpu:'EMPTY GPU BAY');
-  if(still && displayAngle!=='gpu' && displayAngle!=='photo')el('stage-label').textContent='Approximate installed layout · '+displayAngle+' cutaway';
+  if(still && displayAngle!=='gpu')el('stage-label').textContent='Approximate installed layout · '+displayAngle+' cutaway';
   if(!still)camera.frameModels();
   for(const control of el('views').children) control.setAttribute('aria-pressed',control.dataset.view===view);
 }
@@ -95,6 +85,8 @@ function rows(){
     label.className='part-name';label.textContent=categories[key]||'Chassis';
     name.textContent=item?.name||'Choose component';label.append(name);
     const price=document.createElement('small');price.textContent=priceLabel(item);
+    const fee=componentFees(build,item?.sku);
+    if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
     const arrow=document.createElement('span');arrow.className='row-arrow';arrow.textContent='›';arrow.ariaHidden='true';
     row.append(icon,label,price,arrow);return row;
   }));
@@ -102,7 +94,7 @@ function rows(){
 function openDetail(key){
   tracked=key;
   if(!detail.open)detail.showModal();
-  drawDetail();
+  drawDetail();refreshHistory();
 }
 function drawDetail(){
   if(!detail.open)return;
@@ -115,9 +107,23 @@ function drawDetail(){
   if(tracked!=='case')select.prepend(opt('','Empty slot'));
   select.value=tracked==='case'?build.finish:build.parts[tracked];
   listing=allListings[item?.sku]||{};
-  drawProduct(item,tracked,listing);
-  refreshHistory();
+  drawProduct(item,tracked,listing,build);
+  el('charges').disabled=!item;
+  const fees=componentFees(build,item?.sku);
+  for(const field of ['shipping','duties'])el(field).value=fees[field]||'';
 }
+for(const field of ['shipping','duties']){
+  el(field).onchange=()=>guard(async()=>{
+    const input=el(field),sku=items(build).find(row=>row.key===tracked)?.sku;
+    if(!sku)return;
+    if(!input.reportValidity()){drawDetail();return;}
+    const fees={...componentFees(build,sku),[field]:Number(input.value)};
+    build=validate({...build,charges:{...build.charges,[sku]:fees}});update();
+  });
+}
+el('clear-legacy').onclick=()=>{delete build.legacyFees;update();};
+el('chart-part').onchange=event=>{tracked=event.target.value;refreshHistory();};
+el('chart-details').onclick=()=>openDetail(tracked);
 el('part-choice').onchange=()=>{
   if(tracked==='case')build.finish=el('part-choice').value;
   else build.parts[tracked]=el('part-choice').value;
@@ -131,39 +137,45 @@ detail.addEventListener('click',event=>{
   if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)detail.close();
 });
 function paintHistory(){
-  el('months').replaceChildren(...[1,3,6,12].map(number=>{
+  for(const group of ['months','overview-months'])el(group).replaceChildren(...[1,3,6,12].map(number=>{
     const control=button(number===12?'1Y':number+'M',()=>{months=number;paintHistory();});
     control.setAttribute('aria-pressed',number===months);return control;
   }));
   el('history-status').textContent=feedState;
   const sku=items(build).find(row=>row.key===tracked)?.sku;
-  el('history').innerHTML=historyView(offers,months,cloud.configured,listing,feedState,referencesFor(sku));
+  const args=[offers,months,cloud.configured,listing,feedState,referencesFor(sku)];
+  el('chart-part').value=tracked;
+  el('overview-chart').innerHTML=historyView(...args,true);
+  if(detail.open)el('history').innerHTML=historyView(...args);
 }
 async function refreshHistory(){
   const sku=items(build).find(item=>item.key===tracked)?.sku;
+  listing=allListings[sku]||{};
   if(!sku){historyRequest++;lastSku='';offers=[];feedState='Select a component to view retailer observations.';paintHistory();return;}
   if(sku===lastSku){paintHistory();return;}
   const references=referencesFor(sku);
-  months=[3,6,12].find(period=>windowRows(references,period).length)||3;
+  months=references.length?12:3;
   lastSku=sku;const request=++historyRequest;offers=[];feedState='Checking observations…';paintHistory();
   try{const [result,index]=await Promise.all([cloud.observations(sku),listingIndex]);if(request!==historyRequest)return;offers=result;listing=index[sku]||{};feedState='';}
   catch{if(request!==historyRequest)return;feedState='Price feed unavailable. Reopen these details to retry.';lastSku='';}
   paintHistory();
 }
 function render(){
-  for(const key of ['name','finish','gpuFinish','budget','extras']) el(key).value=build[key];
+  for(const key of ['name','finish','gpuFinish']) el(key).value=build[key];
   el('tax').checked=build.tax;el('template').value='';
   const range=estimate(build);el('total').textContent=range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
-  const room=build.budget-range[1];
-  el('balance').textContent=build.budget?money(Math.abs(room))+(room>=0?' remaining at the upper estimate':' over budget at the upper estimate'):'';
+  el('fee-total').textContent=totalFees(build)?money(totalFees(build))+' shipping and duties included':'';
+  el('legacy-fees').hidden=!build.legacyFees;
+  if(build.legacyFees)el('legacy-fees').querySelector('span').textContent=money(build.legacyFees)+' in unassigned fees from this older build.';
+  el('chart-part').replaceChildren(...Object.keys({case:true,...catalog}).map(key=>opt(key,items(build).find(row=>row.key===key)?.name||(categories[key]+' · empty'))));
   el('notes').replaceChildren(...fit(build).map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
-  rows();drawStage();drawDetail();
+  rows();drawStage();drawDetail();refreshHistory();
 }
-for(const key of ['name','finish','gpuFinish','budget','extras','tax']){
+for(const key of ['name','finish','gpuFinish','tax']){
   el(key).onchange=()=>guard(async()=>{
     const input=el(key);
     const value=key==='tax'?input.checked:input.type==='number'?Number(input.value):input.value;
-    if(key==='gpuFinish' && angle==='photo')angle='gpu';
+
     try{build=validate({...build,[key]:value});}finally{update();}
   });
 }
@@ -181,9 +193,25 @@ function download(extension,body){
   const link=document.createElement('a');link.href=url;link.download=(build.name.replace(/[^a-z0-9-]+/gi,'-')||'FF07')+'.'+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 el('export').onclick=()=>download('json',JSON.stringify(build,null,2));
-el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates in CAD (July 2026).','',...items(build).map(item=>'- '+item.name+' ('+item.sku+') · '+money(item.price)),'','Estimated total: '+el('total').textContent,'',...fit(build).map(note=>'- '+note)].join('\n'));
+el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates in CAD.','',...items(build).map(item=>{
+  const fees=componentFees(build,item.sku);
+  return '- '+item.name+' ('+item.sku+') · '+priceLabel(item)+' · shipping '+money(fees.shipping)+' · duties '+money(fees.duties);
+}),...(build.legacyFees?['Unassigned imported fees: '+money(build.legacyFees)]:[]),'','Estimated total: '+el('total').textContent,'',...fit(build).map(note=>'- '+note)].join('\n'));
 el('print').onclick=()=>window.print();
-el('save').onclick=()=>guard(async()=>{if(!cloud.signedIn()){location.hash='saved';tell('Sign in to save the current build.');return;}privateId=await cloud.save(build,privateId);tell('Build saved to your workspace.');});
+let pendingSave=false,saving=false;
+async function saveCurrent(){
+  if(saving)return;
+  saving=true;el('save').disabled=true;
+  try{
+    privateId=await cloud.save(build,privateId);
+    tell('Saved '+build.name+' to your private library.');
+  }finally{saving=false;el('save').disabled=false;}
+}
+el('save').onclick=()=>guard(async()=>{
+  if(cloud.signedIn())return saveCurrent();
+  if(!cloud.configured){download('json',JSON.stringify(build,null,2));tell('Saved a JSON copy to this device.');return;}
+  pendingSave=true;location.hash='owner';
+});
 const guide='https://github.com/joel-plourde/minipcbuilder/blob/main/docs/self-hosting.md';
 async function vault(){
   const node=el('vault');
@@ -191,7 +219,14 @@ async function vault(){
     node.innerHTML='<h2>Private build library</h2><p>The owner can save configurations here. Everyone can use the studio and export builds.</p><a href="'+guide+'">Set up your own workspace ↗</a>';
     if(cloud.configured && location.hash==='#owner'){
       const form=document.createElement('form');form.innerHTML='<label>Owner email<input type="email" autocomplete="username" required name="email"></label><label>Password<input type="password" autocomplete="current-password" required name="password"></label><button class="primary">Sign in</button>';
-      form.onsubmit=event=>{event.preventDefault();guard(async()=>{const values=new FormData(form);await cloud.signIn(values.get('email'),values.get('password'));form.reset();await vault();});};node.append(form);
+      if(pendingSave)node.querySelector('p').textContent='Sign in with your owner account to save “'+build.name+'” to your private library.';
+      form.onsubmit=event=>{event.preventDefault();guard(async()=>{
+        const values=new FormData(form);
+        await cloud.signIn(values.get('email'),values.get('password'));form.reset();
+        if(pendingSave){pendingSave=false;await saveCurrent();location.hash='editor';}
+        else await vault();
+      });};node.append(form);
+      if(pendingSave)node.append(button('Download a JSON copy instead',()=>download('json',JSON.stringify(build,null,2))));
     }else if(cloud.configured)node.insertAdjacentHTML('beforeend','<p>Open your owner link to sign in.</p>');
     return;
   }
@@ -204,6 +239,7 @@ async function vault(){
   }
 }
 function route(){
+  if(location.hash!=='#owner')pendingSave=false;
   const saved=['#saved','#owner'].includes(location.hash);
   el('saved').hidden=!saved;el('editor').hidden=saved;
   for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(saved?'#saved':'#editor'));

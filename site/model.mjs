@@ -14,7 +14,7 @@ export function preset(gpu='5080') {
   const parts = Object.fromEntries(Object.entries(catalog).map(([key,options])=>[key,options[0][0]]));
   parts.gpu = gpu;
   parts.psu = catalog.psu[gpu==='5090'?1:0][0];
-  return {version:1,name:'FF07 / RTX '+gpu,finish:'black',gpuFinish:'grey',parts,budget:0,extras:0,tax:false};
+  return {version:1,name:'FF07 / RTX '+gpu,finish:'black',gpuFinish:'grey',parts,charges:{},tax:false};
 }
 export function validate(input) {
   if (!input || input.version!==1 || typeof input.name!=='string' || !input.name.trim() || input.name.length>100 ||
@@ -25,9 +25,24 @@ export function validate(input) {
     if (value!=='' && !choices.some(([id])=>id===value)) throw Error('Unsupported component in '+categories[key]+'.');
     parts[key]=value;
   }
-  for (const field of ['budget','extras']) if (!Number.isFinite(input[field]) || input[field]<0 || input[field]>1000000) throw Error('Enter a valid CAD amount.');
-  const {version,name,finish,gpuFinish,budget,extras,tax}=input;
-  return {version,name:name.trim(),finish,gpuFinish,budget,extras,tax,parts};
+  const amount=value=>Number.isFinite(value)&&value>=0&&value<=1000000;
+  if(input.budget!==undefined&&!amount(input.budget))throw Error('Invalid amount in legacy build.');
+  const legacyFees=input.legacyFees??input.extras??0;
+  if(!amount(legacyFees))throw Error('Invalid imported fees.');
+  const charges={};
+  if(input.charges!==undefined){
+    if(!input.charges||typeof input.charges!=='object'||Array.isArray(input.charges))throw Error('Invalid component charges.');
+    const validSkus=new Set(['FF07-black','FF07-silver',...Object.values(catalog).flat().map(([id])=>id)]);
+    for(const tier of ['5080','5090'])for(const finish of ['grey','white']){
+      validSkus.add(items({...preset(tier),gpuFinish:finish}).find(row=>row.key==='gpu').sku);
+    }
+    for(const [sku,fees] of Object.entries(input.charges)){
+      if(!validSkus.has(sku)||!amount(fees?.shipping)||!amount(fees?.duties))throw Error('Enter a valid CAD amount for shipping and duties.');
+      if(fees.shipping||fees.duties)charges[sku]={shipping:fees.shipping,duties:fees.duties};
+    }
+  }
+  const {version,name,finish,gpuFinish,tax}=input;
+  return {version,name:name.trim(),finish,gpuFinish,parts,charges,tax,...(legacyFees?{legacyFees}:{})};
 }
 export function items(build) {
   const rows=[{key:'case',name:'XIKII FF07 · '+build.finish,sku:'FF07-'+build.finish,price:build.finish==='silver'?1370:1190}];
@@ -40,12 +55,22 @@ export function items(build) {
   }
   return rows;
 }
+export function componentFees(build,sku){
+  return build.charges?.[sku]??{shipping:0,duties:0};
+}
+export function totalFees(build){
+  return items(build).reduce((sum,{sku})=>{
+    const fees=componentFees(build,sku);
+    return sum+fees.shipping+fees.duties;
+  },build.legacyFees??build.extras??0);
+}
 export function estimate(build) {
   const base=items(build).reduce((sum,item)=>sum+item.price,0);
   const white=build.parts.gpu && build.gpuFinish==='white';
   const low=base+(white?100:0)+(build.finish==='silver'?50:0);
   const high=base+(white?200:0)+(build.finish==='silver'?100:0);
-  return [low,high].map(value=>Math.round((value*(build.tax?1.14975:1)+build.extras)*100)/100);
+  const fees=totalFees(build);
+  return [low,high].map(value=>Math.round((value*(build.tax?1.14975:1)+fees)*100)/100);
 }
 export function fit(build) {
   const notes=[];
