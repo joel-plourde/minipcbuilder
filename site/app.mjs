@@ -109,9 +109,17 @@ function drawDetail(){
   listing=allListings[item?.sku]||{};
   drawProduct(item,tracked,listing,build);
   el('charges').disabled=!item;
-  const fees=componentFees(build,item?.sku);
-  for(const field of ['shipping','duties'])el(field).value=fees[field]||'';
+  const fees=build.charges[item?.sku];
+  el('include-fees').checked=Boolean(fees&&fees.enabled!==false);
+  el('fee-fields').hidden=!el('include-fees').checked;
+  for(const field of ['shipping','duties'])el(field).value=fees?.[field]||'';
 }
+el('include-fees').onchange=()=>{
+  const sku=items(build).find(row=>row.key===tracked)?.sku;
+  if(!sku)return;
+  const fees={shipping:0,duties:0,...build.charges[sku],enabled:el('include-fees').checked};
+  build=validate({...build,charges:{...build.charges,[sku]:fees}});update();
+};
 for(const field of ['shipping','duties']){
   el(field).onchange=()=>guard(async()=>{
     const input=el(field),sku=items(build).find(row=>row.key===tracked)?.sku;
@@ -142,11 +150,31 @@ function paintHistory(){
     control.setAttribute('aria-pressed',number===months);return control;
   }));
   el('history-status').textContent=feedState;
-  const sku=items(build).find(row=>row.key===tracked)?.sku;
-  const args=[offers,months,cloud.configured,listing,feedState,referencesFor(sku)];
+  const item=items(build).find(row=>row.key===tracked);
+  const args=[offers,months,cloud.configured,listing,feedState,referencesFor(item?.sku)];
   el('chart-part').value=tracked;
-  el('overview-chart').innerHTML=historyView(...args,true);
-  if(detail.open)el('history').innerHTML=historyView(...args);
+  el('overview-chart').innerHTML=historyView(...args,true,item);
+  if(detail.open)el('history').innerHTML=historyView(...args,false,item);
+}
+for(const container of [el('overview-chart'),el('history')]){
+  function inspect(event){
+    const point=event.target.closest('.quote-point');
+    if(!point)return;
+    const card=point.closest('.chart-card');
+    const previous=card.querySelector('.quote-point[tabindex="0"]');
+    previous?.setAttribute('tabindex','-1');
+    point.setAttribute('tabindex','0');
+    card.querySelector('.quote-readout').textContent=point.getAttribute('aria-label');
+  }
+  for(const type of ['pointerover','click','focusin'])container.addEventListener(type,inspect);
+  container.addEventListener('keydown',event=>{
+    const point=event.target.closest('.quote-point');
+    if(!point||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const points=Array.from(container.querySelectorAll('.quote-point'));
+    const index=event.key==='Home'?0:event.key==='End'?points.length-1:points.indexOf(point)+(event.key==='ArrowLeft'?-1:1);
+    points[Math.max(0,Math.min(index,points.length-1))].focus();
+  });
 }
 async function refreshHistory(){
   const sku=items(build).find(item=>item.key===tracked)?.sku;

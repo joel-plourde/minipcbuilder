@@ -38,7 +38,8 @@ export function validate(input) {
     }
     for(const [sku,fees] of Object.entries(input.charges)){
       if(!validSkus.has(sku)||!amount(fees?.shipping)||!amount(fees?.duties))throw Error('Enter a valid CAD amount for shipping and duties.');
-      if(fees.shipping||fees.duties)charges[sku]={shipping:fees.shipping,duties:fees.duties};
+      if(fees.enabled!==undefined&&typeof fees.enabled!=='boolean')throw Error('Invalid fee selection.');
+      if(fees.shipping||fees.duties||fees.enabled)charges[sku]={shipping:fees.shipping,duties:fees.duties,...(fees.enabled!==undefined?{enabled:fees.enabled}:{})};
     }
   }
   const {version,name,finish,gpuFinish,tax}=input;
@@ -56,7 +57,8 @@ export function items(build) {
   return rows;
 }
 export function componentFees(build,sku){
-  return build.charges?.[sku]??{shipping:0,duties:0};
+  const fees=build.charges?.[sku];
+  return fees && fees.enabled!==false?fees:{shipping:0,duties:0};
 }
 export function totalFees(build){
   return items(build).reduce((sum,{sku})=>{

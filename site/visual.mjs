@@ -270,35 +270,52 @@ const planes = {
   bottom:  [410, 168, 'rotateX(-90deg) translateZ(116.5px)'],
 };
 
-const sectionParts = [
-  // Coordinates in the case, measured from front, lid and GPU side respectively.
-  // Bounds describe approximate occupied regions, including the installed cooler.
-  ['gpu','Astral GPU','#49647b',26,30,5,357,149,74],
-  ['board','Mini-ITX board','#497568',209,22,86,170,170,4],
-  ['psu','Loki PSU','#596183',27,36,91,130,125,63],
-  ['frame','AM5 frame','#997f5c',274,68,91,50,50,3],
-  ['cpu','Processor','#ba9770',278,72,94,42,42,4],
-  ['ram','Memory','#83759c',341,36,92,19,119,43],
-  ['cooler','CPU cooler','#638294',238,34,99,128,120,64],
-  ['storage','M.2 SSD','#658354',242,158,92,80,18,16],
-];
-function cutaway(parts,angle,silver){
-  const plan=angle==='top'||angle==='bottom';
-  const reverse=angle==='bottom'||angle==='rear';
-  const width=plan?410:168,height=plan?168:233;
-  const shapes=sectionParts.filter(([key])=>parts[key]).map(([key,label,color,x,y,z,w,h,d],i)=>{
-    const left=plan?x:reverse?168-z-d:z;
-    const top=plan?(reverse?168-z-d:z):y;
-    const sw=plan?w:d,sh=plan?d:h;
-    const depth=plan?(reverse?y+h:-y):(reverse?x+w:-x);
-    const block=rect(left,top,sw,sh,color,2);
-    const border='<rect x="'+left+'" y="'+top+'" width="'+sw+'" height="'+sh+'" rx="2" fill="none" stroke="#b5c8d6" stroke-width="1"/>';
-    const labelMark=Math.min(sw,sh)>17?'<text x="'+(left+sw/2)+'" y="'+(top+sh/2+4)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+(i+1)+'</text>':'';
-    return {depth,art:component(key,block+border+labelMark),label,key,color,index:i+1};
-  });
-  const legend=shapes.map(s=>'<span><i style="background:'+s.color+'">'+s.index+'</i>'+s.label+'</span>').join('');
-  const silhouette=rect(0,0,width,height,silver?'#b8c1cb':'#444e59',6)+rect(5,5,width-10,height-10,'#161d24',4);
-  return '<svg class="elevation" viewBox="-12 -10 '+(width+24)+' '+(height+20)+'" role="img" aria-label="FF07 '+angle+' cutaway">'+silhouette+shapes.sort((a,b)=>a.depth-b.depth).map(s=>s.art).join('')+'</svg><div class="section-legend">'+legend+'</div>';
+function sectionShell(w,h,silver){
+  const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
+  return '<path d="M12 3H'+(w-12)+'l9 9v'+(h-24)+'l-9 9H12l-9-9V12z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
+    outlined(13,13,w-26,h-26,'#1b2938',6)+
+    [[9,12],[w-9,12],[9,h-12],[w-9,h-12]].map(([x,y])=>round(x,y,2,ink)).join('');
+}
+function flatSection({parts,finish,gpuFinish},angle){
+  const part=(key,art)=>parts[key]?component(key,art):'';
+  const gpuColor={grey:'#8399af',white:'#d9e7f2',black:'#334357'}[gpuFinish];
+  const plan=angle==='top'||angle==='bottom',w=plan?410:168,h=plan?168:233;
+  const stroke=(d,color,width=2)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  let art='';
+  if(plan){
+    const bottom=angle==='bottom';
+    const gpu=part('gpu',outlined(26,17,357,55,gpuColor,6)+outlined(47,25,313,36,'#223549')+
+      repeat(33,i=>rect(55+i*9,29,3,27,'#526e88',1))+
+      (bottom?stroke('M41 54h94l10 9h181m-279-17h91l11 9h175','#afbad0',3):stroke('M36 28l7-7h62m206 46h53l10-9',sky,3)));
+    const board=part('board',outlined(200,82,180,10,'#56788d',2)+rect(205,85,34,3,sky,1));
+    const socket=part('frame',outlined(267,93,51,5,'#a8c0d4',1))+part('cpu',outlined(272,98,41,6,'#bbd2e4',2));
+    const ram=part('ram',[338,352].map(x=>outlined(x,92,8,43,'#6799c7',2)+rect(x+2,95,3,15,sky,1)).join(''));
+    const cooler=part('cooler',outlined(235,103,96,46,'#63829b',3)+repeat(12,i=>rect(241+i*7,108,3,29,'#263d52',1))+rect(238,141,90,5,'#a0b8cb',2));
+    const psu=part('psu',outlined(31,85,132,63,'#526980')+
+      (bottom?outlined(43,96,88,33,'#3c5268')+stroke('M53 106h30m-30 7h18',sky):
+       repeat(9,i=>rect(42+i*9,97,4,35,'#263a4b',2)))+
+      [0,1,2].map(i=>outlined(139,94+i*15,14,10,'#23394a',2)).join(''));
+    const ssd=part('storage',outlined(245,92,79,14,'#5282a6',2)+rect(251,95,26,8,ink,1)+rect(281,95,29,8,ink,1)+round(318,99,2,sky));
+    const interior=gpu+board+socket+ram+psu+(bottom?cooler+ssd:ssd+cooler);
+    art=(bottom?'<g transform="translate(0 168) scale(1 -1)">'+interior+'</g>':interior);
+    if(bottom)art+=stroke('M18 149h31m312 0h31','#a3b6c5',4);
+  }else{
+    const rear=angle==='rear';
+    const gpu=part('gpu',outlined(19,32,60,142,gpuColor,4)+
+      (rear?outlined(26,39,46,129,'#50687f')+[0,1,2,3].map(i=>outlined(34,51+i*24,29,11,ink,2,'#8aa5bf')).join(''):
+        outlined(26,40,45,125,'#203345')+repeat(12,i=>rect(30,46+i*9,37,3,'#66849e',1))+stroke('M25 154l11 11h25',sky,3)));
+    const board=part('board',rear?outlined(85,31,63,148,'#435f76')+
+      [0,1,2].map(i=>outlined(93,43+i*24,23,15,ink,2,'#90a7ba')+outlined(122,43+i*24,16,15,ink,2,'#90a7ba')).join('')+
+      outlined(94,126,39,23,'#253b50',2)+round(103,159,4,sky)+round(117,159,4,sky):
+      outlined(84,29,6,150,'#71909f',1));
+    const internals=part('ram',outlined(89,46,40,8,'#7aaad2',2))+part('cooler',outlined(90,61,53,75,'#627f98')+repeat(8,i=>rect(94,66+i*8,44,3,'#2d455b',1)))+
+      part('psu',outlined(93,43,54,131,'#526980')+outlined(100,54,40,105,'#2a4155')+
+      repeat(8,i=>rect(105,61+i*11,30,4,'#7d9ab0',2)));
+    art=rear?'<g transform="translate(168 0) scale(-1 1)">'+internals+board+gpu+'</g>':gpu+board+internals;
+    art+=stroke('M14 190h140','#638099')+(rear?outlined(21,197,31,15,ink,2)+rect(64,203,17,4,sky,1):
+      round(29,203,5,sky)+rect(101,201,17,6,ink,2)+rect(126,201,11,6,ink,2));
+  }
+  return '<svg class="elevation flat-build" viewBox="-14 -10 '+(w+28)+' '+(h+20)+'" role="img" aria-label="FF07 '+angle+' cutaway">'+sectionShell(w,h,finish==='silver')+art+'</svg>';
 }
 const ink='#101e2e',sky='#9acfff';
 function outlined(x,y,w,h,fill,r=4,stroke=ink){
@@ -328,7 +345,7 @@ function flatAssembly(p){
     part('storage',outlined(242,148,81,18,'#5183af',3)+rect(251,152,23,10,'#20374b',1)+rect(278,152,30,10,'#20374b',1));
 }
 export function renderElevation({finish,gpuFinish,parts},angle){
-  if(!['gpu','service'].includes(angle))return cutaway(parts,angle,finish==='silver');
+  if(!['gpu','service'].includes(angle))return flatSection({parts,finish,gpuFinish},angle);
   const silver=finish==='silver';
   const body=silver?'#b5c9db':'#344457',edge=silver?'#d6e8f6':'#60778e';
   const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+

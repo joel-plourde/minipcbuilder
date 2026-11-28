@@ -23,6 +23,15 @@ test('charges are scoped to selected SKUs and survive export and re-selection',(
   assert.equal(totalFees({...build,parts:{...build.parts,gpu:''}}),6);
   assert.throws(()=>validate({...build,charges:{[gpu]:{shipping:-1,duties:0}}}));
 });
+test('opting out excludes fees and preserves values for re-enabling',()=>{
+  const build=preset(),sku=items(build)[0].sku;
+  build.charges[sku]={shipping:12,duties:3,enabled:false};
+  assert.equal(totalFees(validate(build)),0);
+  const restored=validate(JSON.parse(JSON.stringify(build)));
+  restored.charges[sku].enabled=true;
+  assert.equal(totalFees(restored),15);
+  assert.throws(()=>validate({...build,charges:{[sku]:{shipping:0,duties:0,enabled:'no'}}}));
+});
 test('GPU dates and finish drawings match the configured retail SKU',()=>{
   const build=preset(),sku=items(build).find(row=>row.key==='gpu').sku;
   const rows=referencesFor(sku);
