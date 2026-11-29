@@ -96,36 +96,53 @@ export function historyView(rows,months,connected,listing={},status='',reference
     return '<g class="quote-point" role="button" tabindex="'+(i===count-1?0:-1)+'" aria-label="'+caption+'"><title>'+caption+'</title>'+mark+'<rect x="'+(px-5)+'" y="'+(py-7)+'" width="10" height="14" fill="transparent"/></g>';
   }).join('');
   const paths=[];
+  const DAY=86400000;
+  // Published records lack continuous stock information. Compare the lowest
+  // exact-day published quote per retailer/day, retaining every original marker.
+  // Provider observations remain separate and break on known unavailable stock.
   function drawSeries(samples,color,publishedSeries){
     let prev=null,solid='',gaps='';
     for(const row of samples){
       if(!valid(row)){prev=null;continue;}
       if(prev){
-        const days=(Date.parse(row.observed_at)-Date.parse(prev.observed_at))/86400000;
+        const days=(Date.parse(row.observed_at)-Date.parse(prev.observed_at))/DAY;
         const segment='M'+x(prev)+' '+y(prev.price_cents)+'L'+x(row)+' '+y(row.price_cents);
-        // Dotted connectors are visual comparisons between actual quotes, not interpolated records.
-        if(publishedSeries&&(days>1||prev.date?.length===7||row.date?.length===7))gaps+=segment;
+        const sparse=publishedSeries&&(days>30||prev.date?.length===7||row.date?.length===7);
+        if(sparse)gaps+=segment;
         else solid+=segment;
       }
       prev=row;
     }
-    if(solid)paths.push('<path d="'+solid+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+    if(solid)paths.push('<path d="'+solid+'" fill="none" class="chart-trend" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
     if(gaps)paths.push('<path class="chart-gap" d="'+gaps+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-dasharray="4 5" stroke-linecap="round" opacity=".72"/>');
+  }
+  function dailyQuotes(samples){
+    const days=new Map();
+    for(const row of samples){
+      const date=row.date||row.observed_at.slice(0,10);
+      if(!days.has(date)||row.price_cents<days.get(date).price_cents)days.set(date,row);
+    }
+    return [...days.values()].sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at));
   }
   shops.forEach((shop,i)=>drawSeries(filtered.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),palette[i],false));
   const archives=new Map();
   for(const p of published){
-    // Keep published source series separate; never join independent sellers/sources.
-    const key=p.retailer+' '+p.url;
+    // A retailer comparison may use different published sources; a marketplace
+    // seller and an unspecified retailer must not become part of a retail series.
+    const key=p.retailer;
     if(!archives.has(key))archives.set(key,[]);
     archives.get(key).push(p);
   }
-  for(const samples of archives.values())drawSeries(samples.sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),colorForRetailer(samples[0].retailer),true);
+  const series=[...archives].map(([retailer,samples])=>({retailer,samples:dailyQuotes(samples)}));
+  for(const {retailer,samples} of series)drawSeries(samples,colorForRetailer(retailer),true);
+  const fallback=paths.length===0?dailyQuotes(published.filter(row=>!/(marketplace|unspecified)/i.test(row.retailer)&&row.date?.length===10)):[];
+  const marketComparison=fallback.length>1;
+  if(marketComparison)drawSeries(fallback,'#80cbff',true);
   const latest=recorded[count-1],low=recorded.reduce((a,b)=>a.price_cents<=b.price_cents?a:b),high=recorded.reduce((a,b)=>a.price_cents>=b.price_cents?a:b);
   const metric=(name,row,kind)=>'<div class="quote-stat" data-kind="'+kind+'"><dt>'+name+'</dt><dd>'+money(row.price_cents/100)+'</dd></div>';
   const summary='<dl class="quote-stats">'+metric('Last recorded',latest,'latest')+metric('Period low',low,'low')+metric('Period high',high,'high')+'</dl>';
-  const legend=[...shops.filter(shop=>recorded.some(p=>p.retailer===shop)).map(shop=>[shop,colorForRetailer(shop)]),...(recorded.some(p=>!shops.includes(p.retailer))?[['Other references',archiveColor]]:[])].map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
-  const plot='<div class="chart-card"><div class="chart-heading"><span>PRICE TREND · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div><aside class="recorded-price-callout"><span class="recorded-price-icon" aria-hidden="true">i</span><div><strong>Recorded price</strong><output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output></div></aside><p class="chart-footnote">Squares: published quotes. Circles: provider observations. Dotted lines connect recorded dates across gaps, not measured prices between them.</p></div>';
+  const legend=(marketComparison?'<span style="--series:#80cbff">Across-retailer quote comparison</span>':'')+[...shops.filter(shop=>recorded.some(p=>p.retailer===shop)).map(shop=>[shop,colorForRetailer(shop)]),...(recorded.some(p=>!shops.includes(p.retailer))?[['Other references',archiveColor]]:[])].map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
+  const plot='<div class="chart-card"><div class="chart-heading"><span>PRICE TREND · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div><aside class="recorded-price-callout"><span class="recorded-price-icon" aria-hidden="true">i</span><div><strong>Recorded price</strong><output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output></div></aside><p class="chart-footnote">Squares: published quotes. Circles: provider observations. Solid lines compare recorded quotes up to 30 days apart; dotted lines mark longer or month-only gaps. Lines are not measured prices between records.</p></div>';
   if(compact)return plot;
   const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
   return plot+sources;

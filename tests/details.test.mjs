@@ -63,20 +63,29 @@ test('assembly cards summarize every selectable component and use an FF07 chassi
 
 test('9950X3D has its own product specs and 1200W Loki direct Amazon link is visible without a quote',()=>{const b=preset();b.parts.cpu='100-100000719WOF';const cpu=items(b).find(x=>x.key==='cpu');assert.equal(specifications(cpu)['Cores / threads'],'16 / 32');assert.equal(cpu.price,804.99);const psu=items(preset('5080-1200')).find(x=>x.key==='psu');const html=retailerView([],{asin:'B0DHFVYNZC'},[],psu);assert.match(html,/amazon\.ca\/dp\/B0DHFVYNZC/);assert.ok(html.indexOf('B0DHFVYNZC')<html.indexOf('<details'));assert.match(html,/Price not verified/);});
 
-test('blue price chart preserves recorded values, source series, and explicit history gaps',()=>{
- const date=new Date(Date.now()-5*86400000).toISOString(),later=new Date(Date.now()-3600000).toISOString();
- const row={retailer:'Amazon.ca',price_cents:54999,stock:'unknown',observed_at:date};
- const ref=(stamp,price)=>({retailer:'Newegg.ca',price_cents:price,source:'Published test reference',date:stamp.slice(0,10),observed_at:stamp,url:'https://www.newegg.ca/'});
- const chart=historyView([row],3,true,{},'', [ref(date,49999),ref(later,50999)]);
+test('blue chart connects nearby quotes across sources, separates retailer series and marks long gaps',()=>{
+ const stamp=days=>new Date(Date.now()-days*86400000).toISOString();
+ const ref=(days,price,retailer,url)=>({retailer,price_cents:price,source:'Published reference',date:stamp(days).slice(0,10),observed_at:stamp(days),url});
+ const chart=historyView([],3,true,{},'', [
+ ref(60,49999,'Newegg.ca','https://www.newegg.ca/a'),
+ ref(12,50999,'Newegg.ca','https://www.newegg.ca/b'),
+ ref(5,51999,'Newegg.ca','https://www.newegg.ca/c'),
+ ref(3,54999,'Amazon.ca','https://www.amazon.ca/a')
+ ]);
  assert.match(chart,/PRICE TREND · CAD/);
  assert.match(chart,/data-kind="low"><dt>Period low<\/dt><dd>\$499\.99/);
  assert.match(chart,/data-kind="high"><dt>Period high<\/dt><dd>\$549\.99/);
  assert.match(chart,/--series:#80cbff">Amazon\.ca/);
  assert.match(chart,/--series:#a7bfff">Newegg\.ca/);
  assert.match(chart,/recorded-price-callout/);
- assert.match(chart,/Recorded price/);
+ assert.match(chart,/class="chart-trend" stroke="#a7bfff"/);
  assert.match(chart,/class="chart-gap"[^>]+stroke-dasharray="4 5"/);
- assert.match(chart,/not measured prices between them/);
- assert.equal((chart.match(/class="quote-point"/g)||[]).length,3);
+ assert.match(chart,/not measured prices between records/);
+ assert.equal((chart.match(/class="quote-point"/g)||[]).length,4);
  assert.match(chart,/text-anchor="end">\$[0-9]/);
+ const sparse=historyView([],3,true,{},'', [ref(20,49999,'Newegg.ca','https://www.newegg.ca/a'),ref(5,50999,'Amazon.ca','https://www.amazon.ca/b')]);
+ assert.match(sparse,/Across-retailer quote comparison/);
+ assert.match(sparse,/class="chart-trend"/);
+ const sameDay=historyView([],3,true,{},'', [ref(5,49999,'Amazon.ca','https://www.amazon.ca/a'),ref(5,50999,'Amazon.ca','https://www.amazon.ca/b')]);
+ assert.doesNotMatch(sameDay,/class="chart-trend"/);
 });

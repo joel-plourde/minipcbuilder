@@ -8,7 +8,7 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 40 additional dated Canadian references across 8 SKUs; Amazon live quotes remain unverified'};
+export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 69 more dated CPU, RAM, SSD and PSU prices; Amazon and Newegg coverage remains incomplete'};
 
 export const archive={
   'IS-67-XT':[
@@ -18,6 +18,30 @@ export const archive={
     ["2026-11",33999,"Canada Computers","November cached exact-model Canadian listing; current stock unverified","https://www.canadacomputers.com/en/power-supplies/243486/asus-rog-loki-series-sfx-l-1000w-power-supply-80-platinum-atx-3-0-rog-loki-1000p-sfx-l-gaming.html"],
   ],
   '100-100000719WOF':[
+    ["2026-09-26",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-09-29",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-01",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-09",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-12",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-17",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-18",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-19",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-20",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-21",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-23",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-10-24",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-08",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-12",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-14",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-15",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-16",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-17",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-18",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-19",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-20",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-21",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-22",92999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:2W6O7JHEUIKJ/amd-ryzen-9-9950x3d-16-core-32-thread-4-3-ghz-5-7-ghz-max-bo"],
+    ["2026-11-23",92998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:267978/amd-ryzen-9-9950x3d-16-core-32thread-4nm-zen-5-cpu"],
     ["2025-12-07",95900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
     ["2025-12-15",94900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
     ["2025-12-22",89900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
@@ -71,6 +95,8 @@ export const archive={
     ['2026-11-27',48999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00131034']
   ],
   'ROG-LOKI-1200T-SFX-L-GAMING':[
+    ["2026-09-01",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/powersupplies/full_history/"],
+    ["2026-10-21",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/powersupplies/full_history/"],
     ["2026-01-13",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
     ["2026-02-10",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
     ["2026-03-08",38999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
@@ -82,6 +108,44 @@ export const archive={
     ['2026-02-19',1490,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1r98zml/']
   ],
   '100-100001084WOF':[
+    ["2026-09-01",61999,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-02",61999,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-03",61999,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-03",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-04",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-05",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-06",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-07",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-08",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-10",56998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-08",58998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-09-09",58998,"Canada Computers","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/cc:264908/amd-ryzen-7-9800x3d-8-core-4nm-am5-104mb-cache-120w-zen-5-cp"],
+    ["2026-11-12",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-14",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-15",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-16",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-17",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-18",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-19",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-20",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-21",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-22",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-23",54999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-09-29",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-01",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-09",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-12",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-17",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-18",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-19",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-20",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-21",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-23",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-10-24",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-11-08",61999,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-09-26",83401,"Walmart.ca","TechTracker daily published price · stock and seller unverified","https://techtracker.ca/p/wm:4N9LM2WM1DMQ/amd-ryzen-7-9800x3d-8-core-16-thread-4-7-ghz-5-2-ghz-max-boo"],
+    ["2026-06-23",53000,"Amazon.ca","Canadian deal report · seller unverified","https://www.reddit.com/r/bapcsalescanada/comments/1udadp0/cpu_amd_ryzen_7_9800x3d_630100530/"],
+    ["2026-06-23",55000,"Newegg.ca","Canadian deal report · exact boxed SKU","https://www.reddit.com/r/bapcsalescanada/comments/1ud3zwj/cpu_amd_ryzen_7_9800x3d_800250550/"],
     ["2026-01-31",63900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
     ["2026-02-01",63900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
     ['2026-03-27',56998,'Amazon.ca','Pangoly build sheet',pangoly],
@@ -93,15 +157,20 @@ export const archive={
     ['2026-11-28',52999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16819113877']
   ],
   'MZ-V9P2T0B/AM':[
+    ["2026-10-06",46000,"Best Buy Canada","Canadian deal report · exact 2TB non-heatsink SKU","https://www.reddit.com/r/bapcsalescanada/comments/1wz0snv/ssd_samsung_990_pro_2tb_nvme_pcie_internal_solid/"],
+    ["2026-10-06",44000,"Amazon.ca","Canadian Prime Day deal report · exact ASIN, seller unverified","https://www.reddit.com/r/bapcsalescanada/comments/1wz0snv/ssd_samsung_990_pro_2tb_nvme_pcie_internal_solid/"],
     ['2026-11-26',59999,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/43'],
     ['2026-11-26',69000,'Amazon.ca','DiskPrices · whole-dollar quote',board],
     ['2026-11-28',59997,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/samsung-2tb-990-pro-nvme-2-0/p/N82E16820147861?Item=N82E16820147861&SoldByNewegg=1']
   ],
   'MZ-VAP2T0B/AM':[
+    ["2026-10-06",48900,"Amazon.ca","Canadian Prime Day deal report · 2TB linked ASIN, seller unverified","https://www.reddit.com/r/bapcsalescanada/comments/1wz0snv/ssd_samsung_990_pro_2tb_nvme_pcie_internal_solid/"],
     ['2026-11-26',92500,'Amazon.ca','DiskPrices · whole-dollar quote',board],
     ['2026-11-28',59997,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/samsung-2tb-9100-pro-nvme-2-0/p/N82E16820147903']
   ],
   'F5-6000J3038F16GX2-TZ5NR':[
+    ["2026-10-01",109000,"Canada Computers","PC Tech Vault · rounded CAD historical price, exact black SKU","https://pctechvault.com/market-watch/gskill-trident-z5-neo-rgb-32-gb-ddr5-6000-cl30/?history_range=all&market=new-retail&obs_page=2&region=CA"],
+    ["2026-10-17",109000,"Canada Computers","PC Tech Vault · rounded CAD historical price, exact black SKU","https://pctechvault.com/market-watch/gskill-trident-z5-neo-rgb-32-gb-ddr5-6000-cl30/?history_range=all&market=new-retail&obs_page=2&region=CA"],
     ['2026-11-26',80000,'Amazon.ca','DiskPrices · whole-dollar quote',board],
     ['2026-11',81999,'Newegg.ca','November cached listing · sold and shipped by Newegg; exact day unavailable','https://www.newegg.ca/p/N82E16820374427']
   ],
