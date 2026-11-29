@@ -58,3 +58,28 @@ export function configurationName(build){const ram=quickChoices('ram').find(x=>x
 export function suggestedBuildName(build){return 'FF07 · '+configurationName(build);}
 export function canSaveBuild(build,id,savedSnapshot,saving=false){return !saving&&(!id||snapshot(build)!==savedSnapshot);}
 export function namedSave(build,name,mode,id){if(mode!=='new'&&mode!=='update')throw Error('Invalid save mode.');if(mode==='update'&&!id)throw Error('Open a saved build before updating it.');return {build:validate({...build,name:name.trim()}),id:mode==='update'?id:null};}
+
+/* Overview reflects installed catalog selections, not the default preset. */
+export function buildSpecifications(build){
+  const p=build.parts,ram=quickChoices('ram').find(x=>x.id===p.ram)?.label,psu=quickChoices('psu').find(x=>x.id===p.psu)?.label;
+  return [
+    {key:'cpu',label:'Processor',value:p.cpu?'8C / 16T':'Not selected'},
+    {key:'gpu',label:'VRAM',value:p.gpu==='5090'?'32 GB':p.gpu==='5080'?'16 GB':'Not selected'},
+    {key:'ram',label:'Memory',value:ram||'Not selected'},
+    {key:'storage',label:'Storage',value:p.storage?'2 TB':'Not selected'},
+    {key:'board',label:'Form factor',value:p.board?'Mini-ITX':'Not selected'},
+    {key:'psu',label:'PSU',value:psu||'Not selected'}
+  ];
+}
+export function upgradePaths(build){
+  return ['gpu','ram','storage','psu'].flatMap(key=>{
+    const choices=quickChoices(key),current=choices.find(x=>x.id===build.parts[key]);
+    const price=id=>catalog[key].find(x=>x[0]===id)?.[2]??0;
+    const label=x=>key==='gpu'?'RTX '+x.label:key==='storage'?x.label+' PRO':x.label;
+    return choices.filter(x=>x.id!==current?.id).map(next=>{
+      // A white GPU allowance is common to both tiers and cancels out when switching.
+      const base=price(current?.id),premium=key==='gpu'&&!current&&build.gpuFinish==='white'?[100,200]:[0,0];
+      return {key,from:current?label(current):'Empty slot',to:label(next),delta:premium.map(extra=>Math.round((price(next.id)-base+extra)*100)/100)};
+    });
+  });
+}

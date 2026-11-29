@@ -3,7 +3,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
-import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave} from './metrics.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
@@ -254,6 +254,23 @@ function paintSaveState(){
   el('save').disabled=!enabled;el('save').title=same?'No changes to save':'Save your configuration';
   const librarySave=el('vault-save');if(librarySave)librarySave.disabled=!enabled;
 }
+function paintInsights(){
+  function glyph(key){const icon=metricElement('i','insight-icon');icon.innerHTML=partIcon(key);icon.setAttribute('aria-hidden','true');return icon;}
+  el('build-specifications').replaceChildren(...buildSpecifications(build).map(spec=>{
+    const cell=metricElement('div','build-spec-cell');
+    const title=metricElement('dt','');title.append(glyph(spec.key),metricElement('span','',spec.label));
+    cell.append(title,metricElement('dd','',spec.value));return cell;
+  }));
+  const signed=value=>value===0?money(0):(value>0?'+':'−')+money(Math.abs(value));
+  el('upgrade-paths').replaceChildren(...upgradePaths(build).map(path=>{
+    const row=metricElement('div','upgrade-row');
+    const label=metricElement('div','upgrade-label');
+    label.append(metricElement('span','upgrade-category',categories[path.key]),metricElement('strong','',path.from+' → '+path.to));
+    const delta=metricElement('strong','upgrade-delta',rangeText(path.delta,signed));
+    delta.dataset.direction=path.delta[0]>0?'increase':path.delta[1]<0?'decrease':'neutral';
+    row.append(glyph(path.key),label,delta);return row;
+  }));
+}
 function paintMetrics(){
   const check=compatibility(build),status=el('compatibility');
   status.dataset.state=check.state;
@@ -283,7 +300,7 @@ function paintMetrics(){
   if(power.recommended)guidance.append(metricElement('span','','Reference GPU PSU recommendation: '+power.recommended+' W.'));
   guidance.append(metricElement('span','','Planning load is not a worst-case limit.'));
   powerNode.append(guidance);
-  paintSaveState();
+  paintInsights();paintSaveState();
 }
 function render(){
   for(const key of ['finish','gpuFinish']) el(key).value=build[key];
