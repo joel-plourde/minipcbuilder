@@ -37,6 +37,20 @@ try{
       }
     }
     assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
+    const specs=page.locator('.build-spec-cell'),upgrades=page.locator('.upgrade-row');
+    assert.equal(await specs.count(),6);
+    assert.equal(await upgrades.count(),5);
+    for(const group of [specs,upgrades]){
+      const rows=await group.evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {x:r.x,y:r.y,width:r.width,height:r.height,background:s.backgroundColor,overflow:node.scrollWidth>node.clientWidth+2};}));
+      for(const [i,row] of rows.entries()){
+        assert.equal(row.background,'rgba(0, 0, 0, 0)','insight rows must not have nested tile backgrounds');
+        assert.equal(row.overflow,false,'insight row overflow at '+width);
+        assert.ok(row.height>=35,'insight row must have readable spacing');
+        if(i){assert.ok(Math.abs(row.width-rows[0].width)<2,'insight rows must use full width');assert.ok(row.y>=rows[i-1].y+rows[i-1].height-1,'insight rows must not overlap');}
+      }
+    }
+    assert.ok(await page.locator('.build-spec-cell dd').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=16));
+    assert.ok(await page.locator('.upgrade-delta').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=14));
     if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
     assert.equal(await page.locator('.active-build-banner #save-state').count(),0);
@@ -71,6 +85,8 @@ try{
     assert.equal(await page.locator('.power-method').getAttribute('open'),null);
     assert.match(await page.locator('.power-method').textContent(),/not a worst-case limit/);
     assert.deepEqual(errors,[]);
+    await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+    await page.mouse.move(0,0);
     await page.screenshot({path:'browser-review/'+width+'x'+height+'.png',fullPage:true});
     console.log('Browser review passed: '+width+'x'+height);
     await page.close();
