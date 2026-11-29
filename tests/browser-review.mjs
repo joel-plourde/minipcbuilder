@@ -36,6 +36,9 @@ try{
     assert.ok((await bounds('.estimate-total')).height<75,'estimate callout too tall');
     assert.ok((await bounds('.power-hero')).height<75,'power callout too tall');
     assert.match(await page.locator('.power-reserve-stat').textContent(),/Estimated reserve/);
+    assert.match(await page.locator('.power-recommendation').textContent(),/Recommended PSU850 W/);
+    assert.equal(await page.locator('.power-method').getAttribute('open'),null);
+    assert.match(await page.locator('.power-method').textContent(),/not a worst-case limit/);
     assert.deepEqual(errors,[]);
     await page.screenshot({path:'browser-review/'+width+'x'+height+'.png',fullPage:true});
     console.log('Browser review passed: '+width+'x'+height);

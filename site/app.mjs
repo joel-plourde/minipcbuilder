@@ -285,10 +285,13 @@ function paintMetrics(){
     reserve.append(metricElement('span','',power.reserve>=0?'Estimated reserve':'Over capacity'),metricElement('strong','',Math.abs(power.reserve)+' W'));
     readout.dataset.warning=String(power.reserve<0);readout.append(load,reserve);powerNode.append(readout);
   }
-  const guidance=metricElement('p','metric-note power-guidance');
-  if(power.recommended)guidance.append(metricElement('span','','Reference GPU PSU recommendation: '+power.recommended+' W.'));
-  guidance.append(metricElement('span','','Planning load is not a worst-case limit.'));
-  powerNode.append(guidance);
+  if(power.recommended){
+    const recommendation=metricElement('div','power-recommendation');
+    const label=metricElement('span','','Recommended PSU');
+    label.title='Reference GPU manufacturer PSU recommendation';
+    recommendation.append(label,metricElement('strong','',power.recommended+' W'));
+    powerNode.append(recommendation);
+  }
   paintInsights();paintSaveState();
 }
 function render(){

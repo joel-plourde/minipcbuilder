@@ -287,7 +287,7 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .power-panel .power-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:13px;color:var(--summary-soft)}
 .power-panel .power-summary strong{color:var(--summary-accent)}
 .power-panel .power-summary[data-warning=true] strong{color:#e4b28e}
-.power-guidance{display:grid;gap:4px}
+.power-recommendation{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:11px;font-size:12px;line-height:1.4;color:var(--summary-soft)}.power-recommendation strong{font-size:13px;color:var(--summary-accent);font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
 .power-panel .power-method{margin:14px 0 0}
 @media screen and (min-width:821px){
   .estimate-workspace>.estimate-sidebar{display:block;align-self:start}
@@ -445,3 +445,5 @@ button:disabled{cursor:not-allowed;filter:none!important}
 /* Save state belongs to the toolbar, separate from the active build specs. */
 .intro .banner-actions>.save-state{flex:0 0 100%;padding:0 2px;margin:0;font-size:11px;line-height:1.35;min-width:0}
 @media(max-width:540px){.intro .banner-actions>.save-state{margin-top:2px}}
+
+@media print{.power-recommendation,.power-recommendation strong{color:#243345}}
