@@ -264,6 +264,7 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .estimate-panel .estimate-note{background:#2c2a36;color:var(--summary-soft);border-left-color:var(--summary-accent)}
 .estimate-panel .estimate-note svg,.power-panel .power-method summary{color:var(--summary-accent)}
 /* Compact intrinsic summaries, never stretch the component cards to fit them. */
+/* The lower insight panels, not the component cards, absorb extra row height. */
 .estimate-workspace>.assembly-panel{align-self:start}
 .estimate-panel .estimate-total,.power-panel .power-hero{min-height:82px;padding:14px 12px;border-width:1px;display:grid;align-content:center;justify-items:center;text-align:center;gap:5px}
 .estimate-panel .estimate-total .total,.power-panel .power-hero strong{font:700 clamp(26px,2.5vw,34px)/1.2 Barlow,system-ui,sans-serif;letter-spacing:-.025em;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -420,3 +421,18 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .power-panel .power-reserve-stat strong{color:#9eb5a6}
 .power-panel .power-summary[data-warning=true] .power-reserve-stat strong{color:#e4b28e}
 @media print{.power-stat{background:white;border-color:#aaa}.power-stat>span,.power-panel .power-stat strong,.power-panel .power-reserve-stat strong{color:#243345}}
+
+/* Distribute spare desktop space only into the two bottom insight sections.
+   The grid row is sized intrinsically by the taller column, so there is no
+   fixed height or feedback loop. Component cards and right panels stay compact. */
+@media screen and (min-width:821px){
+  .estimate-workspace>.assembly-panel{align-self:stretch;display:flex;flex-direction:column;min-width:0}
+  .assembly-panel>#parts{flex:0 0 auto}
+  .assembly-panel>.panel-head,.assembly-panel>.compatibility-status{flex:0 0 auto}
+  .assembly-panel>.assembly-insights{flex:1 0 auto;align-items:stretch}
+  .assembly-insights>.build-insight{display:flex;flex-direction:column;min-height:0}
+  .assembly-insights .build-spec-grid{flex:1 0 auto;grid-auto-rows:minmax(min-content,1fr)}
+  .assembly-insights .build-spec-cell{align-content:center}
+  .assembly-insights .upgrade-paths{flex:1 0 auto;grid-auto-rows:minmax(min-content,1fr)}
+  .assembly-insights .upgrade-row{align-content:center}
+}
