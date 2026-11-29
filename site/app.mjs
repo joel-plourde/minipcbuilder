@@ -263,12 +263,24 @@ function paintMetrics(){
   status.replaceChildren(header,metricElement('span','',description),link);
   const budget=budgetDistribution(build),budgetNode=el('budget-distribution');budgetNode.replaceChildren();distribution(budgetNode,budget.rows,budget.total,money);
   const power=powerDistribution(build),powerNode=el('power-distribution');powerNode.replaceChildren();
-  const hero=metricElement('div','power-hero');hero.append(metricElement('span','','Estimated planning load'),metricElement('strong','',power.load+' W'));powerNode.append(hero);
+  const hero=metricElement('div','power-hero');
+  const amount=metricElement('div','power-hero-amount');
+  amount.append(metricElement('strong','',power.load+' W'));
+  if(power.capacity)amount.append(metricElement('span','power-capacity','/ '+power.capacity+' W'));
+  hero.append(amount);
+  const reserve=metricElement('span','power-reserve',power.capacity?(power.reserve>=0?power.reserve+' W estimated reserve':Math.abs(power.reserve)+' W over capacity'):'Select a PSU to calculate reserve.');
+  reserve.dataset.warning=String(power.reserve!==null&&power.reserve<0);hero.append(reserve);powerNode.append(hero);
   const rows=[...power.rows];if(power.reserve>0)rows.push({key:'reserve',label:'PSU reserve',value:power.reserve});
   distribution(powerNode,rows,Math.max(power.load,power.capacity),v=>v+' W');
-  const note=power.capacity?power.capacity+' W PSU · '+power.utilization+'% estimated load · '+(power.reserve>=0?power.reserve+' W reserve':Math.abs(power.reserve)+' W over capacity'):'Select a PSU to calculate reserve.';
-  const readout=metricElement('p','power-summary',note);readout.dataset.warning=String(power.reserve!==null&&power.reserve<0);powerNode.append(readout);
-  if(power.recommended)powerNode.append(metricElement('p','metric-note','Reference GPU PSU recommendation: '+power.recommended+' W. Planning load is not a worst-case limit.'));
+  if(power.capacity){
+    const readout=metricElement('div','power-summary');
+    readout.append(metricElement('span','','Estimated load'),metricElement('strong','',power.utilization+'%'));
+    readout.dataset.warning=String(power.reserve<0);powerNode.append(readout);
+  }
+  const guidance=metricElement('p','metric-note power-guidance');
+  if(power.recommended)guidance.append(metricElement('span','','Reference GPU PSU recommendation: '+power.recommended+' W.'));
+  guidance.append(metricElement('span','','Planning load is not a worst-case limit.'));
+  powerNode.append(guidance);
   paintSaveState();
 }
 function render(){

@@ -263,17 +263,36 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .estimate-panel .estimate-breakdown>div,.estimate-panel .distribution-section{border-color:var(--summary-border)}
 .estimate-panel .estimate-note{background:#2c2a36;color:var(--summary-soft);border-left-color:var(--summary-accent)}
 .estimate-panel .estimate-note svg,.power-panel .power-method summary{color:var(--summary-accent)}
+/* Compact intrinsic summaries, never stretch the component cards to fit them. */
+.estimate-workspace>.assembly-panel{align-self:start}
+.estimate-panel .estimate-total,.power-panel .power-hero{min-height:82px;padding:14px 12px;border-width:1px;display:grid;align-content:center;justify-items:center;text-align:center;gap:5px}
+.estimate-panel .estimate-total .total,.power-panel .power-hero strong{font:700 clamp(26px,2.5vw,34px)/1.2 Barlow,system-ui,sans-serif;letter-spacing:-.025em;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.power-panel .power-hero{margin:14px 0 0}
+.power-hero-amount{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap}
+.power-panel .power-hero .power-capacity{font-size:15px;font-weight:500;color:var(--summary-soft);white-space:nowrap}
+.power-panel .power-hero .power-reserve{font-size:12px;color:#9eb5a6;line-height:1.4}
+.power-panel .power-hero .power-reserve[data-warning=true]{color:#e4b28e}
+.estimate-panel .estimate-breakdown{margin:16px 0 18px;gap:10px}
+.estimate-panel .estimate-breakdown>div{border:0;padding:0;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:baseline;gap:12px}
+.estimate-panel .distribution-section{border:0;padding:13px 14px;margin:0;background:#292833;border-radius:8px;display:block;flex:none}
+.estimate-panel .distribution-section h3{font-size:14px;margin:0 0 12px}
+.estimate-panel .distribution-legend,.power-panel .distribution-legend{gap:6px}
+.estimate-panel .distribution-line,.power-panel .distribution-line{font-size:12px;line-height:1.4}
+.estimate-panel .distribution-line strong,.power-panel .distribution-line strong{font-size:12px}
+.estimate-panel .metric-note,.power-panel .metric-note{line-height:1.55;margin:12px 0 0}
+.estimate-panel .estimate-tax{margin:18px 0 14px}
+.estimate-panel .estimate-note{margin:0;border-left:0}
+.power-panel #power-distribution{display:block;flex:none}
+.power-panel .power-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:13px;color:var(--summary-soft)}
+.power-panel .power-summary strong{color:var(--summary-accent)}
+.power-panel .power-summary[data-warning=true] strong{color:#e4b28e}
+.power-guidance{display:grid;gap:4px}
+.power-panel .power-method{margin:14px 0 0}
 @media screen and (min-width:821px){
-  .estimate-workspace>.assembly-panel{align-self:stretch}
-  .estimate-workspace>.estimate-sidebar{display:grid;align-self:stretch}
-  .estimate-stack{display:grid;position:static;grid-template-rows:minmax(min-content,1.2fr) minmax(min-content,1fr);align-content:stretch;align-items:stretch;min-height:0}
-  .estimate-stack>.panel{display:flex;flex-direction:column}
-  .estimate-panel .distribution-section{flex:1;display:flex;flex-direction:column;justify-content:center}
-  .estimate-panel .distribution-legend,.power-panel .distribution-legend{gap:8px}
-  .power-panel #power-distribution{flex:1;display:flex;flex-direction:column;justify-content:center}
-  .estimate-panel .estimate-note,.power-panel .power-method{margin-top:auto}
+  .estimate-workspace>.estimate-sidebar{display:block;align-self:start}
+  .estimate-stack{display:grid;position:static;grid-template-rows:auto auto;align-content:start;align-items:start;min-height:0}
+  .estimate-stack>.panel{display:block;align-self:start}
   .estimate-stack>.panel::before{content:"";position:absolute;left:-21px;top:30px;width:20px;border-top:1px dashed var(--summary-line);pointer-events:none}
-  /* Keep the top sage connector distinct from the cost connector. */
   .estimate-panel::before{top:64px}
 }
 @media print{
@@ -282,3 +301,5 @@ button:disabled{cursor:not-allowed;filter:none!important}
   .estimate-panel .estimate-total,.power-panel .power-hero,.estimate-panel .estimate-note{background:white;border-color:#777}
   .estimate-panel .estimate-total .total,.estimate-panel .estimate-total>span,.power-panel .power-hero strong,.power-panel .power-hero span,.estimate-panel .estimate-note,.power-panel .power-method summary{color:#243345}
 }
+
+@media print{.estimate-panel .distribution-section{background:white}.power-panel .power-hero .power-capacity,.power-panel .power-hero .power-reserve,.power-panel .power-summary,.power-panel .power-summary strong{color:#243345}}
