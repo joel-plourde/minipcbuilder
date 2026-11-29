@@ -8,13 +8,18 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 69 more dated CPU, RAM, SSD and PSU prices; Amazon and Newegg coverage remains incomplete'};
+export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 19 additional RAM, SSD, cooler, PSU and motherboard references; marketplace and month-only quotes labeled; GPU currency validation pending'};
 
 export const archive={
   'IS-67-XT':[
+    ["2026-10",8490,"Newegg.ca marketplace","October indexed black IS-67-XT · Glovibe Tech; ships from China; day unknown","https://www.newegg.ca/p/3C6-01SF-002F2"],
+    ["2026-10",8990,"Newegg.ca marketplace","October indexed black IS-67-XT · B-IN Electronics; ships from China; day unknown","https://www.newegg.ca/p/13C-011U-00011"],
+    ["2026-11",8235,"Newegg.ca marketplace","November indexed Canadian catalog · black IS-67-XT offer; seller and current stock unverified","https://www.newegg.ca/p/pl?N=100&d=am5+mini-itx+motherboards"],
+    ["2026-11",9990,"Newegg.ca marketplace","November indexed Canadian catalog · black IS-67-XT, BFKK; current stock unverified","https://www.newegg.ca/p/pl?N=100&d=am5+mini-itx+motherboards"],
     ["2026-11",19478,"Newegg.ca marketplace","November cached black cooler listing · Jinwen Electronics, ships from China; not a direct Newegg offer; stock unverified","https://www.newegg.ca/p/0SS-01Y8-00043"],
   ],
   'ROG-LOKI-1000P-SFX-L-GAMING':[
+    ["2026-11",36100,"shopRBC","November Canadian SFX-L Platinum 1000W catalog snapshot · stock unverified","https://www.shoprbc.com/ca/shop/categoryProducts.php?category=1463&rx="],
     ["2026-11",33999,"Canada Computers","November cached exact-model Canadian listing; current stock unverified","https://www.canadacomputers.com/en/power-supplies/243486/asus-rog-loki-series-sfx-l-1000w-power-supply-80-platinum-atx-3-0-rog-loki-1000p-sfx-l-gaming.html"],
   ],
   '100-100000719WOF':[
@@ -92,9 +97,14 @@ export const archive={
     ['2026-09-10',939999,'Amazon.ca','NXplace price check',september]
   ],
   'ROG STRIX X870-I GAMING WIFI':[
+    ["2026-09",54998,"Memory Express","September indexed exact-model listing · day unknown; stock unverified","https://www.memoryexpress.com/Products/MX00131034"],
+    ["2026-09",48499,"PC-Canada","September indexed exact-model listing · day unknown; stock unverified","https://www.pc-canada.com/item/asus-rog-republic-of-gamers-strix-x870-i-gaming-wifi-am5-mini-itx-motherboard/rog-strix-x870-i-gam-wifi"],
+    ["2026-11",49699,"PC-Canada","November product-page snapshot · matching UPC 197105740303; current stock unverified","https://www.pc-canada.com/item/asus-rog-republic-of-gamers-strix-x870-i-gaming-wifi-am5-mini-itx-motherboard/rog-strix-x870-i-gam-wifi"],
+    ["2026-11",52344,"Newegg.ca marketplace","November Canadian category snapshot · seller and condition not independently confirmed; listing price only","https://www.newegg.ca/p/pl?N=100007624+601454525&page=1"],
     ['2026-11-27',48999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00131034']
   ],
   'ROG-LOKI-1200T-SFX-L-GAMING':[
+    ["2026-11",41900,"shopRBC","November Canadian SFX-L Titanium 1200W catalog snapshot · stock unverified","https://www.shoprbc.com/ca/shop/categoryProducts.php?category=1463&rx="],
     ["2026-09-01",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/powersupplies/full_history/"],
     ["2026-10-21",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/powersupplies/full_history/"],
     ["2026-01-13",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
@@ -157,6 +167,8 @@ export const archive={
     ['2026-11-28',52999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16819113877']
   ],
   'MZ-V9P2T0B/AM':[
+    ["2026-08-13",62999,"Amazon.ca","PickyPeacock exact 2TB SKU dated quote · seller and stock unverified","https://pickypeacock.com/zh-ca/ssd/samsung-990-pro"],
+    ["2026-09-25",61889,"Amazon.ca","PickyPeacock exact 2TB SKU dated quote · seller and stock unverified","https://pickypeacock.com/zh-ca/ssd/samsung-990-pro"],
     ["2026-10-06",46000,"Best Buy Canada","Canadian deal report · exact 2TB non-heatsink SKU","https://www.reddit.com/r/bapcsalescanada/comments/1wz0snv/ssd_samsung_990_pro_2tb_nvme_pcie_internal_solid/"],
     ["2026-10-06",44000,"Amazon.ca","Canadian Prime Day deal report · exact ASIN, seller unverified","https://www.reddit.com/r/bapcsalescanada/comments/1wz0snv/ssd_samsung_990_pro_2tb_nvme_pcie_internal_solid/"],
     ['2026-11-26',59999,'Amazon.ca','DealCanuck','https://dealcanuck.ca/deals/43'],
@@ -169,12 +181,19 @@ export const archive={
     ['2026-11-28',59997,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/samsung-2tb-9100-pro-nvme-2-0/p/N82E16820147903']
   ],
   'F5-6000J3038F16GX2-TZ5NR':[
+    ["2026-09-09",81999,"Newegg.ca","PickyPeacock exact-SKU dated quote · seller and stock unverified","https://pickypeacock.com/fr-ca/ram/gskill-trident-z5-neo-rgb-ddr5-6000"],
+    ["2026-09-13",81999,"Newegg.ca","PickyPeacock exact-SKU dated quote · seller and stock unverified","https://pickypeacock.com/fr-ca/ram/gskill-trident-z5-neo-rgb-ddr5-6000"],
+    ["2026-11-10",82989,"Amazon.ca marketplace","Lowvyn featured-price history · seller may vary; current snapshot identifies Deals2You","https://lowvyn.com/product-detail/30b33a682d57f0e6"],
+    ["2026-11-19",76989,"Amazon.ca marketplace","Lowvyn featured-price history · seller may vary; current snapshot identifies Deals2You","https://lowvyn.com/product-detail/30b33a682d57f0e6"],
+    ["2026-11-22",79989,"Amazon.ca marketplace","Lowvyn featured-price history · seller may vary; current snapshot identifies Deals2You","https://lowvyn.com/product-detail/30b33a682d57f0e6"],
     ["2026-10-01",109000,"Canada Computers","PC Tech Vault · rounded CAD historical price, exact black SKU","https://pctechvault.com/market-watch/gskill-trident-z5-neo-rgb-32-gb-ddr5-6000-cl30/?history_range=all&market=new-retail&obs_page=2&region=CA"],
     ["2026-10-17",109000,"Canada Computers","PC Tech Vault · rounded CAD historical price, exact black SKU","https://pctechvault.com/market-watch/gskill-trident-z5-neo-rgb-32-gb-ddr5-6000-cl30/?history_range=all&market=new-retail&obs_page=2&region=CA"],
     ['2026-11-26',80000,'Amazon.ca','DiskPrices · whole-dollar quote',board],
     ['2026-11',81999,'Newegg.ca','November cached listing · sold and shipped by Newegg; exact day unavailable','https://www.newegg.ca/p/N82E16820374427']
   ],
   'F5-6000J3040G32GX2-TZ5NR':[
+    ["2026-08-27",149990,"Amazon.ca","PickyPeacock exact-SKU dated quote · seller and stock unverified","https://pickypeacock.com/fr-ca/ram/gskill-trident-z5-neo-rgb-ddr5-6000"],
+    ["2026-09-13",174999,"Newegg.ca","PickyPeacock exact-SKU dated quote · seller and stock unverified","https://pickypeacock.com/fr-ca/ram/gskill-trident-z5-neo-rgb-ddr5-6000"],
     ['2026-11-26',196500,'Amazon.ca','DiskPrices · whole-dollar quote',board],
     ['2026-11-28',184999,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/p/N82E16820374445']
   ]
