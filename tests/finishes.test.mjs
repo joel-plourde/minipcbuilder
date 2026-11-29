@@ -17,7 +17,7 @@ test('grey retail finish uses the correct OC SKU for both GPU tiers',()=>{
 
 
 test('GPU price follows selected exact SKU, including graphite study and single white quote',()=>{
-  for(const [tier,finish,price,date] of [['5080','grey',3099.99,'2026-11-27'],['5080','black',3099.99,'2026-11-27'],['5080','white',2579.99,'2026-03-27'],['5090','grey',9500.99,'2026-10-31'],['5090','white',9399.99,'2026-09-10']]){
+  for(const [tier,finish,price,date] of [['5080','grey',3099.99,'2026-11-27'],['5080','black',3099.99,'2026-11-27'],['5080','white',2579.99,'2026-03-27'],['5090','grey',9500.99,'2026-10-31'],['5090','white',8380,'2026-11-28']]){
     const b={...preset(tier),gpuFinish:finish},gpu=items(b).find(x=>x.key==='gpu');
     assert.equal(gpu.price,price);assert.equal(gpu.priceReference.date,date);
     assert.equal(estimate(b)[0],estimate(b)[1]);
