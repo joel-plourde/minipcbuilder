@@ -248,3 +248,37 @@ button:disabled{cursor:not-allowed;filter:none!important}
   .estimate-workspace>.assembly-panel::after{content:"";position:absolute;right:-11px;top:36px;width:11px;border-top:1px dashed var(--build-link-line);pointer-events:none}
 }
 @media print{.configuration-stack>.assembly-notes{background:white;border-color:#aaa}.notes-link-kicker{color:#333}.notes-link-kicker svg,.configuration-stack>.assembly-notes::after,.estimate-workspace>.assembly-panel::after{display:none}}
+
+/* Calculated summaries depend on the neutral component list; use restrained
+   accents, short gutter connectors and intrinsic, content-safe equal-height columns. */
+.estimate-panel{--summary-accent:#b9b1ce;--summary-surface:#23232c;--summary-border:#4c485b;--summary-line:#79718b;--summary-hero:#302e3c;--summary-hero-border:#565069;--summary-soft:#d0c9df}
+.power-panel{--summary-accent:#d0bb93;--summary-surface:#272621;--summary-border:#504938;--summary-line:#807255;--summary-hero:#342f25;--summary-hero-border:#63563f;--summary-soft:#dfd2b8}
+.estimate-stack>.panel{position:relative;top:auto;z-index:auto;background:var(--summary-surface);border-color:var(--summary-border);min-width:0;align-self:stretch}
+.summary-link-kicker{display:flex;align-items:center;gap:7px;color:var(--summary-accent);letter-spacing:1px}
+.summary-link-icon{width:15px;height:15px;flex:none}
+.estimate-panel .estimate-total,.power-panel .power-hero{background:var(--summary-hero);border-color:var(--summary-hero-border);color:var(--summary-accent)}
+.estimate-panel .estimate-total{border-left-color:var(--summary-accent)}
+.estimate-panel .estimate-total .total,.power-panel .power-hero strong{color:var(--summary-accent)}
+.estimate-panel .estimate-total>span,.power-panel .power-hero span{color:var(--summary-soft)}
+.estimate-panel .estimate-breakdown>div,.estimate-panel .distribution-section{border-color:var(--summary-border)}
+.estimate-panel .estimate-note{background:#2c2a36;color:var(--summary-soft);border-left-color:var(--summary-accent)}
+.estimate-panel .estimate-note svg,.power-panel .power-method summary{color:var(--summary-accent)}
+@media screen and (min-width:821px){
+  .estimate-workspace>.assembly-panel{align-self:stretch}
+  .estimate-workspace>.estimate-sidebar{display:grid;align-self:stretch}
+  .estimate-stack{display:grid;position:static;grid-template-rows:minmax(min-content,1.2fr) minmax(min-content,1fr);align-content:stretch;align-items:stretch;min-height:0}
+  .estimate-stack>.panel{display:flex;flex-direction:column}
+  .estimate-panel .distribution-section{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .estimate-panel .distribution-legend,.power-panel .distribution-legend{gap:8px}
+  .power-panel #power-distribution{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .estimate-panel .estimate-note,.power-panel .power-method{margin-top:auto}
+  .estimate-stack>.panel::before{content:"";position:absolute;left:-21px;top:30px;width:20px;border-top:1px dashed var(--summary-line);pointer-events:none}
+  /* Keep the top sage connector distinct from the cost connector. */
+  .estimate-panel::before{top:64px}
+}
+@media print{
+  .estimate-stack>.panel{display:block;background:white;border-color:#aaa;color:#243345;break-inside:avoid}
+  .summary-link-kicker{color:#333}.summary-link-icon,.estimate-stack>.panel::before{display:none}
+  .estimate-panel .estimate-total,.power-panel .power-hero,.estimate-panel .estimate-note{background:white;border-color:#777}
+  .estimate-panel .estimate-total .total,.estimate-panel .estimate-total>span,.power-panel .power-hero strong,.power-panel .power-hero span,.estimate-panel .estimate-note,.power-panel .power-method summary{color:#243345}
+}
