@@ -13,7 +13,7 @@ const button=(title,action)=>{const node=document.createElement('button');node.t
 const opt=(value,label)=>new Option(label,value);
 const draftKey='minipcbuilder.v1';
 function draft(){try{return validate(JSON.parse(localStorage.getItem(draftKey)));}catch{return preset();}}
-let build=draft(),privateId=null,savedSnapshot=null,view='exterior',compare='single',months=3,tracked='gpu',historyRequest=0,timer;
+let build=draft(),privateId=null,savedSnapshot=null,view='exterior',months=3,tracked='gpu',historyRequest=0,timer;
 const camera=installOrbit(el('stage'),el('reset-camera'),key=>{if(Object.hasOwn(catalog,key))openDetail(key);});
 const finishNames={black:'Graphite study',grey:'Metal grey / black',white:'Arctic white'};
 let offers=[],feedState='',lastSku='';
@@ -27,16 +27,9 @@ function update(){
   if(!privateId){try{localStorage.setItem(draftKey,JSON.stringify(build));}catch{tell('Browser storage is unavailable. Export to keep this build.');}}
   render();
 }
-function loadBuild(value,id=null){build=validate(value);privateId=id;savedSnapshot=id?snapshot(build):null;lastSku='';compare='single';update();location.hash='editor';}
+function loadBuild(value,id=null){build=validate(value);privateId=id;savedSnapshot=id?snapshot(build):null;lastSku='';update();location.hash='editor';}
 let viewer='still',angle='gpu';
 function drawStage(){
-  const configurations=[build];
-  if(compare==='pair') configurations.push({...build,finish:build.finish==='black'?'silver':'black',gpuFinish:build.gpuFinish==='white'?'grey':'white'});
-  if(compare==='all'){
-    for(const finish of ['black','silver']) for(const gpuFinish of ['grey','white','black']){
-      if(finish!==build.finish || gpuFinish!==build.gpuFinish) configurations.push({...build,finish,gpuFinish});
-    }
-  }
   const still=viewer==='still';
   const displayAngle=angle;
   el('stage').dataset.viewer=viewer;el('stage').tabIndex=still?-1:0;
@@ -46,23 +39,11 @@ function drawStage(){
 
   el('still-angle').value=displayAngle;
   for(const control of el('viewer-modes').children)control.setAttribute('aria-pressed',control.dataset.viewer===viewer);
-  el('stage').dataset.mode=compare;
+  el('stage').dataset.mode='single';
   el('stage').dataset.view=view;
-  for(const control of el('comparison').children) control.setAttribute('aria-pressed',control.dataset.mode===compare);
-  el('stage').replaceChildren(...configurations.map(config=>{
-    const figure=document.createElement('figure');
-    if(still)figure.innerHTML=renderElevation(config,displayAngle);
-    else figure.innerHTML=renderCase({...config,view});
-    if(compare!=='single'){
-      const caption=document.createElement('figcaption');
-      const choose=button(config.finish+' FF07 · '+finishNames[config.gpuFinish],()=>{
-        build.finish=config.finish;build.gpuFinish=config.gpuFinish;compare='single';update();
-      });
-      choose.setAttribute('aria-pressed',config.finish===build.finish && config.gpuFinish===build.gpuFinish);
-      caption.append(choose,document.createTextNode(estimate(config).map(money).filter((value,index,all)=>all.indexOf(value)===index).join(' – ')));figure.append(caption);
-    }
-    return figure;
-  }));
+  const figure=document.createElement('figure');
+  figure.innerHTML=still?renderElevation(build,displayAngle):renderCase({...build,view});
+  el('stage').replaceChildren(figure);
   el('stage-label').textContent=build.finish.toUpperCase()+' FF07  /  '+(build.parts.gpu?'ASTRAL '+build.parts.gpu:'EMPTY GPU BAY');
   if(still && displayAngle!=='gpu')el('stage-label').textContent='Approximate installed layout · '+displayAngle+' cutaway';
   if(!still)camera.frameModels();
@@ -340,7 +321,6 @@ el('tax').onchange=()=>guard(async()=>{build=validate({...build,tax:el('tax').ch
 el('still-angle').onchange=event=>{angle=event.target.value;drawStage();};
 el('viewer-modes').onclick=event=>{if(event.target.dataset.viewer){viewer=event.target.dataset.viewer;drawStage();}};
 el('stage').addEventListener('click',event=>{const key=event.target.closest('[data-part]')?.dataset.part;if(viewer==='still'&&Object.hasOwn(catalog,key))openDetail(key);});
-el('comparison').onclick=event=>{const mode=event.target.closest('[data-mode]')?.dataset.mode;if(mode){compare=mode;drawStage();}};
 el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;camera.reset(view==='interior');drawStage();}};
 el('new').onclick=()=>{if(!confirm('Start an empty FF07 build? Export or save your current changes to keep them.'))return;const fresh=preset();fresh.name='Untitled FF07';for(const key of Object.keys(fresh.parts))fresh.parts[key]='';loadBuild(fresh);};
 el('import').onclick=()=>el('file').click();

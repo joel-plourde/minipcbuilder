@@ -27,9 +27,8 @@ try{
     assert.doesNotMatch(await page.locator('#total').textContent(),/–/);
     await page.locator('#finish [data-finish=silver]').click();
     assert.match(await page.locator('#selected-finish').textContent(),/Machined silver/);
-    await page.locator('#comparison [data-mode=pair]').click();
-    assert.equal(await page.locator('#stage figure').count(),2);
-    await page.locator('#comparison [data-mode=single]').click();
+    assert.equal(await page.locator('#comparison').count(),0);
+    assert.equal(await page.locator('#stage figure').count(),1);
     assert.ok((await bounds('.estimate-total')).height<75,'estimate callout too tall');
     assert.ok((await bounds('.power-hero')).height<75,'power callout too tall');
     assert.match(await page.locator('.power-reserve-stat').textContent(),/Estimated reserve/);
