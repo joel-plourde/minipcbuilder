@@ -21,7 +21,7 @@ test('a secondary quote has an isolated chart marker and cannot set current stoc
   assert.equal(quotes.length,3);
   assert.ok(!referencesFor(sku.replace('GAMING','WHITE')).some(p=>p.price_cents===950099));
   assert.equal(referencesFor('unknown').length,0);
-  const recent={...quotes[0],observed_at:new Date(Date.now()-86400000).toISOString()};
+  const recent={...quotes[1],date:new Date(Date.now()-86400000).toISOString().slice(0,7),observed_at:new Date(Date.now()-86400000).toISOString()};
   const chart=historyView([],3,true,{},'',[recent]);
   assert.match(chart,/1 historical references/);
   assert.match(chart,/day unknown/);

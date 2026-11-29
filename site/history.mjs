@@ -53,8 +53,8 @@ export function retailerView(rows,listing={},references=[],item=null){
   if(!item||item.key==='case')return '';
   const visible=[],unpriced=[];
   for(const shop of shops){
-    const row=rows.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
-    const archived=references.filter(p=>p.retailer===shop&&valid(p)).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
+    const row=rows.filter(p=>canadianQuote(p)&&p.retailer===shop).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
+    const archived=dailyPrices(references.filter(p=>p.retailer===shop&&valid(p))).sort((a,b)=>Date.parse(b.observed_at)-Date.parse(a.observed_at))[0];
     const id=shop==='Amazon.ca'?listing.asin:listing.newegg;
     const catalogUrl=id?'https://www.'+shop.toLowerCase()+(shop==='Amazon.ca'?'/dp/':'/p/')+encodeURIComponent(id):'';
     const latest=row&&(!archived||Date.parse(row.observed_at)>=Date.parse(archived.observed_at))?row:archived;
@@ -87,7 +87,7 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const points=filtered.filter(row=>shops.includes(row.retailer)&&valid(row));
   const recorded=dailyPrices([...filtered,...published]).filter(valid);
   const count=recorded.length;
-  if(!count)return rows.some(valid)||references.some(valid)?'<p class="muted">No recorded prices in this period. Try a longer range.</p>':'';
+  if(!count)return rows.some(row=>canadianQuote(row)&&valid(row))||references.some(row=>canadianQuote(row)&&valid(row))?'<p class="muted">No recorded prices in this period. Try a longer range.</p>':'';
   const prices=recorded.map(p=>p.price_cents);
   const axis=priceAxis(prices),start=periodStart(months,now);
   const width=compact?352:470,left=65,right=width-17,top=20,bottom=194,height=226;
@@ -136,7 +136,7 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const metric=(name,row,kind)=>'<div class="quote-stat" data-kind="'+kind+'"><dt>'+name+'</dt><dd>'+money(row.price_cents/100)+'</dd></div>';
   const summary='<dl class="quote-stats">'+metric('Latest plotted',latest,'latest')+metric('Period low',low,'low')+metric('Period high',high,'high')+'</dl>';
   const legend=[...new Set(recorded.map(row=>row.retailer))].sort().map(name=>'<span style="--series:'+colorForRetailer(name)+'">'+escapeText(name)+'</span>').join('');
-  const plot='<div class="chart-card"><div class="chart-heading"><span>PRICE TREND · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div><aside class="recorded-price-callout"><span class="recorded-price-icon" aria-hidden="true">i</span><div><strong>Recorded price</strong><output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output></div></aside><p class="chart-footnote">Canadian market only · CAD. One point per retailer/day (latest provider observation or lowest published quote); diamonds are month-only references (day unknown), squares are dated quotes and circles are provider observations. Original published quotes remain below. Lines connect the same retailer only; dotted lines mark gaps or uncertain dates.</p></div>';
+  const plot='<div class="chart-card"><div class="chart-heading"><span>PRICE TREND · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div><aside class="recorded-price-callout"><span class="recorded-price-icon" aria-hidden="true">i</span><div><strong>Recorded price</strong><output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output></div></aside><p class="chart-footnote">Canadian market only · CAD. One point per retailer/day (latest provider observation or lowest published quote); diamonds are month-only references (day unknown), squares are dated quotes and circles are provider observations. Original published quotes remain below. Lines connect the same retailer only; dotted lines mark gaps or uncertain dates. Lines are not measured prices between records.</p></div>';
   if(compact)return plot;
   const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+escapeText(row.url)+'" target="_blank" rel="noopener noreferrer">'+escapeText(row.source)+' ↗</a></div>').join('')+'</details>':'';
   return plot+sources;

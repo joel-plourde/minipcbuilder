@@ -55,9 +55,9 @@
 :root[data-theme-appearanceaccent] .appearance-panel{--appearance-line:var(--theme-appearanceAccent)}
 :root[data-theme-appearanceaccent] .preview-link-cue{color:var(--theme-appearanceAccent)}
 :root[data-theme-notesaccent] .estimate-workspace{--build-link-line:var(--theme-notesAccent)}
-:root[data-theme-estimateaccent] .estimate-panel,:root[data-theme-estimateaccent] .estimate-panel{--summary-line:var(--theme-estimateAccent);--summary-soft:var(--theme-estimateAccent)}
+:root[data-theme-estimateaccent] .estimate-panel{--summary-line:var(--theme-estimateAccent);--summary-soft:var(--theme-estimateAccent)}
 :root[data-theme-poweraccent] .power-panel{--summary-line:var(--theme-powerAccent);--summary-soft:var(--theme-powerAccent)}
-:root[data-theme-estimatehero] .estimate-panel .distribution-section,:root[data-theme-powerhero] .power-panel .power-stat{background:var(--theme-estimateHero,var(--theme-powerHero))}
+:root[data-theme-estimatehero] .estimate-panel .distribution-section{background:var(--theme-estimateHero)}
 :root[data-theme-powerhero] .power-panel .power-stat{background:var(--theme-powerHero)}
 :root[data-theme-accent] .part-category,:root[data-theme-accent] .row-price{color:var(--theme-accent)}
 :root[data-theme-primary] .primary{border-color:var(--theme-primary)}
