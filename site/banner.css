@@ -351,7 +351,7 @@ button:disabled{cursor:not-allowed;filter:none!important}
 /* Compact side-by-side insights on wide assembly columns, stacked on narrow screens. */
 .assembly-insights{grid-template-columns:minmax(0,1fr);align-items:start}
 @container(min-width:600px){
-  .assembly-insights{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:10px;align-items:stretch}
+  .assembly-insights{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
   .assembly-insights .build-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .assembly-insights .build-insight{padding:11px}
   .assembly-insights .build-spec-cell{padding:9px}
