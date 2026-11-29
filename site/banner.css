@@ -293,7 +293,9 @@ button:disabled{cursor:not-allowed;filter:none!important}
   .estimate-stack{display:grid;position:static;grid-template-rows:auto auto;align-content:start;align-items:start;min-height:0}
   .estimate-stack>.panel{display:block;align-self:start}
   .estimate-stack>.panel::before{content:"";position:absolute;left:-21px;top:30px;width:20px;border-top:1px dashed var(--summary-line);pointer-events:none}
-  .estimate-panel::before{top:64px}
+  /* The sage elbow meets the assembly at 36px. Keep the lavender
+     branch on a separate track below it, with matching specificity. */
+  .estimate-stack>.estimate-panel::before{top:88px}
 }
 @media print{
   .estimate-stack>.panel{display:block;background:white;border-color:#aaa;color:#243345;break-inside:avoid}
