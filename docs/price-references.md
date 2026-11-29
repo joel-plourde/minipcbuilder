@@ -14,7 +14,7 @@ Newegg Canada pages retrieved November 28 displayed direct Newegg offers with an
 
 ## Exact-finish GPU estimate
 
-The assembly card, detail price, budget distribution, saved-build comparison and upgrade paths use the newest published CAD quote for the selected Astral SKU in the bundled archive. Graphite is a visual study and uses the standard retail SKU. The quote date and source are shown; it is not a live price or stock guarantee. Other component planning prices are unchanged. The estimate is a single CAD amount, including a fixed $75 planning allowance for the optional silver chassis shroud.
+The assembly card, detail price, budget distribution, saved-build comparison and upgrade paths use the newest published CAD quote for the selected Astral SKU in the bundled archive. Graphite is a visual study and uses the standard retail SKU. The quote date and source are shown; it is not a live price or stock guarantee. The Ryzen 9 9950X3D also uses its latest bundled dated quote. Other component planning prices remain catalog amounts; a newer historical retailer quote does not automatically change them. The estimate is a single CAD amount, including a fixed $75 planning allowance for the optional silver chassis shroud.
 
 ## November 29, 2026 targeted refresh
 

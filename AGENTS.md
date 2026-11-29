@@ -2,7 +2,7 @@
 
 Serve the site directory over HTTP. The editor uses native browser modules with no compilation. Use relative asset paths so a GitHub project Pages URL works. Keep exported build version 1 readable when extending the catalog.
 
-Run `node --test tests/*.test.mjs` and the provider tests described in pricing/README.md. Check an empty build, both reference builds, all four finishes and a small viewport. Verify a deployed page and its module URLs before reporting publication.
+Run `node --test tests/*.test.mjs` and the provider tests described in pricing/README.md. Check an empty build, both reference builds, both processor options, both chassis and all three Astral finishes. Run `tests/browser-review.mjs` against the built `dist` directory with Playwright. The Pages workflow requires passing browser reviews at 1440×900, 1920×1080, 390×844 and 360×800. Inspect desktop and mobile screenshots when possible; passing geometry assertions alone do not establish visual quality. Verify the deployed revision before reporting publication.
 
 Inspect the target Supabase project's tables before migrations. Keep the singleton owner allowlist and row-level policies. Only the URL and a publishable key belong in site/config.mjs. Keep credentials, the owner's identity and private configurations outside this repository.
 
@@ -16,3 +16,10 @@ For a price refresh use the price collection workflow and verified exact-SKU map
 - Append dated, verifiable published quotes to `site/price-references.mjs`, keeping the original source URL, retailer, cents and date precision. Identify direct retailer versus third-party offers. Do not include marketplace premiums in direct-retailer comparisons or substitute a current date for a historical source date. Preserve earlier references. Never generate fictional samples or fill missing days.
 - Update the exported `lastAgentScan` date and coverage after checking sources, explicitly marking partial scans and keeping failed lookups distinct from verified prices. Describe coverage and blocked sources in the refresh report. Use the existing Supabase collector only for authorized provider observations with original timestamps; do not pass manual archive quotes off as live provider observations.
 - Run the tests, review the diff and verify the published site before declaring a deployment successful. No owner credentials or service-role keys in public commits.
+
+## UI and documentation
+
+- Preserve neutral charcoal hardware panels, muted slate Appearance, sage Assembly notes, lavender Estimate and amber Power distribution. Keep the dashed relationships distinct.
+- At 1280px and above the workspace uses a 69/31 column split, 32px horizontal gap and balanced 64px edge spacing around the upper Appearance and lower summary groups. Preserve responsive fallback, equal-width and equal-height insights on desktop, and identical 2D/orbit preview footprints.
+- Use readable full-width specification and upgrade rows rather than nested tiles. Keep the compatibility review at the bottom of the component list, save status with the toolbar, and the parts progress indicator intact.
+- Keep README lean. Update model, layout and browser regression tests and relevant documentation with feature changes. The README screenshot must come from a successful public-editor browser review, never a private saved build. Dispatch the Pages workflow with the screenshot refresh option when a design update merits a new preview.

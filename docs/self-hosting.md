@@ -2,7 +2,7 @@
 
 ## Public editor
 
-Fork the repository. In Settings → Pages choose **GitHub Actions**, then run **Deploy MiniPCBuilder** on main. Only the site directory is uploaded. Replace the project links in the page, README and owner guide with your fork’s links. Set both exports in site/config.mjs to empty strings to run the public editor offline from Supabase.
+Fork the repository. In Settings → Pages choose **GitHub Actions**, then run **Deploy MiniPCBuilder** on main. The workflow copies the site directory to `dist`, versions local asset URLs, runs required application and browser tests, and uploads only the prepared public site. Replace the project links in the page, README and owner guide with your fork’s links. Set both exports in site/config.mjs to empty strings to run the public editor offline from Supabase.
 
 ## Private library
 
@@ -17,19 +17,34 @@ select id from auth.users
 where id = 'YOUR-OWNER-UUID'::uuid and email_confirmed_at is not null;
 ```
 
-5. Open the deployed site with `#private-builds` appended and sign in (the legacy `#owner` link still works). The link selects the login screen. Supabase checks the authenticated UUID and database allowlist on each private request. The session stays in memory until sign-out, expiry or reload. Opening the library creates the two FF07 reference records once. Opening a saved build lets you edit, view retailer history and update the same record. Exports create portable copies.
+5. Open the deployed site with `#private-builds` appended and sign in (the legacy `#owner` link still works). The link selects the login screen. Supabase checks the authenticated UUID and database allowlist on each private request. The session stays in memory until sign-out, expiry or reload. Opening the library creates the two FF07 reference records once. Opening a saved build lets you edit its components, view retailer history and choose either **Update build** or **Save new build** in the named-save dialog. The Saved builds view also compares two saved configurations. Exports create portable copies.
 
 ## Budget and fit
 
-July planning estimates include separate allowances for a white GPU and silver-case shroud. Shipping and duties are a manual after-tax adjustment. The optional Québec tax percentage is a planning input from the build sheet. Retailer prices, shipping, duties and mounting orientation need confirmation at purchase. A curated component menu limits the board, GPU and cooler to the FF07 reference platform.
+The editor displays a single CAD estimate. GPU prices follow the latest recorded quote for the selected retail finish, and the 9950X3D uses its latest bundled quote. Other parts use catalog planning amounts. The silver chassis includes a fixed $75 shroud planning allowance. Shipping and duties can be set per component and are added after the optional 14.975% Québec tax estimate. Older imported combined fees remain unassigned until cleared or redistributed. Retailer prices, availability and physical fit need confirmation at purchase. Power distribution uses conservative planning allowances, not measured or worst-case consumption; the 9950X3D option does not certify cooling performance. See [sources and assumptions](attribution.md#planning-power-and-budget).
 
 ## Price collection
 
-Follow the [provider setup guide](../pricing/README.md). The collector writes dated CAD observations to offer_observations. Public users can read that table. Charts filter in-stock samples by calendar month. Stock last checked over 24 hours ago appears as historical. Retailer links without verified quotes are collapsed under Other retailer links. Price history appears only in component details; the FF07 chassis links to XIKII and is excluded from Amazon/Newegg tracking.
+Follow the [provider setup guide](../pricing/README.md). The collector writes dated CAD observations to offer_observations. Public users can read that table. Charts filter valid priced samples and dated published references by the selected period, excluding out-of-stock observations. Retailer cards distinguish recorded prices from availability. Links without verified quotes generally appear under Other retailer links; the exact Amazon.ca Loki 1200 W link remains visible even without a quote. Price history appears only in component details; the FF07 chassis links to XIKII and is excluded from Amazon/Newegg tracking.
 
 ## Verification
 
-Run the tests in the README, check the Pages workflow, then open the site in a private browser. Confirm JSON round-trip and the locked saved-build screen. Using the publishable key alone, a read or insert against saved_builds must fail. Verify the owner can sign in through the owner link, save, reload, sign in again and reopen the record. Sign out after testing on shared devices.
+From the repository root, use Node.js 22 and run:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/prepare-pages.mjs "$(git rev-parse HEAD)"
+npm install --no-save --no-package-lock playwright@1.51.1
+npx playwright install chromium
+node tests/browser-review.mjs
+python3 -B -m unittest discover -s pricing -p 'test_*.py' -v
+```
+
+On Ubuntu, Chromium may also need system dependencies (`npx playwright install --with-deps chromium`). The Pages build job pins Ubuntu 24.04 for Playwright compatibility. The required browser reviews check actual panel widths, spacing, readable insight rows, finish and CPU selection, compatibility placement, price formatting, 2D/orbit sizing and JavaScript errors. Full-page screenshots are available in the `browser-review` artifact. Only passing builds can deploy.
+
+For the README design preview, the first successful deployment with no `docs/images/build-studio.png` publishes the public desktop screenshot (1920×1080 viewport, full page). To refresh it later, dispatch **Deploy MiniPCBuilder** on main with **Refresh README screenshot** enabled. A separate post-deployment job commits only that PNG using the repository-scoped GitHub token; the fork must allow Actions to write repository contents for that job. No private library data is captured. Review screenshots manually as well as running tests.
+
+Check the Pages workflow, then open the site in a private browser. Confirm JSON round-trip and the locked saved-build screen. Using the publishable key alone, a read or insert against saved_builds must fail. Verify the owner can sign in through the owner link, save, reload, sign in again and reopen the record. Sign out after testing on shared devices.
 
 
 ## Passwordless owner bookmark

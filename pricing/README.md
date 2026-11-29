@@ -8,21 +8,23 @@ The editor and collector share [reviewed listings](../site/listings.json). Listi
 
 | Manufacturer SKU | Amazon.ca ASIN | Newegg.ca catalog item |
 | --- | --- | --- |
-| `ROG-ASTRAL-RTX5080-O16G-WHITE` | — | [N82E16814126816](https://www.newegg.ca/p/N82E16814126816) |
-| `ROG-ASTRAL-RTX5090-O32G-WHITE` | — | [N82E16814126814](https://www.newegg.ca/p/N82E16814126814) |
-| `ROG-ASTRAL-RTX5080-O16G-GAMING` | [B0DQSD7YQC](https://www.amazon.ca/Graphics-3-8-slot-Axial-tech-Patented-Phase-change/dp/B0DQSD7YQC) | [N82E16814126742](https://www.newegg.ca/p/N82E16814126742) |
-| `ROG-ASTRAL-RTX5090-O32G-GAMING` | [B0DS2WQZ2M](https://www.amazon.ca/Astral-GeForce-GDDR7-Gaming-Graphics/dp/B0DS2WQZ2M) | [N82E16814126751](https://www.newegg.ca/p/N82E16814126751) |
-| `F5-6000J3038F16GX2-TZ5NR` | — | [N82E16820374427](https://www.newegg.ca/p/N82E16820374427) |
-| `ROG-LOKI-1000P-SFX-L-GAMING` | Pending | [N82E16817320035](https://www.newegg.ca/p/N82E16817320035) |
-| `100-100001084WOF` | — | [N82E16819113877](https://www.newegg.ca/p/N82E16819113877) |
-| `ROG STRIX X870-I GAMING WIFI` | [B0DDZWJ1KX](https://www.amazon.ca/ROG-STRIX-X870-I-GAMING-WIFI/dp/B0DDZWJ1KX) | [N82E16813119685](https://www.newegg.ca/p/N82E16813119685) |
-| `IS-67-XT` | Variant pending | Variant pending |
-| `MZ-VAP2T0B/AM` | — | [N82E16820147903](https://www.newegg.ca/p/N82E16820147903) |
-| `MZ-V9P2T0B/AM` | [B0BHJJ9Y77](https://www.amazon.ca/Internal-Expansion-Graphics-MZ-V9P2T0B-AM/dp/B0BHJJ9Y77) | [N82E16820147861](https://www.newegg.ca/p/N82E16820147861) |
+| `F5-6000J3040G32GX2-TZ5NR` | [B0BJNTLJ5X](https://www.amazon.ca/dp/B0BJNTLJ5X) | [N82E16820374445](https://www.newegg.ca/p/N82E16820374445) |
+| `ROG-ASTRAL-RTX5080-O16G-WHITE` | [B0FKX6LPR6](https://www.amazon.ca/dp/B0FKX6LPR6) | [N82E16814126816](https://www.newegg.ca/p/N82E16814126816) |
+| `ROG-ASTRAL-RTX5090-O32G-WHITE` | [B0FJQNQ8M7](https://www.amazon.ca/dp/B0FJQNQ8M7) | [N82E16814126814](https://www.newegg.ca/p/N82E16814126814) |
+| `ROG-ASTRAL-RTX5080-O16G-GAMING` | [B0DQSD7YQC](https://www.amazon.ca/dp/B0DQSD7YQC) | [N82E16814126742](https://www.newegg.ca/p/N82E16814126742) |
+| `ROG-ASTRAL-RTX5090-O32G-GAMING` | [B0DS2WQZ2M](https://www.amazon.ca/dp/B0DS2WQZ2M) | [N82E16814126751](https://www.newegg.ca/p/N82E16814126751) |
+| `F5-6000J3038F16GX2-TZ5NR` | [B0BF8FVLSL](https://www.amazon.ca/dp/B0BF8FVLSL) | [N82E16820374427](https://www.newegg.ca/p/N82E16820374427) |
+| `ROG-LOKI-1000P-SFX-L-GAMING` | [B0BHJDQJNC](https://www.amazon.ca/dp/B0BHJDQJNC) | [N82E16817320035](https://www.newegg.ca/p/N82E16817320035) |
+| `100-100001084WOF` | [B0DKFMSMYK](https://www.amazon.ca/dp/B0DKFMSMYK) | [N82E16819113877](https://www.newegg.ca/p/N82E16819113877) |
+| `ROG STRIX X870-I GAMING WIFI` | [B0DDZWJ1KX](https://www.amazon.ca/dp/B0DDZWJ1KX) | [N82E16813119685](https://www.newegg.ca/p/N82E16813119685) |
+| `ROG-LOKI-1200T-SFX-L-GAMING` | [B0DHFVYNZC](https://www.amazon.ca/dp/B0DHFVYNZC) | [N82E16817320049](https://www.newegg.ca/p/N82E16817320049) |
+| `IS-67-XT` | [B0CFPY9CKZ](https://www.amazon.ca/dp/B0CFPY9CKZ) | [338-0066-00T47](https://www.newegg.ca/p/338-0066-00T47) |
+| `MZ-VAP2T0B/AM` | [B0DX2DPJZ5](https://www.amazon.ca/dp/B0DX2DPJZ5) | [N82E16820147903](https://www.newegg.ca/p/N82E16820147903) |
+| `MZ-V9P2T0B/AM` | [B0BHJJ9Y77](https://www.amazon.ca/dp/B0BHJJ9Y77) | [N82E16820147861](https://www.newegg.ca/p/N82E16820147861) |
+| `AM5-frame` | [B0BML41P4D](https://www.amazon.ca/dp/B0BML41P4D) | — |
+| `100-100000719WOF` | [B0DVZSG8D5](https://www.amazon.ca/dp/B0DVZSG8D5) | [N82E16819113884](https://www.newegg.ca/p/N82E16819113884) |
 
-The build notes identify ASIN `B0BHJDQJNC` for the Loki. The accessible Canadian listing evidence did not confirm its exact manufacturer identifier. Keep it pending until the Canadian listing or a licensed product record confirms the model. [Build-note Amazon listing](https://www.amazon.ca/dp/B0BHJDQJNC)
-
-ID-COOLING lists separate `IS-67-XT BLACK` and `IS-67-XT WHITE` models. Confirm the build's color and coordinate the exact SKU with the site's catalog before enabling a cooler mapping. Newegg Canada lists the black variant under `3C6-03NB-00003`. [ID-COOLING catalog](https://www.idcooling.com/product/list?category=64&category_parent=25) · [Black cooler listing](https://www.newegg.ca/id-cooling-is-67-xt-black/p/3C6-03NB-00003)
+The table mirrors the current catalog mappings in `site/listings.json`. Mappings are listing identifiers, not verified current offers; provider adapters must independently validate exact manufacturer identity and authorized seller bindings. The cooler SKU is color-sensitive; confirm the exact variant before collection. The 1200 W Loki Amazon link is shown even when its price is unverified. A missing quote is not evidence that a product is out of stock. See [dated manual references](../docs/price-references.md).
 
 ## Enable collection
 

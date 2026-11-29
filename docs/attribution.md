@@ -5,7 +5,7 @@ The interactive case artwork is an original vector assembly study. Exterior and 
 - [XIKII FF07 black](https://xikii.com/products/ff07) and [silver](https://xikii.com/products/xikii-industry-ff07-silver) provided appearance and accessory references.
 - [XIKII hardware fit sheet](https://cdn.shopify.com/s/files/1/0879/5606/2513/files/9_2e5fa4cf-f673-4318-83f5-062e11163c64.jpg) specifies Mini-ITX, a 67 mm maximum downdraft cooler and Loki support.
 - [MiniRackBuilder](https://minirackbuilder.com/) inspired the editor and build-library workflow.
-- The owner’s November 2026 FF07 build sheet supplied the reference configurations, orientation note and July CAD estimates. The envelope for white GPU pricing is a planning assumption and each listing requires verification.
+- The owner’s November 2026 FF07 build sheet supplied the reference configurations, orientation note and July CAD estimates. The selected GPU finish uses the latest dated exact-SKU archive quote, with catalog fallback when no quote is available; each listing requires current price and stock verification.
 
 The MIT license covers the project’s own work. Product names and trademarks belong to their respective owners.
 
@@ -27,3 +27,7 @@ The 2D previews use the original flat chassis and cutaway palette. The GPU-side 
 The power chart uses explicitly estimated DC-side allowances (RTX 5080 400 W, RTX 5090 600 W, CPU 162 W (9800X3D) / 230 W (9950X3D), motherboard 35 W, 32/64 GB RAM 8/12 W, PCIe 4/5 SSD 9/12 W, cooler fan 5 W). NVIDIA's reference graphics ratings are [360 W for RTX 5080](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/) and [575 W for RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/); [AMD lists 120 W TDP for the 9800X3D](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3D.html). The model is not a benchmark, maximum draw guarantee, AC wall-power estimate or transient test. PSU capacity is not a consuming component. The budget distribution includes the fixed $75 silver shroud planning allowance and excludes tax and fees. Compatibility status only evaluates known catalog and configuration checks, not physical fit.
 
 AMD lists [170 W TDP for the 9950X3D](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d.html); its 230 W planning allowance follows the same approximate 1.35× convention. The option does not certify cooling performance.
+
+## Documentation screenshot
+
+The README preview is captured from a clean public editor session by Playwright using the same versioned assets that passed the Pages deployment checks. It shows original application artwork and no private saved builds. See the [verification guide](self-hosting.md#verification) for refresh instructions.

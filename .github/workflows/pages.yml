@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      refresh_readme_screenshot:
+        description: Refresh README screenshot after successful deployment
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -46,3 +51,43 @@ jobs:
       - id: publish
         uses: actions/deploy-pages@v4
 
+
+  readme-screenshot:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check whether screenshot needs refreshing
+        id: check
+        env:
+          REFRESH: ${{ inputs.refresh_readme_screenshot }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          elif [ ! -f docs/images/build-studio.png ] || [ "$REFRESH" = "true" ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.update == 'true'
+        with:
+          name: browser-review
+          path: /tmp/minipcbuilder-review
+      - name: Save public desktop screenshot in README
+        if: steps.check.outputs.update == 'true'
+        run: |
+          mkdir -p docs/images
+          cp /tmp/minipcbuilder-review/1920x1080.png docs/images/build-studio.png
+          git add docs/images/build-studio.png
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: capture deployed build studio screenshot"
+          git push origin HEAD:main
