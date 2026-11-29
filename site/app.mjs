@@ -3,7 +3,7 @@ import {renderCase,renderElevation} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
-import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes} from './metrics.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
@@ -82,8 +82,8 @@ function rows(){
   el('count').style.setProperty('--progress',String(selected.length/total));
   el('parts').replaceChildren(...Object.keys({case:true,...catalog}).map(key=>{
     const item=selected.find(row=>row.key===key);
-    const row=button('',()=>openDetail(key));row.className='part inspect-part';
-    row.dataset.category=key;row.setAttribute('aria-haspopup','dialog');
+    const row=document.createElement('div');row.className='part inspect-part';row.dataset.category=key;
+    const hit=button('',()=>openDetail(key));hit.className='part-detail-hit';hit.dataset.detailKey=key;hit.setAttribute('aria-haspopup','dialog');hit.setAttribute('aria-label','Details for '+(item?.name||categories[key]||'Chassis'));
     const icon=document.createElement('i');icon.className='part-card-icon';icon.innerHTML=partIcon(key);icon.setAttribute('aria-hidden','true');
     const label=document.createElement('span'),name=document.createElement('strong'),spec=document.createElement('span');
     label.className='part-name';
@@ -108,7 +108,22 @@ function rows(){
     const fee=componentFees(build,item?.sku);
     if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
     const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('class','part-card-chevron');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.setAttribute('aria-hidden','true');chevron.innerHTML='<path d="m9 5 7 7-7 7"/>';
-    row.append(icon,label,price,chevron);return row;
+    row.append(hit,icon,label);
+    const choices=quickChoices(key);
+    if(choices.length){
+      row.classList.add('has-quick-choices');
+      const group=document.createElement('div');group.className='part-quick-choices';group.setAttribute('role','group');group.setAttribute('aria-label',categories[key]+' options');
+      for(const choice of choices){
+        const control=button(choice.label,()=>{
+          if(build.parts[key]===choice.id)return;
+          build=validate({...build,parts:{...build.parts,[key]:choice.id}});update();
+          Array.from(el('parts').querySelectorAll('[data-quick-key]')).find(node=>node.dataset.quickKey===key&&node.dataset.quickValue===choice.id)?.focus({preventScroll:true});
+        });
+        control.dataset.quickKey=key;control.dataset.quickValue=choice.id;control.title=choice.name;control.setAttribute('aria-label',choice.name);control.setAttribute('aria-pressed',String(build.parts[key]===choice.id));group.append(control);
+      }
+      row.append(group);
+    }
+    row.append(price,chevron);return row;
   }));
 }
 function openDetail(key){
@@ -157,7 +172,7 @@ el('part-choice').onchange=()=>{
   update();
 };
 el('close-detail').onclick=()=>detail.close();
-detail.addEventListener('close',()=>{historyRequest++;lastSku='';offers=[];document.querySelector('[data-category="'+tracked+'"]')?.focus({preventScroll:true});});
+detail.addEventListener('close',()=>{historyRequest++;lastSku='';offers=[];document.querySelector('[data-detail-key="'+tracked+'"]')?.focus({preventScroll:true});});
 detail.addEventListener('click',event=>{
   if(event.target!==detail)return;
   const box=detail.getBoundingClientRect();
@@ -234,6 +249,10 @@ function paintSaveState(){
   const state=el('save-state'),same=privateId&&savedSnapshot===snapshot(build);
   state.dataset.state=same?'saved':privateId?'dirty':'local';
   state.textContent=same?'✓ All changes saved':privateId?'● Unsaved changes':'○ Not saved to library';
+  el('active-build-name').textContent=privateId?build.name:suggestedBuildName(build);
+  const enabled=canSaveBuild(build,privateId,savedSnapshot,saving);
+  el('save').disabled=!enabled;el('save').title=same?'No changes to save':'Save your configuration';
+  const librarySave=el('vault-save');if(librarySave)librarySave.disabled=!enabled;
 }
 function paintMetrics(){
   const check=compatibility(build),status=el('compatibility');
@@ -253,10 +272,10 @@ function paintMetrics(){
   paintSaveState();
 }
 function render(){
-  for(const key of ['name','finish','gpuFinish']) el(key).value=build[key];
+  for(const key of ['finish','gpuFinish']) el(key).value=build[key];
   el('case-swatch').dataset.finish=build.finish;
   el('gpu-swatch').dataset.finish=build.gpuFinish;
-  el('tax').checked=build.tax;el('template').value='';
+  el('tax').checked=build.tax;
   const costs=estimateBreakdown(build);
   const formatRange=range=>range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
   el('total').textContent=formatRange(costs.total);
@@ -273,7 +292,7 @@ function render(){
   }));
   rows();paintMetrics();drawStage();drawDetail();refreshHistory();
 }
-for(const key of ['name','finish','gpuFinish','tax']){
+for(const key of ['finish','gpuFinish','tax']){
   el(key).onchange=()=>guard(async()=>{
     const input=el(key);
     const value=key==='tax'?input.checked:input.type==='number'?Number(input.value):input.value;
@@ -286,13 +305,12 @@ el('viewer-modes').onclick=event=>{if(event.target.dataset.viewer){viewer=event.
 el('stage').addEventListener('click',event=>{const key=event.target.closest('[data-part]')?.dataset.part;if(viewer==='still'&&Object.hasOwn(catalog,key))openDetail(key);});
 el('comparison').onclick=event=>{if(event.target.dataset.mode){compare=event.target.dataset.mode;drawStage();}};
 el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;camera.reset(view==='interior');drawStage();}};
-el('template').onchange=()=>{if(el('template').value)loadBuild(preset(el('template').value));};
 el('new').onclick=()=>{if(!confirm('Start an empty FF07 build? Export or save your current changes to keep them.'))return;const fresh=preset();fresh.name='Untitled FF07';for(const key of Object.keys(fresh.parts))fresh.parts[key]='';loadBuild(fresh);};
 el('import').onclick=()=>el('file').click();
 el('file').onchange=()=>guard(async()=>{const file=el('file').files[0];el('file').value='';if(!file)return;if(file.size>32000)throw Error('Build files must be under 32 KB.');loadBuild(JSON.parse(await file.text()));tell('Imported build.');});
-function download(extension,body){
+function download(extension,body,name=build.name){
   const url=URL.createObjectURL(new Blob([body],{type:extension==='json'?'application/json':'text/markdown'}));
-  const link=document.createElement('a');link.href=url;link.download=(build.name.replace(/[^a-z0-9-]+/gi,'-')||'FF07')+'.'+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const link=document.createElement('a');link.href=url;link.download=(name.replace(/[^a-z0-9-]+/gi,'-')||'FF07')+'.'+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 el('export').onclick=()=>download('json',JSON.stringify(build,null,2));
 el('markdown').onclick=()=>download('md',['# '+build.name,'','Planning estimates in CAD.','',...items(build).map(item=>{
@@ -309,21 +327,42 @@ expand.onclick=async()=>{if(document.fullscreenElement===preview){await document
 document.addEventListener('fullscreenchange',syncPreview);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&preview.classList.contains('preview-expanded'))closeExpanded();});
 let pendingSave=false,saving=false;
 const ownerRoute=()=>cloud.hasLink()?'#saved':'#private-builds';
-async function saveCurrent(){
-  if(saving)return;
-  saving=true;el('save').disabled=true;
-  try{
-    const captured=validate(JSON.parse(JSON.stringify(build)));const id=privateId;
-    const savedId=await cloud.save(captured,id);
-    if(privateId===id){privateId=savedId;savedSnapshot=snapshot(captured);paintSaveState();}
-    tell('Saved '+captured.name+' to your private library.');
-  }finally{saving=false;el('save').disabled=false;}
+const saveDialog=el('save-dialog'),saveForm=el('save-form');
+function selectedSaveMode(){return saveForm.elements['save-mode'].value||'new';}
+function updateSaveMode(){
+  const isUpdate=selectedSaveMode()==='update';
+  el('save-name').value=isUpdate?build.name:suggestedBuildName(build);
+  el('confirm-save').textContent=!cloud.configured?'Download JSON':isUpdate?'Update build':'Save new build';
 }
-el('save').onclick=()=>guard(async()=>{
-  if(cloud.signedIn())return saveCurrent();
-  if(!cloud.configured){download('json',JSON.stringify(build,null,2));tell('Saved a JSON copy to this device.');return;}
-  pendingSave=true;location.hash=ownerRoute();
-});
+function openSaveDialog(){
+  if(!canSaveBuild(build,privateId,savedSnapshot,saving))return;
+  if(cloud.configured&&!cloud.signedIn()){pendingSave=true;location.hash=ownerRoute();return;}
+  el('save-modes').hidden=!cloud.configured;
+  el('update-mode').hidden=!privateId;saveForm.elements['save-mode'].value='new';
+  el('save-dialog-subtitle').textContent=cloud.configured?'Save your configuration to your private library.':'Save a named JSON copy to your device.';
+  el('save-config').textContent=configurationName(build);el('save-estimate').textContent=rangeText(estimate(build));
+  el('save-error').hidden=true;updateSaveMode();
+  if(!saveDialog.open)saveDialog.showModal();el('save-name').focus();el('save-name').select();
+}
+function closeSaveDialog(){if(!saving&&saveDialog.open)saveDialog.close();}
+el('close-save-dialog').onclick=closeSaveDialog;el('cancel-save').onclick=closeSaveDialog;
+saveDialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
+saveForm.addEventListener('change',event=>{if(event.target.name==='save-mode')updateSaveMode();});
+el('save').onclick=openSaveDialog;
+saveForm.onsubmit=async event=>{
+  event.preventDefault();if(saving)return;
+  const error=el('save-error');error.hidden=true;
+  try{
+    const request=namedSave(build,el('save-name').value,selectedSaveMode(),privateId);
+    if(!cloud.configured){download('json',JSON.stringify(request.build,null,2),request.build.name);saveDialog.close();tell('Saved a JSON copy to this device.');return;}
+    saving=true;paintSaveState();
+    for(const input of saveForm.querySelectorAll('input,button'))input.disabled=true;
+    const savedId=await cloud.save(request.build,request.id);
+    build=request.build;privateId=savedId;savedSnapshot=snapshot(build);update();saveDialog.close();tell('Saved '+build.name+' to your private library.');
+    if(!el('saved').hidden)await vault();
+  }catch(e){error.textContent=e.message;error.hidden=false; if(!saveDialog.open)tell(e.message);}
+  finally{saving=false;for(const input of saveForm.querySelectorAll('input,button'))input.disabled=false;paintSaveState();}
+};
 const guide='https://github.com/joel-plourde/minipcbuilder/blob/main/docs/self-hosting.md';
 async function vault(){
   const node=el('vault');
@@ -331,11 +370,11 @@ async function vault(){
     node.innerHTML='<h2>Private build library</h2><p>The owner can save configurations here. Everyone can use the studio and export builds.</p><a href="'+guide+'">Set up your own workspace ↗</a>';
     if(cloud.configured && ['#owner','#private-builds'].includes(location.hash)){
       const form=document.createElement('form');form.innerHTML='<label>Owner email<input type="email" autocomplete="username" required name="email"></label><label>Password<input type="password" autocomplete="current-password" required name="password"></label><button class="primary">Sign in</button>';
-      if(pendingSave)node.querySelector('p').textContent='Sign in with your owner account to save “'+build.name+'” to your private library.';
+      if(pendingSave)node.querySelector('p').textContent='Sign in with your owner account to save this configuration to your private library.';
       form.onsubmit=event=>{event.preventDefault();guard(async()=>{
         const values=new FormData(form);
         await cloud.signIn(values.get('email'),values.get('password'));form.reset();
-        if(pendingSave){pendingSave=false;await saveCurrent();location.hash='editor';}
+        if(pendingSave){pendingSave=false;location.hash='editor';await route();openSaveDialog();}
         else await vault();
       });};node.append(form);
       if(pendingSave)node.append(button('Download a JSON copy instead',()=>download('json',JSON.stringify(build,null,2))));
@@ -344,7 +383,8 @@ async function vault(){
   }
   node.textContent='Loading saved builds…';
   let list;try{list=await cloud.library();}catch(error){cloud.clearLink();node.textContent='Private link expired or unavailable. Open the owner sign-in page to recover access.';node.append(button('Owner sign-in',()=>{location.hash='private-builds';}));throw error;}
-  node.replaceChildren(button('Save current build',()=>guard(async()=>{await saveCurrent();await vault();})),button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;savedSnapshot=null;build=draft();render();}await vault();}})));
+  const librarySave=button('Save current build',openSaveDialog);librarySave.id='vault-save';librarySave.disabled=!canSaveBuild(build,privateId,savedSnapshot,saving);
+  node.replaceChildren(librarySave,button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;savedSnapshot=null;build=draft();render();}await vault();}})));
   if(cloud.passwordSession())node.append(button('Create or rotate private link',()=>guard(async()=>{if(!confirm('Create a new private link? Any previous private link will stop working.'))return;const link=await cloud.createLink();const field=document.createElement('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','Private workspace link');node.prepend(field);field.select();try{await navigator.clipboard.writeText(link);tell('Private link copied. Bookmark it and keep it secret.');}catch{tell('Copy and bookmark the private link.');}})));
   if(list.length>=2)node.append(savedComparison(list));
   for(const record of list){

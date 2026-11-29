@@ -51,3 +51,10 @@ export function assemblyNotes(build){
     return {title,description,tone};
   });
 }
+
+const quickLabels={gpu:['5080','5090'],ram:['32 GB','64 GB'],storage:['9100','990'],psu:['1000 W','1200 W']};
+export function quickChoices(key){return (catalog[key]?.length>1?catalog[key]:[]).map(([id,name],i)=>({id,label:quickLabels[key]?.[i]||name,name}));}
+export function configurationName(build){const ram=quickChoices('ram').find(x=>x.id===build.parts.ram)?.label,psu=quickChoices('psu').find(x=>x.id===build.parts.psu)?.label;return [build.parts.gpu?'RTX '+build.parts.gpu:null,ram,psu].filter(Boolean).join(' · ')||'Custom configuration';}
+export function suggestedBuildName(build){return 'FF07 · '+configurationName(build);}
+export function canSaveBuild(build,id,savedSnapshot,saving=false){return !saving&&(!id||snapshot(build)!==savedSnapshot);}
+export function namedSave(build,name,mode,id){if(mode!=='new'&&mode!=='update')throw Error('Invalid save mode.');if(mode==='update'&&!id)throw Error('Open a saved build before updating it.');return {build:validate({...build,name:name.trim()}),id:mode==='update'?id:null};}
