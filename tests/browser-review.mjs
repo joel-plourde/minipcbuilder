@@ -23,6 +23,9 @@ try{
       assert.ok(Math.abs(gap-32)<2,'wide desktop column gap must be 32px: '+gap);
       assert.ok(Math.abs(left.width/(left.width+right.width)-.69)<.01,'desktop column proportion must be 69/31');
       assert.ok(Math.abs(appearance.width-right.width)<2,'appearance and right summaries share column width');
+      const stack=await bounds('.configuration-stack');
+      assert.ok(Math.abs(appearance.y-stack.y-8)<2,'appearance top inset must be 8px');
+      assert.ok(Math.abs(stack.y+stack.height-appearance.y-appearance.height-8)<2,'appearance bottom inset must be 8px');
       for(const selector of ['.appearance-panel','.assembly-notes','.estimate-panel','.power-panel']){
         const connector=await page.locator(selector).evaluate(node=>({width:getComputedStyle(node,'::before').width,left:getComputedStyle(node,'::before').left}));
         assert.equal(connector.width,'32px',selector+' connector width');

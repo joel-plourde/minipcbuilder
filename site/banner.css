@@ -473,3 +473,9 @@ button:disabled{cursor:not-allowed;filter:none!important}
   .estimate-workspace{--workspace-column-gap:32px;grid-template-columns:minmax(0,69fr) minmax(290px,31fr);column-gap:var(--workspace-column-gap)}
   .appearance-panel::before,.estimate-stack>.panel::before{left:calc(-1 * var(--workspace-column-gap) - 1px);width:var(--workspace-column-gap)}
 }
+
+/* A small, balanced vertical inset makes Appearance feel less crowded
+   beside the preview without altering the column gap or mobile layout. */
+@media screen and (min-width:1280px){
+  .configuration-stack>.appearance-panel{margin-block:8px}
+}
