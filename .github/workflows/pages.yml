@@ -20,6 +20,18 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.mjs
       - run: node scripts/prepare-pages.mjs "$GITHUB_SHA"
+      - name: Install browser review tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Desktop and mobile browser review
+        run: node tests/browser-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-review
+          path: browser-review/
+          if-no-files-found: ignore
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

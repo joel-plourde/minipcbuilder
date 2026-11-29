@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+const root=resolve('dist'),types={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png'};
+const server=createServer(async(req,res)=>{try{const name=new URL(req.url,'http://localhost').pathname;const path=resolve(root,'.'+(name==='/'?'/index.html':name));if(!path.startsWith(root+'/'))throw Error('invalid path');res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(await readFile(path));}catch{res.statusCode=404;res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true});
+await mkdir('browser-review',{recursive:true});
+try{
+  for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
+    const page=await browser.newPage({viewport:{width,height}});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:')?route.continue():route.abort());
+    await page.goto('http://127.0.0.1:'+server.address().port+'/#editor');
+    await page.locator('#parts .part').last().waitFor();
+    const bounds=async selector=>{const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');return b;};
+    const a=await bounds('.assembly-insights>.build-insight:nth-child(1)'),b=await bounds('.assembly-insights>.build-insight:nth-child(2)');
+    assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
+    if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(list.y-notes.y)<2,'assembly and notes must align');}
+    else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert.equal(overflow,false,'page overflow at '+width);
+    await page.locator('#gpuFinish [data-finish=white]').click();
+    assert.equal(await page.locator('#gpuFinish [data-finish=white]').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('#selected-finish').textContent(),/Arctic white/);
+    assert.doesNotMatch(await page.locator('#total').textContent(),/–/);
+    await page.locator('#finish [data-finish=silver]').click();
+    assert.match(await page.locator('#selected-finish').textContent(),/Machined silver/);
+    await page.locator('#comparison [data-mode=pair] svg').click();
+    assert.equal(await page.locator('#stage figure').count(),2);
+    await page.locator('#comparison [data-mode=single]').click();
+    assert.ok((await bounds('.estimate-total')).height<75,'estimate callout too tall');
+    assert.ok((await bounds('.power-hero')).height<75,'power callout too tall');
+    assert.match(await page.locator('.power-reserve-stat').textContent(),/Estimated reserve/);
+    assert.deepEqual(errors,[]);
+    await page.screenshot({path:'browser-review/'+width+'x'+height+'.png',fullPage:true});
+    console.log('Browser review passed: '+width+'x'+height);
+    await page.close();
+  }
+}finally{await browser.close();await new Promise(r=>server.close(r));}

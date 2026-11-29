@@ -292,14 +292,16 @@ function paintMetrics(){
   amount.append(metricElement('strong','',power.load+' W'));
   if(power.capacity)amount.append(metricElement('span','power-capacity','/ '+power.capacity+' W'));
   hero.append(amount);
-  const reserve=metricElement('span','power-reserve',power.capacity?(power.reserve>=0?power.reserve+' W estimated reserve':Math.abs(power.reserve)+' W over capacity'):'Select a PSU to calculate reserve.');
-  reserve.dataset.warning=String(power.reserve!==null&&power.reserve<0);hero.append(reserve);powerNode.append(hero);
+  powerNode.append(hero);
+  if(!power.capacity)powerNode.append(metricElement('p','metric-note','Select a PSU to calculate reserve.'));
   const rows=[...power.rows];if(power.reserve>0)rows.push({key:'reserve',label:'PSU reserve',value:power.reserve});
   distribution(powerNode,rows,Math.max(power.load,power.capacity),v=>v+' W');
   if(power.capacity){
     const readout=metricElement('div','power-summary');
-    readout.append(metricElement('span','','Estimated load'),metricElement('strong','',power.utilization+'%'));
-    readout.dataset.warning=String(power.reserve<0);powerNode.append(readout);
+    const load=metricElement('div','power-stat'),reserve=metricElement('div','power-stat power-reserve-stat');
+    load.append(metricElement('span','','Estimated load'),metricElement('strong','',power.utilization+'%'));
+    reserve.append(metricElement('span','',power.reserve>=0?'Estimated reserve':'Over capacity'),metricElement('strong','',Math.abs(power.reserve)+' W'));
+    readout.dataset.warning=String(power.reserve<0);readout.append(load,reserve);powerNode.append(readout);
   }
   const guidance=metricElement('p','metric-note power-guidance');
   if(power.recommended)guidance.append(metricElement('span','','Reference GPU PSU recommendation: '+power.recommended+' W.'));
