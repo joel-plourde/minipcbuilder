@@ -31,11 +31,11 @@ export function initTheme(){
   }
   function refresh(){for(const input of container.querySelectorAll('input')){input.value=draft[input.dataset.themeKey]||defaults[input.dataset.themeKey];input.nextElementSibling.textContent=input.value;}}
   function busy(value){saving=value;for(const control of form.querySelectorAll('button,input'))control.disabled=value;}
-  const cancel=()=>{if(!saving)dialog.close();};
+  const cancel=()=>{if(saving)return;draft={...saved};applyTheme(saved);dialog.close();};
   el('theme-settings').onclick=async()=>{if(!cloud.hasLink()||dialog.open)return;draft={...saved};refresh();message.textContent='';dialog.showModal();};
   el('theme-close').onclick=cancel;el('theme-cancel').onclick=cancel;
-  dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
-  dialog.addEventListener('close',()=>{applyTheme(saved);});
+  dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
+  dialog.addEventListener('close',()=>{if(!dialog.open)applyTheme(saved);});
   el('theme-reset').onclick=()=>{draft={};refresh();applyTheme(draft);message.textContent='Default colors previewed. Save to publish the reset.';};
   form.onsubmit=async event=>{event.preventDefault();if(saving||!cloud.hasLink())return;busy(true);message.textContent='Saving theme…';try{await cloud.saveTheme(cleanTheme(draft));saved=cleanTheme(draft);dialog.close();}catch(error){message.textContent=error.message;}finally{busy(false);}};
   cloud.loadTheme().then(value=>{saved=cleanTheme(value);if(!dialog.open)applyTheme(saved);ready=true;syncThemeAccess();}).catch(()=>{console.warn('Theme unavailable; using default colors.');});
