@@ -17,6 +17,18 @@ try{
     await page.locator('#parts .part').last().waitFor();
     const bounds=async selector=>{const b=await page.locator(selector).boundingBox();assert.ok(b,selector+' missing');return b;};
     const a=await bounds('.assembly-insights>.build-insight:nth-child(1)'),b=await bounds('.assembly-insights>.build-insight:nth-child(2)');
+    if(width>=1280){
+      const left=await bounds('.assembly-panel'),right=await bounds('.estimate-sidebar'),appearance=await bounds('.appearance-panel');
+      const gap=right.x-left.x-left.width;
+      assert.ok(Math.abs(gap-32)<2,'wide desktop column gap must be 32px: '+gap);
+      assert.ok(Math.abs(left.width/(left.width+right.width)-.69)<.01,'desktop column proportion must be 69/31');
+      assert.ok(Math.abs(appearance.width-right.width)<2,'appearance and right summaries share column width');
+      for(const selector of ['.appearance-panel','.assembly-notes','.estimate-panel','.power-panel']){
+        const connector=await page.locator(selector).evaluate(node=>({width:getComputedStyle(node,'::before').width,left:getComputedStyle(node,'::before').left}));
+        assert.equal(connector.width,'32px',selector+' connector width');
+        assert.equal(connector.left,'-33px',selector+' connector placement');
+      }
+    }
     assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
     if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(list.y-notes.y)<2,'assembly and notes must align');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
