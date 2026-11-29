@@ -16,6 +16,7 @@ export function windowRows(rows,months,now=new Date()){
 const shortDate=date=>date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const archiveColor='#a6baff';
+const colorForRetailer=retailer=>shops.includes(retailer)?palette[shops.indexOf(retailer)]:archiveColor;
 function agentLink(item,retailer='Amazon.ca and Newegg.ca'){
   if(!item)return '';
   const prompt='Find dated Canadian prices for '+item.name+' (part ID '+item.sku+') on '+retailer+'. Check the exact variant, link each source, and give price in CAD, date and stock when available.';
@@ -75,10 +76,55 @@ export function historyView(rows,months,connected,listing={},status='',reference
   if(!count)return rows.some(valid)||references.some(valid)?'<p class="muted">No recorded prices in this period. Try a longer range.</p>':'';
   const prices=recorded.map(p=>p.price_cents);
   const axis=priceAxis(prices),start=periodStart(months,now);
-  const width=compact?352:470,left=55,right=width-12,top=16,bottom=137,height=171;
+  const width=compact?352:470,left=58,right=width-20,top=18,bottom=190,height=225;
   const x=row=>+(left+(Date.parse(row.observed_at)-start)/(now-start)*(right-left)).toFixed(2);
   const y=value=>+(bottom-(value-axis.low)/(axis.high-axis.low)*(bottom-top)).toFixed(2);
-  const ticks=axis.ticks.map(value=>'<path d="M'+left+' '+y(value)+'H'+right+'" class="gridline"/><text x="'+(left-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+(value/100).toLocaleString('en-CA',{maximumFractionDigits:2})+'</text>').join('');
+  const ticks=axis.ticks.map(value=>'<path d="M'+left+' '+y(value)+'H'+right+'" class="gridline"/><text x="'+(left-8)+'" y="'+(y(value)+4)+'" text-anchor="end">+'</text>').join('');
+  const timeTicks=Array.from({length:4},(_,i)=>{
+    const date=new Date(+start+(now-start)*i/3);
+    const label=date.toLocaleDateString('en-CA',{month:'short',...(months<=3?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'});
+    return '<text x="'+(left+(right-left)*i/3)+'" y="214" text-anchor="'+['start','middle','middle','end'][i]+'">'+label+'</text>';
+  }).join('');
+  const labelFor=row=>{
+    const date=row.date||shortDate(new Date(row.observed_at));
+    return money(row.price_cents/100)+' · '+date+' · '+row.retailer;
+  };
+  const colorFor=row=>colorForRetailer(row.retailer);
+  const markers=recorded.map((row,i)=>{
+    const color=colorFor(row),px=x(row),py=y(row.price_cents),caption=escapeText(labelFor(row));
+    const mark=row.source?'<rect x="'+(px-2.8)+'" y="'+(py-2.8)+'" width="5.6" height="5.6" rx="1.3" fill="'+color+'" stroke="#151d26" stroke-width=".6"/>':'<circle cx="'+px+'" cy="'+py+'" r="3.5" fill="'+(row.stock==='in_stock'?color:'#162231')+'" stroke="'+color+'"/>';
+    return '<g class="quote-point" role="button" tabindex="'+(i===count-1?0:-1)+'" aria-label="'+caption+'"><title>'+caption+'</title>'+mark+'<rect x="'+(px-5)+'" y="'+(py-7)+'" width="10" height="14" fill="transparent"/></g>';
+  }).join('');
+  const paths=[];
+  function drawSeries(samples,color,daily){
+    let prev=null,line='';
+    for(const row of samples){
+      if(!valid(row)){prev=null;continue;}
+      if(prev&&(!daily||Date.parse(row.observed_at)-Date.parse(prev.observed_at)===86400000))line+='M'+x(prev)+' '+y(prev.price_cents)+'L'+x(row)+' '+y(row.price_cents);
+      prev=row;
+    }
+    if(line)paths.push('<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>');
+  }
+  shops.forEach((shop,i)=>drawSeries(filtered.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),palette[i],false));
+  const archives=new Map();
+  for(const p of published){
+    const key=p.retailer+' '+p.url;
+    if(!archives.has(key))archives.set(key,[]);
+    archives.get(key).push(p);
+  }
+  for(const samples of archives.values())drawSeries(samples.sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),colorForRetailer(samples[0].retailer),true);
+  const latest=recorded[count-1],low=recorded.reduce((a,b)=>a.price_cents<=b.price_cents?a:b),high=recorded.reduce((a,b)=>a.price_cents>=b.price_cents?a:b);
+  const metric=(name,row,kind)=>'<div class="quote-stat" data-kind="'+kind+'"><dt>'+name+'</dt><dd>'+money(row.price_cents/100)+'</dd><small>'+escapeText(row.date||shortDate(new Date(row.observed_at)))+'</small></div>';
+  const summary='<dl class="quote-stats">'+metric('Last recorded',latest,'latest')+metric('Period low',low,'low')+metric('Period high',high,'high')+'</dl>';
+  const legend=[...shops.filter(shop=>recorded.some(p=>p.retailer===shop)).map(shop=>[shop,colorForRetailer(shop)]),...(recorded.some(p=>!shops.includes(p.retailer))?[['Other Canadian references',archiveColor]]:[])].map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
+  const kindLegend='<div class="chart-markers-key"><span><i class="reference-marker"></i> Published quote</span><span><i class="provider-marker"></i> Provider observation</span></div>';
+  const plot='<div class="chart-card"><div class="chart-heading"><span>RECORDED PRICES · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div>'+kindLegend+'<output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output><div class="chart-footnote">Historical records, not live offers. Gaps between published quotes are preserved.</div></div>';
+  if(compact)return plot;
+  const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
+  return plot+sources;
+}
+
++(value/100).toLocaleString('en-CA',{maximumFractionDigits:2})+'</text>').join('');
   const timeTicks=Array.from({length:4},(_,i)=>{
     const date=new Date(+start+(now-start)*i/3);
     const label=date.toLocaleDateString('en-CA',{month:'short',...(months<=3?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'});
