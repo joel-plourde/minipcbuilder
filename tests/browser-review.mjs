@@ -33,6 +33,18 @@ try{
     assert.match(await page.locator('#selected-finish').textContent(),/Machined silver/);
     assert.equal(await page.locator('#comparison').count(),0);
     assert.equal(await page.locator('#stage figure').count(),1);
+    const compat=await bounds('#compatibility'),insights=await bounds('.assembly-insights');
+    assert.ok(compat.y>=insights.y+insights.height-1,'compatibility belongs at bottom');
+    const still=await bounds('#stage'),stillArt=await bounds('#stage .elevation');
+    await page.locator('#viewer-modes [data-viewer=orbit]').click();
+    const orbit=await bounds('#stage'),orbitArt=await bounds('#stage .orbit-space');
+    assert.ok(Math.abs(still.height-orbit.height)<4,'stage height changes at '+width+': '+still.height+' / '+orbit.height);
+    assert.ok(Math.abs(stillArt.height-orbitArt.height)<2,'art height must match');
+    await page.locator('#viewer-modes [data-viewer=still]').click();
+    await page.locator('[data-quick-key=cpu][data-quick-value="100-100000719WOF"]').click();
+    assert.match(await page.locator('#build-specifications').textContent(),/16C \/ 32T/);
+    assert.match(await page.locator('#count').textContent(),/9 \/ 9 parts/);
+    await page.locator('[data-quick-key=cpu][data-quick-value="100-100001084WOF"]').click();
     assert.ok((await bounds('.estimate-total')).height<75,'estimate callout too tall');
     assert.ok((await bounds('.power-hero')).height<75,'power callout too tall');
     assert.match(await page.locator('.power-reserve-stat').textContent(),/Estimated reserve/);

@@ -8,9 +8,13 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-28',coverage:'Partial · 4 direct quotes, 1 Amazon tracker quote, cached references'};
+export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 9950X3D direct Newegg quote and dated Amazon tracker quote; other catalog references retained'};
 
 export const archive={
+  '100-100000719WOF':[
+    ['2026-11-14',92999,'Amazon.ca','PickyPeacock recorded quote · seller and current stock unconfirmed','https://pickypeacock.com/en-ca/cpu/amd-ryzen-9-9950x3d'],
+    ['2026-11-29',80499,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/amd-ryzen-9-9000-series-ryzen-9-9950x3d-granite-ridge-socket-am5-desktop-cpu-processor/p/N82E16819113884?Item=N82E16819113884&SoldByNewegg=1']
+  ],
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
     ['2026-07',250999,'Retailer unspecified','FF07 build notes',notes],...astralSamples,
     ['2026-11-27',309999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00132361']

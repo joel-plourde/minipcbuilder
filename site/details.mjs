@@ -4,6 +4,7 @@ import {renderElevation} from './visual.mjs';
 
 export const chassisOptions=[['black','XIKII FF07 · Onyx black'],['silver','XIKII FF07 · Machined silver']];
 const references={
+  '100-100000719WOF':['AMD', 'https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d.html'],
   cooler:['ID-Cooling','https://www.idcooling.com/product/detail?id=395&name=IS-67-XT+BLACK'],
   frame:['Thermalright','https://www.thermalright.com/product/am5-secure-frame-black/'],
   'ROG-LOKI-1200T-SFX-L-GAMING':['ASUS ROG','https://rog.asus.com/us/power-supply-units/rog-loki/rog-loki-1200t-sfx-l-gaming-model/spec/'],
@@ -15,7 +16,7 @@ export function specifications(item){
   switch(item.key){
     case 'case': return {'Dimensions':'410 × 168 × 238 mm','Motherboard':'Mini-ITX','Cooler height':'67 mm maximum'};
     case 'gpu': return {'GPU':sku.includes('5090')?'RTX 5090':'RTX 5080','Memory':sku.includes('5090')?'32 GB GDDR7':'16 GB GDDR7','Slot width':'3.8 slots','Cooling':'Quad-fan Astral'};
-    case 'cpu': return {'Socket':'AM5','Cores / threads':'8 / 16','Architecture':'Zen 5'};
+    case 'cpu': return {'Socket':'AM5','Cores / threads':sku==='100-100000719WOF'?'16 / 32':'8 / 16','Architecture':'Zen 5','Default TDP':sku==='100-100000719WOF'?'170 W':'120 W'};
     case 'board': return {'Form factor':'Mini-ITX','Chipset':'AMD X870','Socket':'AM5','Memory type':'DDR5'};
     case 'ram': return {'Kit':sku.includes('G32GX2')?'2 × 32 GB':'2 × 16 GB','Speed':'DDR5-6000','CAS latency':'CL30','Profile':'AMD EXPO'};
     case 'storage': return {'Capacity':'2 TB','Form factor':'M.2 2280','Interface':sku.includes('VAP')?'PCIe 5.0 ×4':'PCIe 4.0 ×4'};

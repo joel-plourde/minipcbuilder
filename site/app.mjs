@@ -84,7 +84,7 @@ function rows(){
         const figure=document.createElement('span');figure.textContent=value;amount.append(figure);
       }
       callout.append(tag,amount);price.append(callout);
-      if(item.key==='gpu'){const source=metricElement('span','row-price-source',item.priceReference?'Quote · '+item.priceReference.date:'Catalog estimate');source.title=item.priceReference?item.priceReference.retailer+' · '+item.priceReference.source+' · current stock unverified':'No dated exact-variant price available';price.append(source);}
+      if(item.key==='gpu'||item.priceReference){const source=metricElement('span','row-price-source',item.priceReference?'Quote · '+item.priceReference.date:'Catalog estimate');source.title=item.priceReference?item.priceReference.retailer+' · '+item.priceReference.source+' · current stock unverified':'No dated exact-variant price available';price.append(source);}
     }else{price.classList.add('row-price-empty');price.textContent='—';}
     const fee=componentFees(build,item?.sku);
     if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
@@ -118,8 +118,8 @@ function drawDetail(){
   el('detail-category').textContent=categories[tracked]||'Chassis';
   el('detail-title').textContent=item?.name||'Choose a component';
   el('detail-price').textContent=priceLabel(item);
-  const priceSource=el('detail-price-source');priceSource.replaceChildren();priceSource.hidden=item?.key!=='gpu';
-  if(item?.key==='gpu'){
+  const priceSource=el('detail-price-source');priceSource.replaceChildren();priceSource.hidden=!(item?.key==='gpu'||item?.priceReference);
+  if(item?.key==='gpu'||item?.priceReference){
     if(item.priceReference){const reference=item.priceReference,source=metricElement('a','',reference.retailer+' · '+reference.date+' ↗');source.href=reference.url;source.target='_blank';source.rel='noopener noreferrer';priceSource.append(source,metricElement('span','','Latest recorded exact-variant quote. Current stock and price unverified.'));}
     else priceSource.textContent='Catalog estimate only; no recorded exact-variant quote.';
   }
@@ -296,7 +296,9 @@ function paintMetrics(){
 }
 function render(){
   for(const key of ['finish','gpuFinish'])for(const control of el(key).querySelectorAll('[data-finish]'))control.setAttribute('aria-pressed',String(control.dataset.finish===build[key]));
-  el('selected-finish').textContent=(build.finish==='black'?'Onyx black':'Machined silver')+' / '+finishNames[build.gpuFinish];
+  const selected=el('selected-finish');
+  const finishChip=(finish,label)=>{const chip=metricElement('span','finish-summary-chip',label);chip.dataset.finish=finish;return chip;};
+  selected.replaceChildren(finishChip(build.finish,build.finish==='black'?'Onyx black':'Machined silver'),finishChip(build.gpuFinish,finishNames[build.gpuFinish]));
   el('tax').checked=build.tax;
   const costs=estimateBreakdown(build);
   const formatRange=range=>range[0]===range[1]?money(range[0]):range.map(money).join(' – ');

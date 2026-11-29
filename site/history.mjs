@@ -56,7 +56,7 @@ export function retailerView(rows,listing={},references=[],item=null){
       visible.push(linkStart+label+'<strong>'+money(latest.price_cents/100)+'</strong><small>'+state+' · '+escapeText(date)+(direct?'':' · search listing')+'</small></a>');
     }else{
       const state=row?.stock==='out_of_stock'?'Out of stock when checked':direct?'Price not verified':'Search retailer';
-      unpriced.push(linkStart+label+'<small>'+state+'</small></a>');
+      (item.sku==='ROG-LOKI-1200T-SFX-L-GAMING'&&shop==='Amazon.ca'&&direct?visible:unpriced).push(linkStart+label+'<small>'+state+'</small></a>');
     }
   }
   return visible.join('')+(unpriced.length?'<details class="retailer-disclosure"><summary>Other retailer links ('+unpriced.length+')</summary>'+unpriced.join('')+'</details>':'');

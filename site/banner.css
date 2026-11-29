@@ -447,3 +447,22 @@ button:disabled{cursor:not-allowed;filter:none!important}
 @media(max-width:540px){.intro .banner-actions>.save-state{margin-top:2px}}
 
 @media print{.power-recommendation,.power-recommendation strong{color:#243345}}
+
+/* Compatibility review follows the hardware overview; finish summary uses two compact swatches. */
+.assembly-panel>.compatibility-status{margin:12px 0 0}
+.appearance-panel .selected-finish-summary{margin-top:auto;padding:10px 12px;display:grid;gap:7px;background:#19212a}
+.finish-summary-values{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.finish-summary-chip{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:600;line-height:1.4}
+.finish-summary-chip::before{content:"";display:block;flex:none;width:13px;height:13px;border:1px solid #6e7c8b;border-radius:4px;background:#343a40}
+.finish-summary-chip[data-finish=silver]::before{background:#c5ccd3}
+.finish-summary-chip[data-finish=grey]::before{background:#939ba2}
+.finish-summary-chip[data-finish=white]::before{background:#f3f5f7}
+/* Identical preview footprint for either mode. Keep orbit controls in the same toolbar. */
+.visualizer-column .angle-bar{min-height:49px;align-items:center;gap:8px;flex-wrap:wrap}
+.visualizer-column .angle-bar [hidden]{display:none!important}
+.visualizer-column .camera-tools{padding:0;gap:7px}
+.visualizer-column .camera-tools span{display:none}
+.visualizer-column #stage[data-viewer=orbit],.visualizer-column #stage[data-viewer=still]{padding:4px 12px}
+.visualizer-column #stage[data-mode=single] .elevation,.visualizer-column #stage[data-mode=single] .orbit-space{height:clamp(158px,46cqw,292px)}
+.preview:fullscreen #stage[data-mode=single] .elevation,.preview:fullscreen #stage[data-mode=single] .orbit-space,.preview.preview-expanded #stage[data-mode=single] .elevation,.preview.preview-expanded #stage[data-mode=single] .orbit-space{height:min(65vh,680px)}
+@media(max-width:430px){.visualizer-column .angle-bar{gap:4px;padding:0 10px 8px}.visualizer-column .angle-bar .switch button,.visualizer-column .camera-tools button{font-size:11px;padding:5px 7px}}

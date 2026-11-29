@@ -1,16 +1,61 @@
 {
-  "F5-6000J3040G32GX2-TZ5NR": {"asin":"B0BJNTLJ5X","newegg":"N82E16820374445"},
-  "ROG-ASTRAL-RTX5080-O16G-WHITE": {"asin":"B0FKX6LPR6","newegg":"N82E16814126816"},
-  "ROG-ASTRAL-RTX5090-O32G-WHITE": {"asin":"B0FJQNQ8M7","newegg":"N82E16814126814"},
-  "ROG-ASTRAL-RTX5080-O16G-GAMING": {"asin":"B0DQSD7YQC","newegg":"N82E16814126742"},
-  "ROG-ASTRAL-RTX5090-O32G-GAMING": {"asin":"B0DS2WQZ2M","newegg":"N82E16814126751"},
-  "F5-6000J3038F16GX2-TZ5NR": {"asin":"B0BF8FVLSL","newegg":"N82E16820374427"},
-  "ROG-LOKI-1000P-SFX-L-GAMING": {"asin":"B0BHJDQJNC","newegg":"N82E16817320035"},
-  "100-100001084WOF": {"asin":"B0DKFMSMYK","newegg":"N82E16819113877"},
-  "ROG STRIX X870-I GAMING WIFI": {"asin":"B0DDZWJ1KX","newegg":"N82E16813119685"},
-  "ROG-LOKI-1200T-SFX-L-GAMING": {"asin":"B0DHFVYNZC","newegg":"N82E16817320049"},
-  "IS-67-XT": {"asin":"B0CFPY9CKZ","newegg":"338-0066-00T47"},
-  "MZ-VAP2T0B/AM": {"asin":"B0DX2DPJZ5","newegg":"N82E16820147903"},
-  "MZ-V9P2T0B/AM": {"asin":"B0BHJJ9Y77","newegg":"N82E16820147861"},
-  "AM5-frame": {"asin":"B0BML41P4D"}
+  "F5-6000J3040G32GX2-TZ5NR": {
+    "asin": "B0BJNTLJ5X",
+    "newegg": "N82E16820374445"
+  },
+  "ROG-ASTRAL-RTX5080-O16G-WHITE": {
+    "asin": "B0FKX6LPR6",
+    "newegg": "N82E16814126816"
+  },
+  "ROG-ASTRAL-RTX5090-O32G-WHITE": {
+    "asin": "B0FJQNQ8M7",
+    "newegg": "N82E16814126814"
+  },
+  "ROG-ASTRAL-RTX5080-O16G-GAMING": {
+    "asin": "B0DQSD7YQC",
+    "newegg": "N82E16814126742"
+  },
+  "ROG-ASTRAL-RTX5090-O32G-GAMING": {
+    "asin": "B0DS2WQZ2M",
+    "newegg": "N82E16814126751"
+  },
+  "F5-6000J3038F16GX2-TZ5NR": {
+    "asin": "B0BF8FVLSL",
+    "newegg": "N82E16820374427"
+  },
+  "ROG-LOKI-1000P-SFX-L-GAMING": {
+    "asin": "B0BHJDQJNC",
+    "newegg": "N82E16817320035"
+  },
+  "100-100001084WOF": {
+    "asin": "B0DKFMSMYK",
+    "newegg": "N82E16819113877"
+  },
+  "ROG STRIX X870-I GAMING WIFI": {
+    "asin": "B0DDZWJ1KX",
+    "newegg": "N82E16813119685"
+  },
+  "ROG-LOKI-1200T-SFX-L-GAMING": {
+    "asin": "B0DHFVYNZC",
+    "newegg": "N82E16817320049"
+  },
+  "IS-67-XT": {
+    "asin": "B0CFPY9CKZ",
+    "newegg": "338-0066-00T47"
+  },
+  "MZ-VAP2T0B/AM": {
+    "asin": "B0DX2DPJZ5",
+    "newegg": "N82E16820147903"
+  },
+  "MZ-V9P2T0B/AM": {
+    "asin": "B0BHJJ9Y77",
+    "newegg": "N82E16820147861"
+  },
+  "AM5-frame": {
+    "asin": "B0BML41P4D"
+  },
+  "100-100000719WOF": {
+    "asin": "B0DVZSG8D5",
+    "newegg": "N82E16819113884"
+  }
 }

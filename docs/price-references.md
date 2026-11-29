@@ -15,3 +15,7 @@ Newegg Canada pages retrieved November 28 displayed direct Newegg offers with an
 ## Exact-finish GPU estimate
 
 The assembly card, detail price, budget distribution, saved-build comparison and upgrade paths use the newest published CAD quote for the selected Astral SKU in the bundled archive. Graphite is a visual study and uses the standard retail SKU. The quote date and source are shown; it is not a live price or stock guarantee. Other component planning prices are unchanged. The estimate is a single CAD amount, including a fixed $75 planning allowance for the optional silver chassis shroud.
+
+## November 29, 2026 targeted refresh
+
+Ryzen 9 9950X3D (100-100000719WOF): [Newegg Canada direct listing](https://www.newegg.ca/amd-ryzen-9-9000-series-ryzen-9-9950x3d-granite-ridge-socket-am5-desktop-cpu-processor/p/N82E16819113884?Item=N82E16819113884&SoldByNewegg=1) displayed $804.99, sold and shipped by Newegg. [PickyPeacock](https://pickypeacock.com/en-ca/cpu/amd-ryzen-9-9950x3d) recorded $929.99 at Amazon.ca on November 14 and links ASIN B0DVZSG8D5. Amazon direct price verification was unavailable. The Loki 1200W already maps to B0DHFVYNZC; no Canadian Amazon quote was verified during this scan. Its exact direct link is displayed even without a price. Do not treat missing observations as out of stock.

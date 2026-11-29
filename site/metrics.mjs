@@ -5,10 +5,10 @@ export function budgetDistribution(build){
   const rows=items(build).map(item=>{const extra=item.key==='case'?shroudAllowance(build):0;return {key:item.key,label:labels[item.key],value:item.price+extra};}).sort((a,b)=>b.value-a.value);
   return {rows,total:rows.reduce((s,x)=>s+x.value,0)};
 }
-// Planning allowances, not measurements or guaranteed maximums. Reference GPUs: 360/575 W; CPU TDP: 120 W.
+// Planning allowances, not measurements or guaranteed maximums. Reference GPUs: 360/575 W; CPU TDP: 120/170 W.
 export function powerDistribution(build){
   const rows=items(build).flatMap(({key,sku})=>{
-    const value=key==='gpu'?(build.parts.gpu==='5090'?600:400):key==='cpu'?162:key==='board'?35:key==='ram'?(sku.includes('G32GX2')?12:8):key==='storage'?(sku.includes('VAP')?12:9):key==='cooler'?5:0;
+    const value=key==='gpu'?(build.parts.gpu==='5090'?600:400):key==='cpu'?(sku==='100-100000719WOF'?230:162):key==='board'?35:key==='ram'?(sku.includes('G32GX2')?12:8):key==='storage'?(sku.includes('VAP')?12:9):key==='cooler'?5:0;
     return value?[{key,label:labels[key],value}]:[];
   }).sort((a,b)=>b.value-a.value);
   const load=rows.reduce((s,x)=>s+x.value,0);
@@ -52,9 +52,9 @@ export function assemblyNotes(build){
   });
 }
 
-const quickLabels={gpu:['5080','5090'],ram:['32 GB','64 GB'],storage:['9100','990'],psu:['1000 W','1200 W']};
+const quickLabels={cpu:['9800X3D','9950X3D'],gpu:['5080','5090'],ram:['32 GB','64 GB'],storage:['9100','990'],psu:['1000 W','1200 W']};
 export function quickChoices(key){return (catalog[key]?.length>1?catalog[key]:[]).map(([id,name],i)=>({id,label:quickLabels[key]?.[i]||name,name}));}
-export function configurationName(build){const ram=quickChoices('ram').find(x=>x.id===build.parts.ram)?.label,psu=quickChoices('psu').find(x=>x.id===build.parts.psu)?.label;return [build.parts.gpu?'RTX '+build.parts.gpu:null,ram,psu].filter(Boolean).join(' · ')||'Custom configuration';}
+export function configurationName(build){const ram=quickChoices('ram').find(x=>x.id===build.parts.ram)?.label,psu=quickChoices('psu').find(x=>x.id===build.parts.psu)?.label;return [build.parts.gpu?'RTX '+build.parts.gpu:null,build.parts.cpu==='100-100000719WOF'?'9950X3D':null,ram,psu].filter(Boolean).join(' · ')||'Custom configuration';}
 export function suggestedBuildName(build){return 'FF07 · '+configurationName(build);}
 export function canSaveBuild(build,id,savedSnapshot,saving=false){return !saving&&(!id||snapshot(build)!==savedSnapshot);}
 export function namedSave(build,name,mode,id){if(mode!=='new'&&mode!=='update')throw Error('Invalid save mode.');if(mode==='update'&&!id)throw Error('Open a saved build before updating it.');return {build:validate({...build,name:name.trim()}),id:mode==='update'?id:null};}
@@ -63,7 +63,7 @@ export function namedSave(build,name,mode,id){if(mode!=='new'&&mode!=='update')t
 export function buildSpecifications(build){
   const p=build.parts,ram=quickChoices('ram').find(x=>x.id===p.ram)?.label,psu=quickChoices('psu').find(x=>x.id===p.psu)?.label;
   return [
-    {key:'cpu',label:'Processor',value:p.cpu?'8C / 16T':'Not selected'},
+    {key:'cpu',label:'Processor',value:p.cpu==='100-100000719WOF'?'16C / 32T':p.cpu?'8C / 16T':'Not selected'},
     {key:'gpu',label:'VRAM',value:p.gpu==='5090'?'32 GB':p.gpu==='5080'?'16 GB':'Not selected'},
     {key:'ram',label:'Memory',value:ram||'Not selected'},
     {key:'storage',label:'Storage',value:p.storage?'2 TB':'Not selected'},
@@ -72,7 +72,7 @@ export function buildSpecifications(build){
   ];
 }
 export function upgradePaths(build){
-  return ['gpu','ram','storage','psu'].flatMap(key=>{
+  return ['gpu','cpu','ram','storage','psu'].flatMap(key=>{
     const choices=quickChoices(key),current=choices.find(x=>x.id===build.parts[key]);
     const price=id=>id?items({...build,parts:{...build.parts,[key]:id}}).find(x=>x.key===key)?.price??0:0;
     const label=x=>key==='gpu'?'RTX '+x.label:key==='storage'?x.label+' PRO':x.label;

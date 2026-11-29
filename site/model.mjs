@@ -1,8 +1,8 @@
-import {latestGpuReference} from './price-references.mjs';
+import {latestGpuReference,referencesFor} from './price-references.mjs';
 export const categories = {gpu:'Graphics card', cpu:'Processor', board:'Motherboard', ram:'Memory', storage:'Storage', cooler:'CPU cooler', psu:'Power supply', frame:'Contact frame'};
 export const catalog = {
   gpu: [['5080','ROG Astral RTX 5080 OC · 16 GB',2509.99],['5090','ROG Astral RTX 5090 OC · 32 GB',6019.99]],
-  cpu: [['100-100001084WOF','AMD Ryzen 7 9800X3D',549.99]],
+  cpu: [['100-100001084WOF','AMD Ryzen 7 9800X3D',549.99],['100-100000719WOF','AMD Ryzen 9 9950X3D',804.99]],
   board: [['ROG STRIX X870-I GAMING WIFI','ASUS ROG Strix X870-I Gaming WiFi',475]],
   ram: [['F5-6000J3038F16GX2-TZ5NR','G.Skill Trident Z5 Neo RGB · 32 GB',800],
     ['F5-6000J3040G32GX2-TZ5NR','G.Skill Trident Z5 Neo RGB · 64 GB (2×32) CL30',1699.99]],
@@ -55,8 +55,8 @@ export function items(build) {
     if (!choice) continue;
     const [id,name,price]=choice;
     const sku=key==='gpu'?'ROG-ASTRAL-RTX'+id+'-O'+(id==='5090'?'32':'16')+'G-'+(build.gpuFinish==='white'?'WHITE':'GAMING'):id;
-    const reference=key==='gpu'?latestGpuReference(sku):null;
-    rows.push({key,sku,name:name+(key==='gpu'?' · '+build.gpuFinish:''),price:reference?reference.price_cents/100:price,...(key==='gpu'?{priceReference:reference}:{})});
+    const reference=key==='gpu'?latestGpuReference(sku):sku==='100-100000719WOF'?referencesFor(sku).sort((a,b)=>b.date.localeCompare(a.date))[0]||null:null;
+    rows.push({key,sku,name:name+(key==='gpu'?' · '+build.gpuFinish:''),price:reference?reference.price_cents/100:price,...(key==='gpu'||reference?{priceReference:reference}:{})});
   }
   return rows;
 }

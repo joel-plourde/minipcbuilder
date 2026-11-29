@@ -1,4 +1,5 @@
 export const productMedia = {
+  "100-100000719WOF": {"image":"https://c1.neweggimages.com/productimage/nb640/19-113-884-01.png","source":"https://www.newegg.ca/amd-ryzen-9-9000-series-ryzen-9-9950x3d-granite-ridge-socket-am5-desktop-cpu-processor/p/N82E16819113884?Item=N82E16819113884&SoldByNewegg=1","credit":"Newegg.ca"},
   "F5-6000J3040G32GX2-TZ5NR": {
     "image": "https://m.media-amazon.com/images/I/61mydyeMZEL._AC_SL1300_.jpg",
     "source": "https://www.amazon.ca/dp/B0BJNTLJ5X",
