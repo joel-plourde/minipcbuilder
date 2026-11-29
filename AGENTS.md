@@ -25,3 +25,5 @@ For a price refresh use the price collection workflow and verified exact-SKU map
 - Keep README lean. Update model, layout and browser regression tests and relevant documentation with feature changes. The README screenshot must come from a successful public-editor browser review, never a private saved build. The screenshot job refreshes after successful deployments when site files changed since the last capture. Use the workflow's manual refresh option if needed.
 
 For charts, preserve original Canadian archive quotes in the source disclosure; consolidate plotted prices per retailer and exact day (or month when day is unknown). Never connect unrelated retailer series or substitute a US price. Marketplace series remain separate.
+
+Theme settings are global public colors only. Writes require a validated private-link capability at the Edge Function; do not grant client write access. Keep UI overrides scoped to screen styles and never theme hardware SVG, 3D materials, product photos, or finish swatches.

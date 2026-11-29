@@ -5,6 +5,7 @@ import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
 import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
+import {initTheme,syncThemeAccess} from './theme.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
 import {referencesFor} from './price-references.mjs';
 import {chassisOptions,drawProduct,componentSummary} from './details.mjs';
@@ -408,9 +409,9 @@ async function vault(){
     return;
   }
   node.textContent='Loading saved builds…';
-  let list;try{list=await cloud.library();}catch(error){cloud.clearLink();node.textContent='Private link expired or unavailable. Open the owner sign-in page to recover access.';node.append(button('Owner sign-in',()=>{location.hash='private-builds';}));throw error;}
+  let list;try{list=await cloud.library();}catch(error){cloud.clearLink();syncThemeAccess();node.textContent='Private link expired or unavailable. Open the owner sign-in page to recover access.';node.append(button('Owner sign-in',()=>{location.hash='private-builds';}));throw error;}
   const librarySave=button('Save current build',openSaveDialog);librarySave.id='vault-save';librarySave.disabled=!canSaveBuild(build,privateId,savedSnapshot,saving);
-  node.replaceChildren(librarySave,button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{if(privateId){privateId=null;savedSnapshot=null;build=draft();render();}await vault();}})));
+  node.replaceChildren(librarySave,button('Sign out',()=>guard(async()=>{try{await cloud.signOut();}finally{syncThemeAccess();if(privateId){privateId=null;savedSnapshot=null;build=draft();render();}await vault();}})));
   if(cloud.passwordSession())node.append(button('Create or rotate private link',()=>guard(async()=>{if(!confirm('Create a new private link? Any previous private link will stop working.'))return;const link=await cloud.createLink();const field=document.createElement('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','Private workspace link');node.prepend(field);field.select();try{await navigator.clipboard.writeText(link);tell('Private link copied. Bookmark it and keep it secret.');}catch{tell('Copy and bookmark the private link.');}})));
   if(list.length>=2)node.append(savedComparison(list));
   for(const record of list){
@@ -453,6 +454,7 @@ async function route(){
   if(saved&&preview.classList.contains('preview-expanded'))closeExpanded();
   el('saved').hidden=!saved;el('editor').hidden=saved;
   for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(saved?'#saved':'#editor'));
+  syncThemeAccess();
   const unlocked=Boolean(cloud.signedIn());
   for(const svg of document.querySelectorAll('.nav-lock'))svg.classList.toggle('unlocked',unlocked);
   if(saved)guard(vault);
@@ -461,5 +463,5 @@ if(new URLSearchParams(location.hash.slice(1)).has('access_token')){
   history.replaceState(null,'',location.pathname+'#private-builds');
   tell('Email confirmed. Sign in to open your library.');
 }
-window.addEventListener('hashchange',route);render();route();
+initTheme();window.addEventListener('hashchange',route);render();route();
 

@@ -75,3 +75,6 @@ export async function observations(sku){
   }
 }
 
+
+export async function loadTheme(){if(!configured)return {};const rows=await call('/rest/v1/site_theme?select=colors&singleton=eq.true');return rows?.[0]?.colors||{};}
+export async function saveTheme(colors){if(!hasLink())throw Error('Open the private admin link to edit the theme.');return capability('save-theme',{colors});}

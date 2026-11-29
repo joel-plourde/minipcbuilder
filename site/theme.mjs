@@ -1,0 +1,43 @@
+import * as cloud from './cloud.mjs';
+export const fields=[["General","page","Page background","#090b0e"],["General","header","Navigation background","#101215"],["General","banner","Banner background","#181d24"],["General","toolbar","Action toolbar","#191d22"],["General","panel","Default panel","#121518"],["General","border","General borders","#2d3238"],["General","text","Main text","#eff3f7"],["General","muted","Secondary text","#abb1b8"],["General","accent","Main accent & links","#86cafa"],["General","price","Price text","#a7edab"],["General","controls","Control background","#191d22"],["General","activeControl","Selected control","#303b45"],["General","primary","Primary button","#b7defa"],["General","primaryText","Primary button text","#141c23"],["Preview & Appearance","preview","Preview panel","#111417"],["Preview & Appearance","stage","Preview canvas background","#232b31"],["Preview & Appearance","appearance","Appearance background","#202833"],["Preview & Appearance","appearanceAccent","Appearance accent & connector","#9aafc4"],["Assembly","build","Build sheet background","#121518"],["Assembly","buildAccent","Build sheet accent","#9eb5a6"],["Assembly","assembly","Component list background","#121518"],["Assembly","assemblyAccent","Assembly accent","#86cafa"],["Assembly","cards","Component cards","#191e24"],["Assembly","insights","Specifications & upgrades","#171d24"],["Assembly","notes","Assembly notes background","#1c2626"],["Assembly","notesAccent","Assembly notes accent & connector","#9eb5a6"],["Estimate & power","estimate","Estimate background","#23232c"],["Estimate & power","estimateAccent","Estimate accent & connector","#b9b1ce"],["Estimate & power","estimateHero","Estimate total & budget surface","#302e3c"],["Estimate & power","power","Power background","#272621"],["Estimate & power","powerAccent","Power accent & connector","#d0bb93"],["Estimate & power","powerHero","Power metric surfaces","#342f25"],["Dialogs & charts","dialog","Dialog & saved library","#111417"],["Dialogs & charts","chart","Price chart background","#171f28"],["Dialogs & charts","callout","Information callouts","#1c2c3c"]];
+export const defaults=Object.fromEntries(fields.map(([,key,,color])=>[key,color]));
+export function cleanTheme(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return {};
+  return Object.fromEntries(Object.entries(value).filter(([key,color])=>Object.hasOwn(defaults,key)&&typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)).map(([key,color])=>[key,color.toLowerCase()]));
+}
+export function applyTheme(value,root=document.documentElement){
+  const colors=cleanTheme(value);
+  for(const [,key] of fields){
+    const prop='--theme-'+key,attr='data-theme-'+key.toLowerCase();
+    if(Object.hasOwn(colors,key)){root.style.setProperty(prop,colors[key]);root.setAttribute(attr,'');}
+    else{root.style.removeProperty(prop);root.removeAttribute(attr);}
+  }
+}
+let saved={},draft={},saving=false,initialized=false;
+const el=id=>document.getElementById(id);
+export function syncThemeAccess(){
+  if(!initialized)return;
+  el('theme-settings').hidden=!cloud.hasLink();
+  if(!cloud.hasLink()&&el('theme-dialog').open){el('theme-dialog').close();applyTheme(saved);}
+}
+export function initTheme(){
+  if(initialized)return;initialized=true;
+  const dialog=el('theme-dialog'),form=el('theme-form'),message=el('theme-message'),container=el('theme-fields');
+  const groups=new Map();
+  for(const [group,key,label,initial] of fields){
+    if(!groups.has(group)){const fieldset=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=group;fieldset.append(legend);container.append(fieldset);groups.set(group,fieldset);}
+    const row=document.createElement('label'),name=document.createElement('span'),input=document.createElement('input'),code=document.createElement('span');name.textContent=label;input.type='color';input.value=initial;input.dataset.themeKey=key;code.textContent=initial;code.className='theme-hex';row.append(name,input,code);groups.get(group).append(row);
+    input.addEventListener('input',()=>{draft[key]=input.value;code.textContent=input.value;applyTheme(draft);});
+  }
+  function refresh(){for(const input of container.querySelectorAll('input')){input.value=draft[input.dataset.themeKey]||defaults[input.dataset.themeKey];input.nextElementSibling.textContent=input.value;}}
+  function busy(value){saving=value;for(const control of form.querySelectorAll('button,input'))control.disabled=value;}
+  const cancel=()=>{if(!saving)dialog.close();};
+  el('theme-settings').onclick=async()=>{if(!cloud.hasLink()||dialog.open)return;draft={...saved};refresh();message.textContent='';dialog.showModal();};
+  el('theme-close').onclick=cancel;el('theme-cancel').onclick=cancel;
+  dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
+  dialog.addEventListener('close',()=>{applyTheme(saved);});
+  el('theme-reset').onclick=()=>{draft={};refresh();applyTheme(draft);message.textContent='Default colors previewed. Save to publish the reset.';};
+  form.onsubmit=async event=>{event.preventDefault();if(saving||!cloud.hasLink())return;busy(true);message.textContent='Saving theme…';try{await cloud.saveTheme(cleanTheme(draft));saved=cleanTheme(draft);dialog.close();}catch(error){message.textContent=error.message;}finally{busy(false);}};
+  cloud.loadTheme().then(value=>{saved=cleanTheme(value);if(!dialog.open)applyTheme(saved);}).catch(()=>{console.warn('Theme unavailable; using default colors.');});
+  syncThemeAccess();
+}

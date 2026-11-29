@@ -1,0 +1,65 @@
+/* Only explicit overrides apply; default UI and hardware art are unchanged. */
+#theme-settings{align-self:center;display:grid;place-items:center;width:34px;height:34px;padding:6px;margin-left:-6px}
+#theme-settings svg{width:20px;height:20px}
+#theme-dialog{color:var(--text);background:#171b21;border:1px solid var(--line);border-radius:14px;width:min(690px,94vw);max-height:88dvh;padding:0;overflow:auto;box-shadow:0 24px 80px #0009}
+#theme-dialog::backdrop{background:#05080bbb}
+#theme-form{padding:20px}
+.theme-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+.theme-head p:not(.kicker){color:var(--mute);font-size:13px;line-height:1.5;margin-top:6px}
+#theme-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#theme-fields fieldset{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px}
+#theme-fields legend{color:var(--accent);font-size:12px;font-weight:650;padding:0 4px}
+#theme-fields label{display:grid;grid-template-columns:minmax(0,1fr) 28px 55px;align-items:center;gap:5px;margin:5px 0;font-size:11px}
+#theme-fields input[type=color]{width:28px;height:25px;padding:2px;margin:0;border-radius:4px}
+.theme-hex{font:10px monospace;color:var(--mute)}
+.theme-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:12px}
+#theme-message{font-size:12px;color:var(--mute);margin-top:10px}
+@media(max-width:540px){#theme-fields{grid-template-columns:1fr}#theme-form{padding:14px}#theme-settings{width:30px;height:30px;margin-left:-6px}.theme-actions{justify-content:stretch}.theme-actions button{flex:1}}
+@media print{#theme-dialog,#theme-settings{display:none!important}}
+@media screen{
+:root[data-theme-page]{--bg:var(--theme-page);}
+:root[data-theme-panel]{--panel:var(--theme-panel);}
+:root[data-theme-border]{--line:var(--theme-border);}
+:root[data-theme-text]{--text:var(--theme-text);}
+:root[data-theme-muted]{--mute:var(--theme-muted);}
+:root[data-theme-accent]{--accent:var(--theme-accent);}
+:root[data-theme-price]{--price:var(--theme-price);}
+:root[data-theme-header] header{background-color:var(--theme-header)!important;}
+:root[data-theme-banner] .intro{background-color:var(--theme-banner)!important;}
+:root[data-theme-toolbar] .intro .actions{background-color:var(--theme-toolbar)!important;}
+:root[data-theme-preview] .preview{background:var(--theme-preview)!important;}
+:root[data-theme-stage] #stage{background-color:var(--theme-stage)!important;}
+:root[data-theme-appearance] .appearance-panel{--appearance-surface:var(--theme-appearance)!important;}
+:root[data-theme-appearanceaccent] .appearance-panel{--appearance-accent:var(--theme-appearanceAccent)!important;}
+:root[data-theme-build] .configuration-panel,:root[data-theme-build] .active-build-banner{background-color:var(--theme-build)!important;}
+:root[data-theme-buildaccent] .build-sheet-kicker,:root[data-theme-buildaccent] .build-sheet-link-cue{color:var(--theme-buildAccent)!important;}
+:root[data-theme-assembly] .assembly-panel{background-color:var(--theme-assembly)!important;}
+:root[data-theme-assemblyaccent] .assembly-panel .assembly-kicker,:root[data-theme-assemblyaccent] .assembly-panel .part-category{color:var(--theme-assemblyAccent)!important;}
+:root[data-theme-cards] .assembly-panel .part.inspect-part{background-color:var(--theme-cards)!important;}
+:root[data-theme-insights] .build-insight{background-color:var(--theme-insights)!important;}
+:root[data-theme-notes] .estimate-stack>.assembly-notes{--summary-surface:var(--theme-notes)!important;}
+:root[data-theme-notesaccent] .estimate-workspace{--build-link:var(--theme-notesAccent)!important;}
+:root[data-theme-estimate] .estimate-panel{--summary-surface:var(--theme-estimate)!important;}
+:root[data-theme-estimateaccent] .estimate-panel{--summary-accent:var(--theme-estimateAccent)!important;}
+:root[data-theme-estimatehero] .estimate-panel{--summary-hero:var(--theme-estimateHero)!important;}
+:root[data-theme-power] .power-panel{--summary-surface:var(--theme-power)!important;}
+:root[data-theme-poweraccent] .power-panel{--summary-accent:var(--theme-powerAccent)!important;}
+:root[data-theme-powerhero] .power-panel{--summary-hero:var(--theme-powerHero)!important;}
+:root[data-theme-dialog] #part-detail,:root[data-theme-dialog] .save-dialog,:root[data-theme-dialog] #theme-dialog,:root[data-theme-dialog] #vault{background-color:var(--theme-dialog)!important;}
+:root[data-theme-chart] .chart-card{background-color:var(--theme-chart)!important;}
+:root[data-theme-callout] .recorded-price-callout,:root[data-theme-callout] .scan-update,:root[data-theme-callout] .estimate-note{background-color:var(--theme-callout)!important;}
+:root[data-theme-controls] button:not(.primary):not(.part-detail-hit),:root[data-theme-controls] select,:root[data-theme-controls] input:not([type=color]),:root[data-theme-controls] .switch{background-color:var(--theme-controls)!important;}
+:root[data-theme-activecontrol] .switch button[aria-pressed=true],:root[data-theme-activecontrol] .finish-card[aria-pressed=true],:root[data-theme-activecontrol] .part-quick-choices button[aria-pressed=true]{background-color:var(--theme-activeControl)!important;}
+:root[data-theme-primary] .primary{background-color:var(--theme-primary)!important;}
+:root[data-theme-primarytext] .primary{color:var(--theme-primaryText)!important;}
+:root[data-theme-appearanceaccent] .appearance-panel{--appearance-line:var(--theme-appearanceAccent)}
+:root[data-theme-appearanceaccent] .preview-link-cue{color:var(--theme-appearanceAccent)}
+:root[data-theme-notesaccent] .estimate-workspace{--build-link-line:var(--theme-notesAccent)}
+:root[data-theme-estimateaccent] .estimate-panel,:root[data-theme-estimateaccent] .estimate-panel{--summary-line:var(--theme-estimateAccent);--summary-soft:var(--theme-estimateAccent)}
+:root[data-theme-poweraccent] .power-panel{--summary-line:var(--theme-powerAccent);--summary-soft:var(--theme-powerAccent)}
+:root[data-theme-estimatehero] .estimate-panel .distribution-section,:root[data-theme-powerhero] .power-panel .power-stat{background:var(--theme-estimateHero,var(--theme-powerHero))}
+:root[data-theme-powerhero] .power-panel .power-stat{background:var(--theme-powerHero)}
+:root[data-theme-accent] .part-category,:root[data-theme-accent] .row-price{color:var(--theme-accent)}
+:root[data-theme-primary] .primary{border-color:var(--theme-primary)}
+:root[data-theme-border] .panel:not(.appearance-panel):not(.estimate-panel):not(.power-panel):not(.assembly-notes),:root[data-theme-border] .preview{border-color:var(--theme-border)}
+}

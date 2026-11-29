@@ -21,6 +21,13 @@ Deno.serve(async req=>{
     const keys=await rest("builder_access?select=user_id&token_hash=eq."+digest+"&limit=1");
     if(!Array.isArray(keys)||keys.length!==1)return json({error:"Private link is invalid or revoked"},401);
     const owner=keys[0].user_id;
+    if(input.action==="save-theme"){
+      const colors=input.colors;
+      const allowed=new Set(["page","header","banner","toolbar","panel","preview","stage","appearance","appearanceAccent","build","buildAccent","assembly","assemblyAccent","cards","insights","notes","notesAccent","estimate","estimateAccent","estimateHero","power","powerAccent","powerHero","dialog","chart","callout","controls","activeControl","border","text","muted","accent","price","primary","primaryText"]);
+      if(!colors||typeof colors!=="object"||Array.isArray(colors)||Object.entries(colors).some(([key,value])=>!allowed.has(key)||typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return json({error:"Invalid theme colors"},400);
+      await rest("site_theme?singleton=eq.true",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({colors,updated_at:new Date().toISOString()})});
+      return json({ok:true});
+    }
     if(input.action==="list")return json(await rest("saved_builds?select=id,build&user_id=eq."+owner+"&order=id"));
     if(input.action!=="save")return json({error:"Unknown action"},400);
     const b=input.build;
