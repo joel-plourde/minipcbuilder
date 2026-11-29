@@ -252,7 +252,10 @@ function paintInsights(){
   el('upgrade-paths').replaceChildren(...upgradePaths(build).map(path=>{
     const row=metricElement('div','upgrade-row');
     const label=metricElement('div','upgrade-label');
-    label.append(metricElement('span','upgrade-category',categories[path.key]),metricElement('strong','',path.from+' → '+path.to));
+    const transition=metricElement('strong','upgrade-transition');
+    const arrow=metricElement('span','upgrade-arrow','→');
+    transition.append(metricElement('span','upgrade-from',path.from),arrow,metricElement('span','upgrade-to',path.to));
+    label.append(metricElement('span','upgrade-category',categories[path.key]),transition);
     const delta=metricElement('strong','upgrade-delta',rangeText(path.delta,signed));
     delta.dataset.direction=path.delta[0]>0?'increase':path.delta[1]<0?'decrease':'neutral';
     row.append(glyph(path.key),label,delta);return row;

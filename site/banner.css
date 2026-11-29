@@ -515,3 +515,26 @@ button:disabled{cursor:not-allowed;filter:none!important}
   .assembly-insights .build-spec-cell,.assembly-insights .upgrade-row{padding:11px 0}
 }
 @media print{.assembly-insights>.build-insight{background:white;border-color:#aaa}.assembly-insights .build-spec-cell+.build-spec-cell,.assembly-insights .upgrade-row+.upgrade-row{border-color:#ddd}}
+
+/* Give hardware rows a distinct visual anchor without bringing back nested cards.
+   Upgrade transitions emphasize the destination and keep cost changes separate. */
+.assembly-insights .insight-icon{width:38px;height:38px;padding:7px;border:1px solid #3b4c5d;border-radius:9px;background:#25313d;color:#a9c9e3}
+.assembly-insights .insight-icon svg{width:24px;height:24px;stroke-width:1.6}
+.assembly-insights .build-spec-cell dt{gap:12px;color:#b9c6d2;font-weight:500}
+.assembly-insights .build-spec-cell dd{font-size:18px;font-weight:650;letter-spacing:-.02em}
+.assembly-insights .upgrade-row{grid-template-columns:38px minmax(0,1fr);gap:5px 12px}
+.assembly-insights .upgrade-label{gap:5px}
+.assembly-insights .upgrade-category{font-size:12px;letter-spacing:.15px}
+.assembly-insights .upgrade-transition{display:flex;align-items:center;flex-wrap:wrap;column-gap:7px;row-gap:2px;min-width:0}
+.upgrade-from{color:#a8b5c2;font-weight:500}
+.upgrade-arrow{color:#8ca9c2;flex:none;font-weight:600}
+.upgrade-to{color:#e3edf6;font-weight:650}
+.assembly-insights .upgrade-delta{justify-self:start;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid #404b56;border-radius:6px;background:#222a32;line-height:1.35;white-space:nowrap}
+.assembly-insights .upgrade-delta[data-direction=increase]{color:#d0bb93;background:#342f25;border-color:#574b35}
+.assembly-insights .upgrade-delta[data-direction=decrease]{color:#a6c7b4;background:#23332c;border-color:#3e5146}
+@container(min-width:680px){
+  .assembly-insights .upgrade-row{grid-template-columns:38px minmax(0,1fr) auto}
+  .assembly-insights .upgrade-delta{grid-column:3;justify-self:end}
+}
+@media(max-width:430px){.assembly-insights .insight-icon{width:34px;height:34px;padding:5px}.assembly-insights .upgrade-row{grid-template-columns:34px minmax(0,1fr);gap:5px 10px}.assembly-insights .build-spec-cell dt{gap:9px}.assembly-insights .build-spec-cell dd{font-size:16px}}
+@media print{.assembly-insights .insight-icon,.assembly-insights .upgrade-delta,.assembly-insights .upgrade-delta[data-direction]{background:white;color:#243345;border-color:#aaa}.upgrade-from,.upgrade-arrow,.upgrade-to{color:#243345}}

@@ -51,6 +51,15 @@ try{
     }
     assert.ok(await page.locator('.build-spec-cell dd').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=16));
     assert.ok(await page.locator('.upgrade-delta').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=14));
+    const hardwareIcon=await page.locator('.build-spec-cell .insight-icon').first().boundingBox();
+    assert.ok(hardwareIcon.width>=34&&hardwareIcon.height>=34,'hardware icons need a visible anchor');
+    assert.equal(await page.locator('.upgrade-transition .upgrade-arrow').count(),5);
+    assert.equal(await page.locator('.upgrade-transition .upgrade-to').count(),5);
+    assert.ok(await page.locator('.upgrade-delta[data-direction=increase]').count()>0);
+    assert.ok(await page.locator('.upgrade-delta[data-direction=decrease]').count()>0);
+    for(const row of await page.locator('.upgrade-row').all()){
+      assert.ok(await row.evaluate(n=>{const d=n.querySelector('.upgrade-delta').getBoundingClientRect(),r=n.getBoundingClientRect();return d.right<=r.right+1&&d.bottom<=r.bottom+1;}),'price callout must remain in its row');
+    }
     if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
     assert.equal(await page.locator('.active-build-banner #save-state').count(),0);
