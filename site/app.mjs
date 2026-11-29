@@ -234,7 +234,8 @@ function distribution(node,rows,total,format){
 function paintSaveState(){
   const state=el('save-state'),same=privateId&&savedSnapshot===snapshot(build);
   state.dataset.state=same?'saved':privateId?'dirty':'local';
-  state.textContent=same?'✓ All changes saved':privateId?'● Unsaved changes':'○ Not saved to library';
+  state.textContent=same?'✓ Saved':privateId?'● Unsaved changes':'○ Unsaved build';
+  state.title=same?'All changes saved to your library':privateId?'Changes have not been saved to your library':'This configuration is not saved to your library';
   el('active-build-name').textContent=privateId?build.name:suggestedBuildName(build);
   const enabled=canSaveBuild(build,privateId,savedSnapshot,saving);
   el('save').disabled=!enabled;el('save').title=same?'No changes to save':'Save your configuration';

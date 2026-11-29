@@ -441,3 +441,7 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .appearance-panel .finish-card-group{margin-top:18px}
 .selected-finish-summary{margin-top:18px;padding:10px 12px;background:#19212a;border-radius:7px}
 @media screen and (min-width:821px){.configuration-stack>.appearance-panel{display:flex;flex-direction:column}.appearance-panel .selected-finish-summary{margin-top:auto;position:relative;top:0}.appearance-panel .astral-finish-grid{margin-bottom:18px}}
+
+/* Save state belongs to the toolbar, separate from the active build specs. */
+.intro .banner-actions>.save-state{flex:0 0 100%;padding:0 2px;margin:0;font-size:11px;line-height:1.35;min-width:0}
+@media(max-width:540px){.intro .banner-actions>.save-state{margin-top:2px}}

@@ -20,6 +20,10 @@ try{
     assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
     if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(list.y-notes.y)<2,'assembly and notes must align');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
+    assert.equal(await page.locator('.active-build-banner #save-state').count(),0);
+    assert.match(await page.locator('.banner-actions #save-state').textContent(),/Unsaved build/);
+    const save=await bounds('#save'),state=await bounds('#save-state');
+    assert.ok(state.y>=save.y+save.height-1,'save state belongs beneath the action row');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert.equal(overflow,false,'page overflow at '+width);
     await page.locator('#gpuFinish [data-finish=white]').click();
     assert.equal(await page.locator('#gpuFinish [data-finish=white]').getAttribute('aria-pressed'),'true');
