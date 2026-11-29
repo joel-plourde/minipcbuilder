@@ -67,3 +67,9 @@ export function referencesFor(sku){
     date,price_cents,retailer,source,url,observed_at:date.length===7?date+'-15T12:00:00Z':date+'T12:00:00Z'
   }));
 }
+
+export function latestGpuReference(sku){
+  if(!/^ROG-ASTRAL-RTX(?:5080-O16G|5090-O32G)-(?:GAMING|WHITE)$/.test(sku))return null;
+  return referencesFor(sku).filter(row=>Number.isInteger(row.price_cents)&&row.price_cents>0)
+    .sort((a,b)=>b.date.localeCompare(a.date)||a.price_cents-b.price_cents)[0]||null;
+}

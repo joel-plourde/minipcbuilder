@@ -2,7 +2,7 @@ import {items,estimateBreakdown,componentFees,catalog,categories,validate,fit} f
 const labels={case:'Chassis',gpu:'GPU',cpu:'CPU',board:'Motherboard',ram:'RAM',storage:'SSD',cooler:'Cooling',psu:'PSU',frame:'Contact frame'};
 export const palette={gpu:'#86cafa',case:'#758ca8',ram:'#91aaa0',cpu:'#a69bc1',board:'#d0a16e',storage:'#7b9cbb',cooler:'#8c9aab',psu:'#5b788e',frame:'#b1beca',reserve:'#354451'};
 export function budgetDistribution(build){
-  const rows=items(build).map(item=>{const extra=item.key==='case'&&build.finish==='silver'?75:item.key==='gpu'&&build.gpuFinish==='white'?150:0;return {key:item.key,label:labels[item.key],value:item.price+extra};}).sort((a,b)=>b.value-a.value);
+  const rows=items(build).map(item=>{const extra=item.key==='case'&&build.finish==='silver'?75:0;return {key:item.key,label:labels[item.key],value:item.price+extra};}).sort((a,b)=>b.value-a.value);
   return {rows,total:rows.reduce((s,x)=>s+x.value,0)};
 }
 // Planning allowances, not measurements or guaranteed maximums. Reference GPUs: 360/575 W; CPU TDP: 120 W.
@@ -74,12 +74,11 @@ export function buildSpecifications(build){
 export function upgradePaths(build){
   return ['gpu','ram','storage','psu'].flatMap(key=>{
     const choices=quickChoices(key),current=choices.find(x=>x.id===build.parts[key]);
-    const price=id=>catalog[key].find(x=>x[0]===id)?.[2]??0;
+    const price=id=>id?items({...build,parts:{...build.parts,[key]:id}}).find(x=>x.key===key)?.price??0:0;
     const label=x=>key==='gpu'?'RTX '+x.label:key==='storage'?x.label+' PRO':x.label;
     return choices.filter(x=>x.id!==current?.id).map(next=>{
-      // A white GPU allowance is common to both tiers and cancels out when switching.
-      const base=price(current?.id),premium=key==='gpu'&&!current&&build.gpuFinish==='white'?[100,200]:[0,0];
-      return {key,from:current?label(current):'Empty slot',to:label(next),delta:premium.map(extra=>Math.round((price(next.id)-base+extra)*100)/100)};
+      const delta=Math.round((price(next.id)-price(current?.id))*100)/100;
+      return {key,from:current?label(current):'Empty slot',to:label(next),delta:[delta,delta]};
     });
   });
 }

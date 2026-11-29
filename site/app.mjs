@@ -71,7 +71,6 @@ function drawStage(){
 const detail=el('part-detail');
 function priceLabel(item){
   if(!item) return '—';
-  if(item.key==='gpu' && build.gpuFinish==='white') return money(item.price+100)+' – '+money(item.price+200);
   return money(item.price);
 }
 function rows(){
@@ -104,6 +103,7 @@ function rows(){
         const figure=document.createElement('span');figure.textContent=value;amount.append(figure);
       }
       callout.append(tag,amount);price.append(callout);
+      if(item.key==='gpu'){const source=metricElement('span','row-price-source',item.priceReference?'Quote · '+item.priceReference.date:'Catalog estimate');source.title=item.priceReference?item.priceReference.retailer+' · '+item.priceReference.source+' · current stock unverified':'No dated exact-variant price available';price.append(source);}
     }else{price.classList.add('row-price-empty');price.textContent='—';}
     const fee=componentFees(build,item?.sku);
     if(fee.shipping||fee.duties){const extra=document.createElement('span');extra.className='row-fees';extra.textContent='+'+money(fee.shipping+fee.duties)+' fees';price.append(extra);}
@@ -137,6 +137,11 @@ function drawDetail(){
   el('detail-category').textContent=categories[tracked]||'Chassis';
   el('detail-title').textContent=item?.name||'Choose a component';
   el('detail-price').textContent=priceLabel(item);
+  const priceSource=el('detail-price-source');priceSource.replaceChildren();priceSource.hidden=item?.key!=='gpu';
+  if(item?.key==='gpu'){
+    if(item.priceReference){const reference=item.priceReference,source=metricElement('a','',reference.retailer+' · '+reference.date+' ↗');source.href=reference.url;source.target='_blank';source.rel='noopener noreferrer';priceSource.append(source,metricElement('span','','Latest recorded exact-variant quote. Current stock and price unverified.'));}
+    else priceSource.textContent='Catalog estimate only; no recorded exact-variant quote.';
+  }
   const select=el('part-choice'),choices=tracked==='case'?chassisOptions:catalog[tracked];
   select.replaceChildren(...choices.map(([id,title])=>opt(id,title)));
   if(tracked!=='case')select.prepend(opt('','Empty slot'));
@@ -442,7 +447,7 @@ function savedComparison(list){
     row(body,['PSU reserve',data.leftPower.reserve===null?'No PSU':data.leftPower.reserve+' W',data.rightPower.reserve===null?'No PSU':data.rightPower.reserve+' W']);
     table.append(head,body);const scroll=metricElement('div','comparison-scroll');scroll.append(table);
     const signed=v=>v>0?'+'+money(v):money(v);
-    output.append(metricElement('p','compare-delta','Estimated difference (B − A): '+rangeText(data.delta,signed)),scroll,metricElement('p','metric-note','Highlighted rows differ. Component prices are base estimates; total includes finish allowances, selected fees and tax settings.'));
+    output.append(metricElement('p','compare-delta','Estimated difference (B − A): '+rangeText(data.delta,signed)),scroll,metricElement('p','metric-note','Highlighted rows differ. GPU prices use the latest recorded exact-variant quote; other parts use catalog estimates. Total includes the silver chassis shroud allowance, selected fees and tax settings.'));
   }
   selectors.forEach(s=>s.onchange=paint);paint();return section;
 }

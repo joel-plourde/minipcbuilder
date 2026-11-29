@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {preset,validate,estimate,estimateBreakdown,fit,items} from '../site/model.mjs';
 import {windowRows,historyView} from '../site/history.mjs';
 import {renderCase} from '../site/visual.mjs';
-test('reference totals agree with both planning sheets',()=>{
-  assert.deepEqual(estimate(preset()),[6359.98,6359.98]);
-  assert.deepEqual(estimate(preset('5090')),[9979.98,9979.98]);
+test('reference totals include the latest recorded standard GPU quotes',()=>{
+  assert.deepEqual(estimate(preset()),[6949.98,6949.98]);
+  assert.deepEqual(estimate(preset('5090')),[13460.98,13460.98]);
 });
 test('finishes change budget and exact GPU SKU',()=>{
   const build={...preset(),finish:'silver',gpuFinish:'white'};
-  assert.deepEqual(estimate(build),[6689.98,6839.98]);
+  assert.deepEqual(estimate(build),[6659.98,6709.98]);
   assert.equal(items(build).find(item=>item.key==='gpu').sku,'ROG-ASTRAL-RTX5080-O16G-WHITE');
 });
 test('imports reject unsupported IDs and invalid budgets',()=>{
@@ -27,10 +27,10 @@ test('calendar windows clamp at month end and exclude future dates',()=>{
 });
 
 
-test('5080 permits the 1200 W Loki without changing the GPU',()=>{const b=preset('5080-1200');assert.equal(b.parts.gpu,'5080');assert.match(b.parts.psu,/1200/);assert.deepEqual(estimate(b),[6469.98,6469.98]);assert.match(fit(b).join(' '),/Power headroom/);});
+test('5080 permits the 1200 W Loki without changing the GPU',()=>{const b=preset('5080-1200');assert.equal(b.parts.gpu,'5080');assert.match(b.parts.psu,/1200/);assert.deepEqual(estimate(b),[7059.98,7059.98]);assert.match(fit(b).join(' '),/Power headroom/);});
 
 test('estimate breakdown reconciles selected parts, finish ranges, taxes and fees',()=>{
-  const b=preset('5080-1200');assert.deepEqual(estimateBreakdown(b),{components:[6469.98,6469.98],shipping:0,taxes:[0,0],total:[6469.98,6469.98]});
+  const b=preset('5080-1200');assert.deepEqual(estimateBreakdown(b),{components:[7059.98,7059.98],shipping:0,taxes:[0,0],total:[7059.98,7059.98]});
   b.tax=true;b.finish='silver';b.gpuFinish='white';b.charges={'FF07-silver':{shipping:25,duties:15},[b.parts.cpu]:{shipping:6,duties:4,enabled:false}};b.legacyFees=5;
-  const costs=estimateBreakdown(b);assert.equal(costs.shipping,45);assert.deepEqual(costs.components,[6799.98,6949.98]);assert.deepEqual(costs.total,estimate(b));for(let i=0;i<2;i++){assert.equal(Math.round((costs.components[i]+costs.shipping+costs.taxes[i])*100),Math.round(costs.total[i]*100));assert.equal(costs.total[i],Math.round((costs.components[i]*1.14975+45)*100)/100);}
+  const costs=estimateBreakdown(b);assert.equal(costs.shipping,45);assert.deepEqual(costs.components,[6769.98,6819.98]);assert.deepEqual(costs.total,estimate(b));for(let i=0;i<2;i++){assert.equal(Math.round((costs.components[i]+costs.shipping+costs.taxes[i])*100),Math.round(costs.total[i]*100));assert.equal(costs.total[i],Math.round((costs.components[i]*1.14975+45)*100)/100);}
 });

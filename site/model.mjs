@@ -1,3 +1,4 @@
+import {latestGpuReference} from './price-references.mjs';
 export const categories = {gpu:'Graphics card', cpu:'Processor', board:'Motherboard', ram:'Memory', storage:'Storage', cooler:'CPU cooler', psu:'Power supply', frame:'Contact frame'};
 export const catalog = {
   gpu: [['5080','ROG Astral RTX 5080 OC · 16 GB',2509.99],['5090','ROG Astral RTX 5090 OC · 32 GB',6019.99]],
@@ -54,7 +55,8 @@ export function items(build) {
     if (!choice) continue;
     const [id,name,price]=choice;
     const sku=key==='gpu'?'ROG-ASTRAL-RTX'+id+'-O'+(id==='5090'?'32':'16')+'G-'+(build.gpuFinish==='white'?'WHITE':'GAMING'):id;
-    rows.push({key,sku,name:name+(key==='gpu'?' · '+build.gpuFinish:''),price});
+    const reference=key==='gpu'?latestGpuReference(sku):null;
+    rows.push({key,sku,name:name+(key==='gpu'?' · '+build.gpuFinish:''),price:reference?reference.price_cents/100:price,...(key==='gpu'?{priceReference:reference}:{})});
   }
   return rows;
 }
@@ -70,9 +72,9 @@ export function totalFees(build){
 }
 export function estimateBreakdown(build) {
   const base=items(build).reduce((sum,item)=>sum+item.price,0);
-  const white=build.parts.gpu && build.gpuFinish==='white';
-  const low=base+(white?100:0)+(build.finish==='silver'?50:0);
-  const high=base+(white?200:0)+(build.finish==='silver'?100:0);
+  // GPU price already reflects its selected retail SKU.
+  const low=base+(build.finish==='silver'?50:0);
+  const high=base+(build.finish==='silver'?100:0);
   const fees=totalFees(build);
   const round=value=>Math.round(value*100)/100;
   const components=[low,high].map(round);
