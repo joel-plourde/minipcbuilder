@@ -1,5 +1,5 @@
 import {catalog,categories,preset,items,validate,estimate,estimateBreakdown,fit,money,componentFees,totalFees} from './model.mjs';
-import {renderCase,renderElevation} from './visual.mjs';
+import {renderCase,renderElevation,renderGpuThumbnail} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
@@ -308,9 +308,8 @@ function paintMetrics(){
   paintInsights();paintSaveState();
 }
 function render(){
-  for(const key of ['finish','gpuFinish']) el(key).value=build[key];
-  el('case-swatch').dataset.finish=build.finish;
-  el('gpu-swatch').dataset.finish=build.gpuFinish;
+  for(const key of ['finish','gpuFinish'])for(const control of el(key).querySelectorAll('[data-finish]'))control.setAttribute('aria-pressed',String(control.dataset.finish===build[key]));
+  el('selected-finish').textContent=(build.finish==='black'?'Onyx black':'Machined silver')+' / '+finishNames[build.gpuFinish];
   el('tax').checked=build.tax;
   const costs=estimateBreakdown(build);
   const formatRange=range=>range[0]===range[1]?money(range[0]):range.map(money).join(' – ');
@@ -328,18 +327,18 @@ function render(){
   }));
   rows();paintMetrics();drawStage();drawDetail();refreshHistory();
 }
-for(const key of ['finish','gpuFinish','tax']){
-  el(key).onchange=()=>guard(async()=>{
-    const input=el(key);
-    const value=key==='tax'?input.checked:input.type==='number'?Number(input.value):input.value;
-
-    try{build=validate({...build,[key]:value});}finally{update();}
-  });
+for(const key of ['finish','gpuFinish']){
+  for(const control of el(key).querySelectorAll('[data-finish]')){
+    const value=control.dataset.finish;
+    control.querySelector('.finish-thumbnail').innerHTML=key==='finish'?renderElevation({finish:value,gpuFinish:'grey',parts:{gpu:'5080'}},'gpu'):renderGpuThumbnail(value);
+    control.onclick=()=>guard(async()=>{build=validate({...build,[key]:value});update();});
+  }
 }
+el('tax').onchange=()=>guard(async()=>{build=validate({...build,tax:el('tax').checked});update();});
 el('still-angle').onchange=event=>{angle=event.target.value;drawStage();};
 el('viewer-modes').onclick=event=>{if(event.target.dataset.viewer){viewer=event.target.dataset.viewer;drawStage();}};
 el('stage').addEventListener('click',event=>{const key=event.target.closest('[data-part]')?.dataset.part;if(viewer==='still'&&Object.hasOwn(catalog,key))openDetail(key);});
-el('comparison').onclick=event=>{if(event.target.dataset.mode){compare=event.target.dataset.mode;drawStage();}};
+el('comparison').onclick=event=>{const mode=event.target.closest('[data-mode]')?.dataset.mode;if(mode){compare=mode;drawStage();}};
 el('views').onclick=event=>{if(event.target.dataset.view){view=event.target.dataset.view;camera.reset(view==='interior');drawStage();}};
 el('new').onclick=()=>{if(!confirm('Start an empty FF07 build? Export or save your current changes to keep them.'))return;const fresh=preset();fresh.name='Untitled FF07';for(const key of Object.keys(fresh.parts))fresh.parts[key]='';loadBuild(fresh);};
 el('import').onclick=()=>el('file').click();

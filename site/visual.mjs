@@ -398,3 +398,6 @@ export function renderCase({ finish, gpuFinish, view, parts = {} } = {}) {
     <style>:where(.orbit-space){position:relative;width:100%;height:clamp(250px,28vw,420px);perspective:1400px}.ff-component:hover{filter:brightness(1.1)}</style>
   </div>`;
 }
+
+// Small isolated Astral artwork uses the same materials as the primary still.
+export function renderGpuThumbnail(gpuFinish){const id='ff07-thumb-'+(++instance);const art=(materials(false,gpuFinish)+graphicsCard()).replaceAll('id="ff-','id="'+id+'-').replaceAll('url(#ff-','url(#'+id+'-');return '<svg viewBox="20 23 370 168" aria-hidden="true" focusable="false">'+art+'</svg>';}
