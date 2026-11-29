@@ -8,13 +8,13 @@ export function hasLink(){return Boolean(linkKey);}
 export function passwordSession(){return Boolean(token && Date.now()<expires);}
 export function signedIn(){return hasLink()||passwordSession();}
 export function clearLink(){linkKey='';}
-async function capability(action,extra={}){
-  const res=await fetch(projectUrl+'/functions/v1/private-builds',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({key:linkKey,action,...extra}),cache:'no-store'});
+async function capability(action,extra={},key=linkKey){
+  const res=await fetch(projectUrl+'/functions/v1/private-builds',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({key,action,...extra}),cache:'no-store'});
   const body=await res.json();if(!res.ok)throw Error(body.error||'Private workspace unavailable.');return body;
 }
 export async function acceptLink(key){
   if(!/^[0-9a-f]{64}$/.test(key))throw Error('Invalid private workspace link.');
-  linkKey=key;try{await capability('list');}catch(error){clearLink();throw error;}
+  clearLink();await capability('list',{},key);linkKey=key;
 }
 export async function createLink(){
   if(!passwordSession())throw Error('Sign in with the owner account to create a private link.');

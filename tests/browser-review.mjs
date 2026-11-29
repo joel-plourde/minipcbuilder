@@ -115,4 +115,51 @@ try{
     console.log('Browser review passed: '+width+'x'+height);
     await page.close();
   }
+
+  // Mock the cloud boundary; never use the actual owner capability in browser tests.
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  let stored={},writes=0;
+  const fake='a'.repeat(64),site='http://127.0.0.1:'+server.address().port+'/';
+  await page.route('**/*',async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.origin===new URL(site).origin)return route.continue();
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    const respond=(json,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(json)});
+    if(url.pathname==='/rest/v1/site_theme')return respond([{colors:stored}]);
+    if(url.pathname==='/functions/v1/private-builds'){
+      const body=req.postDataJSON();
+      if(body.key!==fake)return respond({error:'Invalid private link'},401);
+      if(body.action==='list')return respond([]);
+      if(body.action==='save-theme'){stored=body.colors;writes++;return respond({ok:true});}
+    }
+    return route.abort();
+  });
+  await page.goto(site+'#editor');
+  await page.locator('#theme-settings').waitFor({state:'hidden'});
+  await page.goto(site+'#access='+fake);
+  await page.locator('#theme-settings').waitFor({state:'visible'});
+  await page.locator('nav a[href="#editor"]').click();
+  const art=await page.locator('#stage .elevation').innerHTML();
+  await page.locator('#theme-settings').click();
+  await page.locator('#theme-dialog').waitFor({state:'visible'});
+  await page.locator('[data-theme-key="appearance"]').fill('#293843');
+  await page.locator('[data-theme-key="page"]').fill('#151a20');
+  assert.equal(await page.locator('#stage .elevation').innerHTML(),art,'theming must not redraw hardware artwork');
+  await page.locator('#theme-cancel').click();
+  assert.equal(await page.locator('html').getAttribute('data-theme-appearance'),null);
+  await page.locator('#theme-settings').click();
+  await page.locator('[data-theme-key="appearance"]').fill('#293843');
+  await page.locator('#theme-save').click();
+  await page.locator('#theme-dialog').waitFor({state:'hidden'});
+  assert.equal(writes,1);assert.equal(stored.appearance,'#293843');
+  await page.reload();
+  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-theme-appearance'));
+  assert.equal(await page.locator('#theme-settings').isVisible(),false);
+  assert.equal(await page.locator('.appearance-panel').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 56, 67)');
+  await page.goto(site+'#access='+'b'.repeat(64));
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Invalid private link'));
+  assert.equal(await page.locator('#theme-settings').isVisible(),false);
+  await page.close();
+  console.log('Theme browser review passed: private-link access, preview, cancellation, save and public reload.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

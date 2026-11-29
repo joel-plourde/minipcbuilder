@@ -4,7 +4,23 @@ const shops=['Amazon.ca','Newegg.ca'];
 const colors={'Amazon.ca':'#f2b76d','Amazon.ca marketplace':'#d99154','Newegg.ca':'#80cbff','Newegg.ca marketplace':'#6c9dcf','Canada Computers':'#e78b9b','Memory Express':'#9bd5b3','Walmart.ca':'#e7d36e','Walmart.ca marketplace':'#bfa85e','Best Buy Canada':'#b8a7fa','shopRBC':'#e8a5d6','PC-Canada':'#83d8d7','ASUS':'#c5cbd6'};
 export function canadianQuote(row){
   if(!Object.hasOwn(colors,row.retailer)||row.currency&&row.currency!=='CAD')return false;
-  try{const url=new URL(row.url);return url.protocol==='https:'&&!/(^|\.)(amazon\.com|newegg\.com|walmart\.com|bestbuy\.com)$/.test(url.hostname);}catch{return false;}
+  try{
+    const url=new URL(row.url),host=url.hostname.replace(/^www\./,'');
+    if(url.protocol!=='https:')return false;
+    if(!row.source)return host===(row.retailer==='Amazon.ca'?'amazon.ca':row.retailer==='Newegg.ca'?'newegg.ca':'');
+    if(['amazon.ca','newegg.ca','walmart.ca','bestbuy.ca','canadacomputers.com','memoryexpress.com','shoprbc.com','pc-canada.com','diskprices.ca','techtracker.ca','dealcanuck.ca'].includes(host))return true;
+    if(host==='nowinstock.net')return url.pathname.startsWith('/ca/');
+    if(host==='pickypeacock.com'||host==='thecomparator.tech')return /^\/[a-z]{2}-ca\//i.test(url.pathname);
+    if(host==='pctechvault.com')return url.searchParams.get('region')==='CA';
+    if(host==='reddit.com')return /Canadian/.test(row.source);
+    if(host==='basketprice.com')return /Canada/.test(row.source);
+    if(host==='lowvyn.com')return row.retailer==='Amazon.ca marketplace';
+    // Explicitly reviewed Canadian records from mixed-market sources.
+    if(host==='pangoly.com')return url.pathname==='/en/build/share/7ace41b8-b2b2-4d8c-8c06-d68ecdb63148';
+    if(host==='nxpc.nxplace.com')return row.retailer==='Amazon.ca'&&['/post/rtx-5090-at-196c-splaves-54267-point-port-royal-record-and-the-anatomy-of-an-extreme-gaming-rig-789049153758','/post/m5phoak2o7in'].includes(url.pathname);
+    if(host==='github.com')return row.retailer==='Newegg.ca'&&row.source==='FF07 build notes'&&url.pathname==='/joel-plourde/minipcbuilder/blob/main/docs/price-references.md';
+    return false;
+  }catch{return false;}
 }
 export function dailyPrices(rows){
   const groups=new Map();
