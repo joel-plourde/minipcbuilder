@@ -27,3 +27,5 @@ For a price refresh use the price collection workflow and verified exact-SKU map
 For charts, preserve original Canadian archive quotes in the source disclosure; consolidate plotted prices per retailer and exact day (or month when day is unknown). Never connect unrelated retailer series or substitute a US price. Marketplace series remain separate.
 
 Theme settings are global public colors only. Writes require a validated private-link capability at the Edge Function; do not grant client write access. Keep UI overrides scoped to screen styles and never theme hardware SVG, 3D materials, product photos, or finish swatches.
+
+Theme revisions are append-only snapshots of UI overrides, created atomically with each active-theme update. Restoring a revision or saving a reset must create a new revision, not mutate/delete history. History is accessible only through the validated private capability.

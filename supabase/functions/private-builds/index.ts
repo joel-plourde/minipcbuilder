@@ -21,6 +21,12 @@ Deno.serve(async req=>{
     const keys=await rest("builder_access?select=user_id&token_hash=eq."+digest+"&limit=1");
     if(!Array.isArray(keys)||keys.length!==1)return json({error:"Private link is invalid or revoked"},401);
     const owner=keys[0].user_id;
+    if(input.action==="theme-history"){
+      const before=input.before;
+      if(before!=null&&(!Number.isSafeInteger(before)||before<1))return json({error:"Invalid revision cursor"},400);
+      const rows=await rest("site_theme_revisions?select=revision,colors,saved_at&order=revision.desc&limit=100"+(before==null?"":"&revision=lt."+before));
+      return json(rows);
+    }
     if(input.action==="save-theme"){
       const colors=input.colors;
       const allowed=new Set(["page","header","banner","toolbar","panel","preview","stage","appearance","appearanceAccent","build","buildAccent","assembly","assemblyAccent","cards","insights","notes","notesAccent","estimate","estimateAccent","estimateHero","power","powerAccent","powerHero","dialog","chart","callout","controls","activeControl","border","text","muted","accent","price","primary","primaryText"]);

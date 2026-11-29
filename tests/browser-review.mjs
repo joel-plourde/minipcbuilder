@@ -118,7 +118,7 @@ try{
 
   // Mock the cloud boundary; never use the actual owner capability in browser tests.
   const page=await browser.newPage({viewport:{width:1440,height:900}});
-  let stored={},writes=0;
+  let stored={},writes=0;const revisions=[{revision:1,colors:{},saved_at:'2026-11-29T16:10:06Z'}];
   const fake='a'.repeat(64),site='http://127.0.0.1:'+server.address().port+'/';
   await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
@@ -131,7 +131,8 @@ try{
       const body=req.postDataJSON();
       if(body.key!==fake)return respond({error:'Invalid private link'},401);
       if(body.action==='list')return respond([]);
-      if(body.action==='save-theme'){stored=body.colors;writes++;return respond({ok:true});}
+      if(body.action==='theme-history')return respond(revisions.filter(r=>body.before==null||r.revision<body.before).slice().reverse().slice(0,100));
+      if(body.action==='save-theme'){stored=body.colors;writes++;revisions.push({revision:revisions.length+1,colors:stored,saved_at:new Date().toISOString()});return respond({ok:true});}
     }
     return route.abort();
   });
@@ -163,6 +164,22 @@ try{
   await page.locator('#theme-dialog').waitFor({state:'hidden'});
   assert.equal(writes,1);assert.equal(stored.appearance,'#293843');
   assert.equal(await page.locator('.appearance-panel').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 56, 67)');
+  await page.locator('#theme-settings').click();
+  await page.locator('#theme-revision option[value="2"]').waitFor({state:'attached'});
+  assert.match(await page.locator('#theme-current-revision').textContent(),/Revision 2/);
+  await page.locator('#theme-reset').click();
+  await page.locator('#theme-save').click();
+  await page.locator('#theme-dialog').waitFor({state:'hidden'});
+  assert.equal(writes,2);assert.deepEqual(stored,{});
+  await page.locator('#theme-settings').click();
+  await page.locator('#theme-revision option[value="3"]').waitFor({state:'attached'});
+  await page.locator('#theme-revision').selectOption('2');
+  await page.locator('#theme-restore').click();
+  assert.equal(await page.locator('.appearance-panel').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 56, 67)');
+  assert.equal(writes,2,'preview must not save');
+  await page.locator('#theme-save').click();
+  await page.locator('#theme-dialog').waitFor({state:'hidden'});
+  assert.equal(writes,3);assert.equal(revisions.length,4);assert.deepEqual(revisions[3].colors,revisions[1].colors);
   await page.reload();
   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-theme-appearance'));
   assert.equal(await page.locator('#theme-settings').isVisible(),false);

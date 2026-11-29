@@ -30,12 +30,38 @@ export function initTheme(){
     input.addEventListener('input',()=>{draft[key]=input.value;code.textContent=input.value;applyTheme(draft);});
   }
   function refresh(){for(const input of container.querySelectorAll('input')){input.value=draft[input.dataset.themeKey]||defaults[input.dataset.themeKey];input.nextElementSibling.textContent=input.value;}}
-  function busy(value){saving=value;for(const control of form.querySelectorAll('button,input'))control.disabled=value;}
+  const select=el('theme-revision'),restore=el('theme-restore'),more=el('theme-history-more'),historyMessage=el('theme-history-message'),current=el('theme-current-revision'),reload=el('theme-history-reload');
+  let revisions=[],historyBusy=false,historyGeneration=0,hasMore=false,activeRevision=null;
+  const formatRevision=row=>'Revision '+row.revision+' · '+new Date(row.saved_at).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'})+(Object.keys(cleanTheme(row.colors)).length===0?' · Default':'');
+  function historyControls(){select.disabled=saving||historyBusy||!revisions.length;restore.disabled=saving||historyBusy||!select.value;reload.disabled=saving||historyBusy;more.disabled=saving||historyBusy;more.hidden=!hasMore;}
+  function renderRevisions(){
+    const chosen=select.value;
+    select.replaceChildren(new Option('Select a revision…',''),...revisions.map(row=>new Option(formatRevision(row)+(row.revision===activeRevision?' · Current':''),String(row.revision))));
+    if(revisions.some(row=>String(row.revision)===chosen))select.value=chosen;
+    historyControls();
+  }
+  async function fetchHistory(append=false){
+    const generation=++historyGeneration;historyBusy=true;historyMessage.textContent='Loading revisions…';historyControls();
+    try{
+      const page=await cloud.themeHistory(append?revisions.at(-1)?.revision:null);
+      if(generation!==historyGeneration||!dialog.open||!cloud.hasLink())return;
+      if(!Array.isArray(page))throw Error('Revision history is unavailable.');
+      revisions=append?[...revisions,...page]:page;hasMore=page.length===100;
+      if(!append){activeRevision=revisions[0]?.revision??null;current.textContent=activeRevision?'Current · '+formatRevision(revisions[0]):'No saved revisions';}
+      historyMessage.textContent='';renderRevisions();
+    }catch(error){if(generation===historyGeneration)historyMessage.textContent=error.message;}
+    finally{if(generation===historyGeneration){historyBusy=false;historyControls();}}
+  }
+  select.onchange=historyControls;
+  reload.onclick=()=>fetchHistory();
+  more.onclick=()=>fetchHistory(true);
+  restore.onclick=()=>{const revision=revisions.find(row=>String(row.revision)===select.value);if(!revision||saving)return;draft=cleanTheme(revision.colors);refresh();applyTheme(draft);message.textContent='Previewing revision '+revision.revision+'. Save theme to publish as a new revision.';};
+  function busy(value){saving=value;for(const control of form.querySelectorAll('button,input'))control.disabled=value;historyControls();}
   const cancel=()=>{if(saving)return;draft={...saved};applyTheme(saved);dialog.close();};
-  el('theme-settings').onclick=async()=>{if(!cloud.hasLink()||dialog.open)return;draft={...saved};refresh();message.textContent='';dialog.showModal();};
+  el('theme-settings').onclick=async()=>{if(!cloud.hasLink()||dialog.open)return;draft={...saved};refresh();message.textContent='';revisions=[];hasMore=false;activeRevision=null;current.textContent='Loading revisions…';renderRevisions();dialog.showModal();fetchHistory();};
   el('theme-close').onclick=cancel;el('theme-cancel').onclick=cancel;
   dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
-  dialog.addEventListener('close',()=>{if(!dialog.open)applyTheme(saved);});
+  dialog.addEventListener('close',()=>{if(!dialog.open){historyGeneration++;historyBusy=false;applyTheme(saved);}});
   el('theme-reset').onclick=()=>{draft={};refresh();applyTheme(draft);message.textContent='Default colors previewed. Save to publish the reset.';};
   form.onsubmit=async event=>{event.preventDefault();if(saving||!cloud.hasLink())return;busy(true);message.textContent='Saving theme…';try{await cloud.saveTheme(cleanTheme(draft));saved=cleanTheme(draft);dialog.close();}catch(error){message.textContent=error.message;}finally{busy(false);}};
   cloud.loadTheme().then(value=>{saved=cleanTheme(value);if(!dialog.open)applyTheme(saved);ready=true;syncThemeAccess();}).catch(()=>{console.warn('Theme unavailable; using default colors.');});

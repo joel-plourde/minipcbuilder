@@ -63,3 +63,11 @@
 :root[data-theme-primary] .primary{border-color:var(--theme-primary)}
 :root[data-theme-border] .panel:not(.appearance-panel):not(.estimate-panel):not(.power-panel):not(.assembly-notes),:root[data-theme-border] .preview{border-color:var(--theme-border)}
 }
+
+.theme-history{padding:12px 14px;margin:0 0 17px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.theme-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.theme-history h3{font-size:15px;line-height:1.4}.theme-history p{font-size:12px;color:var(--mute);line-height:1.45;margin-top:5px}
+.theme-history-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:12px 0 7px}
+.theme-history-controls select{width:100%;min-width:0}
+#theme-history-more{font-size:11px;margin:5px 0}
+@media(max-width:540px){.theme-history-controls{grid-template-columns:1fr}.theme-history-controls button{width:100%}}
