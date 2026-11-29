@@ -236,3 +236,15 @@ button:disabled{cursor:not-allowed;filter:none!important}
 @media(max-width:420px){.save-dialog{padding:18px}.save-dialog .save-mode{padding:10px 12px}.save-dialog-actions button{padding:8px 12px}}
 @media(max-width:820px){.estimate-workspace{grid-template-areas:"visualizer" "appearance" "notes" "estimate-panel" "assembly" "power"}.estimate-workspace>.configuration-stack{display:contents}.estimate-workspace>.visualizer-column{display:contents}}
 @media print{.part-quick-choices,.part-detail-hit,.save-dialog{display:none!important}.part.inspect-part.has-quick-choices{grid-template-columns:30px minmax(0,1fr) auto}.has-quick-choices .row-price{grid-column:3;grid-row:1}.assembly-panel{container-type:normal}.active-build-banner{color:#243345}}
+
+/* Secondary relationship: a restrained sage tint and a dashed connector in the grid gutter. */
+.configuration-stack>.assembly-notes{position:relative;background:#1c2626;border-color:#3b5148}
+.notes-link-kicker{display:flex;align-items:center;gap:6px;letter-spacing:1px;color:var(--build-link)}
+.notes-link-kicker .assembly-link-icon{width:15px;height:15px}
+.configuration-stack .fit-note+.fit-note{border-color:#35463f}
+@media(min-width:821px){
+  .estimate-workspace>.configuration-stack{align-self:stretch;grid-template-rows:auto minmax(0,1fr)}
+  .configuration-stack>.assembly-notes::after{content:"";position:absolute;left:-11px;bottom:-53px;width:11px;height:76px;border-top:1px dashed var(--build-link-line);border-left:1px dashed var(--build-link-line);pointer-events:none}
+  .estimate-workspace>.assembly-panel::after{content:"";position:absolute;right:-11px;top:36px;width:11px;border-top:1px dashed var(--build-link-line);pointer-events:none}
+}
+@media print{.configuration-stack>.assembly-notes{background:white;border-color:#aaa}.notes-link-kicker{color:#333}.notes-link-kicker svg,.configuration-stack>.assembly-notes::after,.estimate-workspace>.assembly-panel::after{display:none}}
