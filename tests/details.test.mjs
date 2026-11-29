@@ -63,4 +63,20 @@ test('assembly cards summarize every selectable component and use an FF07 chassi
 
 test('9950X3D has its own product specs and 1200W Loki direct Amazon link is visible without a quote',()=>{const b=preset();b.parts.cpu='100-100000719WOF';const cpu=items(b).find(x=>x.key==='cpu');assert.equal(specifications(cpu)['Cores / threads'],'16 / 32');assert.equal(cpu.price,804.99);const psu=items(preset('5080-1200')).find(x=>x.key==='psu');const html=retailerView([],{asin:'B0DHFVYNZC'},[],psu);assert.match(html,/amazon\.ca\/dp\/B0DHFVYNZC/);assert.ok(html.indexOf('B0DHFVYNZC')<html.indexOf('<details'));assert.match(html,/Price not verified/);});
 
-test('price analytics distinguish retailer colors and marker provenance, and show only actual extrema',()=>{const date=new Date(Date.now()-86400000).toISOString();const later=new Date(Date.now()-3600000).toISOString();const row={retailer:'Amazon.ca',price_cents:54999,stock:'unknown',observed_at:date};const ref={retailer:'Newegg.ca',price_cents:49999,source:'Published test reference',date:later.slice(0,10),observed_at:later,url:'https://www.newegg.ca/'};const chart=historyView([row],3,true,{},'', [ref]);assert.match(chart,/RECORDED PRICES · CAD/);assert.match(chart,/data-kind="low"><dt>Period low<\/dt><dd>\$499\.99/);assert.match(chart,/data-kind="high"><dt>Period high<\/dt><dd>\$549\.99/);assert.match(chart,/--series:#80cbff">Amazon\.ca/);assert.match(chart,/--series:#f7b575">Newegg\.ca/);assert.match(chart,/Published quote/);assert.match(chart,/Provider observation/);assert.doesNotMatch(chart,/<path d="M[0-9. -]+L[0-9. -]+" fill="none"/);});
+test('blue price chart preserves recorded values, source series, and explicit history gaps',()=>{
+ const date=new Date(Date.now()-5*86400000).toISOString(),later=new Date(Date.now()-3600000).toISOString();
+ const row={retailer:'Amazon.ca',price_cents:54999,stock:'unknown',observed_at:date};
+ const ref=(stamp,price)=>({retailer:'Newegg.ca',price_cents:price,source:'Published test reference',date:stamp.slice(0,10),observed_at:stamp,url:'https://www.newegg.ca/'});
+ const chart=historyView([row],3,true,{},'', [ref(date,49999),ref(later,50999)]);
+ assert.match(chart,/PRICE TREND · CAD/);
+ assert.match(chart,/data-kind="low"><dt>Period low<\/dt><dd>\$499\.99/);
+ assert.match(chart,/data-kind="high"><dt>Period high<\/dt><dd>\$549\.99/);
+ assert.match(chart,/--series:#80cbff">Amazon\.ca/);
+ assert.match(chart,/--series:#a7bfff">Newegg\.ca/);
+ assert.match(chart,/recorded-price-callout/);
+ assert.match(chart,/Recorded price/);
+ assert.match(chart,/class="chart-gap"[^>]+stroke-dasharray="4 5"/);
+ assert.match(chart,/not measured prices between them/);
+ assert.equal((chart.match(/class="quote-point"/g)||[]).length,3);
+ assert.match(chart,/text-anchor="end">\$[0-9]/);
+});

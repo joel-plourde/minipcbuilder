@@ -98,8 +98,10 @@ try{
     const chart=page.locator('#history .chart-card');
     await chart.waitFor();
     assert.equal(await chart.locator('.quote-stat').count(),3);
-    assert.match(await chart.locator('.chart-heading').textContent(),/RECORDED PRICES/);
+    assert.match(await chart.locator('.chart-heading').textContent(),/PRICE TREND/);
     assert.ok(await chart.locator('.quote-point').count()>0);
+    assert.equal(await chart.locator('.recorded-price-callout').count(),1);
+    assert.ok(await chart.locator('.chart-axes text').first().textContent());
     const point=chart.locator('.quote-point').first();
     await point.focus();
     assert.equal(await chart.locator('.quote-readout').textContent(),await point.getAttribute('aria-label'));

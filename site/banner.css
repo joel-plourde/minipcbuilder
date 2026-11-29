@@ -539,31 +539,28 @@ button:disabled{cursor:not-allowed;filter:none!important}
 @media(max-width:430px){.assembly-insights .insight-icon{width:34px;height:34px;padding:5px}.assembly-insights .upgrade-row{grid-template-columns:34px minmax(0,1fr);gap:5px 10px}.assembly-insights .build-spec-cell dt{gap:9px}.assembly-insights .build-spec-cell dd{font-size:16px}}
 @media print{.assembly-insights .insight-icon,.assembly-insights .upgrade-delta,.assembly-insights .upgrade-delta[data-direction]{background:white;color:#243345;border-color:#aaa}.upgrade-from,.upgrade-arrow,.upgrade-to{color:#243345}}
 
-/* Price analytics: actual dated records, with retailer hues and marker shapes
-   distinguishing published quotes from provider observations. */
-.chart-card{background:#161e27;border-color:#384858;border-radius:12px}
-.chart-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 14px 0;color:#9bb7cf;font-size:10px;font-weight:650;letter-spacing:1px}
+/* Price history: a quiet blue chart with a single information callout. */
+.chart-card{background:#171f28;border-color:#384858;border-radius:12px;padding:14px;overflow:hidden}
+.chart-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#a9c9e3;font-size:10px;font-weight:650;letter-spacing:1px}
 .chart-heading small{color:#a7b5c3;font-size:11px;letter-spacing:0;font-weight:500}
-.chart-card .quote-stats{padding:12px 14px;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.chart-card .quote-stat{min-width:0;border:1px solid #394958;border-radius:8px;padding:9px 8px;background:#202c38}
-.chart-card .quote-stat dt{font-size:11px;color:#b5c4d2}
-.chart-card .quote-stat dd{font-size:clamp(13px,1.4vw,19px);font-weight:650;letter-spacing:-.025em;overflow-wrap:anywhere}
-.chart-card .quote-stat small{display:block;color:#a4b1bf;font-size:10px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
-.chart-card .quote-stat[data-kind=low]{background:#22322d;border-color:#3c5246}
+.chart-card .quote-stats{padding:14px 0 8px;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.chart-card .quote-stat{min-width:0;padding:0}
+.chart-card .quote-stat+.quote-stat{border-left:1px solid #354350;padding-left:10px}
+.chart-card .quote-stat dt{font-size:11px;color:#a8b8c8}
+.chart-card .quote-stat dd{font-size:clamp(14px,1.6vw,20px);font-weight:650;letter-spacing:-.025em;overflow-wrap:anywhere}
+.chart-card .quote-stat[data-kind=latest] dd{color:#a9d8ff}
 .chart-card .quote-stat[data-kind=low] dd{color:#a6c7b4}
-.chart-card .quote-stat[data-kind=high]{background:#302b24;border-color:#514638}
 .chart-card .quote-stat[data-kind=high] dd{color:#d0bb93}
-.chart-card .chart-plot{padding:0 7px}
+.chart-card .chart-plot{margin:8px -3px 0}
 .chart-card .chart{max-height:none}
-.chart-card .chart-axes{font-size:11px}
-.chart-card .gridline{stroke:#354350;stroke-dasharray:3 4}
-.chart-card .chart-key{padding:7px 14px 4px;gap:7px 14px}
-.chart-markers-key{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 14px 12px;font-size:11px;color:#a8b6c4}
-.chart-markers-key span{display:inline-flex;align-items:center;gap:5px}
-.chart-markers-key i{width:8px;height:8px;display:inline-block;background:#a6baff}
-.chart-markers-key .reference-marker{border-radius:1px}
-.chart-markers-key .provider-marker{border-radius:50%}
-.chart-card .quote-readout{font-weight:550;padding:11px 14px;overflow-wrap:anywhere}
-.chart-footnote{padding:0 14px 12px;background:#18212a;font-size:10px;color:#a4b3c1;line-height:1.4}
-@media(max-width:430px){.chart-card .quote-stats{padding:10px;gap:5px}.chart-card .quote-stat{padding:7px 5px}.chart-heading,.chart-card .chart-key,.chart-markers-key{padding-inline:10px}.chart-card .quote-stat dd{font-size:14px}}
-@media print{.chart-card,.chart-card .quote-stat,.chart-card .quote-stat[data-kind],.chart-card .quote-readout,.chart-footnote{background:white;color:#243345;border-color:#aaa}.chart-card .quote-stat dd,.chart-card .quote-stat[data-kind] dd,.chart-card .quote-stat dt,.chart-card .quote-stat small,.chart-heading,.chart-footnote{color:#243345}}
+.chart-card .chart-axes{font-size:11.5px;fill:#a8b8c8}
+.chart-card .gridline{stroke:#354350;stroke-dasharray:3 5}
+.chart-card .chart-key{padding:4px 0 12px;gap:7px 14px}
+.recorded-price-callout{display:flex;align-items:flex-start;gap:10px;padding:12px;background:#1c2c3c;border:1px solid #3e5a72;border-left:3px solid #83b9e7;border-radius:8px;color:#c5dcef}
+.recorded-price-icon{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid #87b3d5;border-radius:50%;color:#a9d8ff;font-size:12px;font-weight:650}
+.recorded-price-callout>div{min-width:0}
+.recorded-price-callout strong{font-size:13px;color:#b9d9f4;font-weight:650}
+.chart-card .quote-readout{display:block;padding:3px 0 0;border:0;background:none;color:#d9e7f4;font-size:13px;font-weight:550;min-height:0;overflow-wrap:anywhere}
+.chart-card .chart-footnote{margin:9px 0 0!important;color:#a4b3c1!important;font-size:11px!important;line-height:1.45!important}
+@media(max-width:430px){.chart-card{padding:11px}.chart-card .quote-stats{gap:6px}.chart-card .quote-stat+.quote-stat{padding-left:6px}.chart-card .quote-stat dd{font-size:14px}}
+@media print{.chart-card,.recorded-price-callout,.chart-card .quote-readout{background:white;color:#243345;border-color:#aaa}.chart-card .quote-stat[data-kind] dd,.chart-card .quote-stat dt,.chart-heading,.recorded-price-callout strong,.chart-card .chart-footnote{color:#243345!important}}

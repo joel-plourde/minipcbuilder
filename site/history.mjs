@@ -1,7 +1,7 @@
 import {money} from './model.mjs';
 import {lastAgentScan} from './price-references.mjs';
 const shops=['Amazon.ca','Newegg.ca'];
-const palette=['#80cbff','#f7b575'];
+const palette=['#80cbff','#a7bfff'];
 function periodStart(months,now){
   const start=new Date(now);
   const day=start.getUTCDate();start.setUTCDate(1);start.setUTCMonth(start.getUTCMonth()-months);
@@ -15,7 +15,7 @@ export function windowRows(rows,months,now=new Date()){
 }
 const shortDate=date=>date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const archiveColor='#a6baff';
+const archiveColor='#91c5ed';
 const colorForRetailer=retailer=>shops.includes(retailer)?palette[shops.indexOf(retailer)]:archiveColor;
 function agentLink(item,retailer='Amazon.ca and Newegg.ca'){
   if(!item)return '';
@@ -76,14 +76,14 @@ export function historyView(rows,months,connected,listing={},status='',reference
   if(!count)return rows.some(valid)||references.some(valid)?'<p class="muted">No recorded prices in this period. Try a longer range.</p>':'';
   const prices=recorded.map(p=>p.price_cents);
   const axis=priceAxis(prices),start=periodStart(months,now);
-  const width=compact?352:470,left=58,right=width-20,top=18,bottom=190,height=225;
+  const width=compact?352:470,left=65,right=width-17,top=20,bottom=194,height=226;
   const x=row=>+(left+(Date.parse(row.observed_at)-start)/(now-start)*(right-left)).toFixed(2);
   const y=value=>+(bottom-(value-axis.low)/(axis.high-axis.low)*(bottom-top)).toFixed(2);
-  const ticks=axis.ticks.map(value=>'<path d="M'+left+' '+y(value)+'H'+right+'" class="gridline"/><text x="'+(left-8)+'" y="'+(y(value)+4)+'" text-anchor="end">+'</text>').join('');
+  const ticks=axis.ticks.map(value=>'<path d="M'+left+' '+y(value)+'H'+right+'" class="gridline"/><text x="'+(left-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+escapeText(money(value/100).replace(/\.00$/,'').replace(/^CA/,''))+'</text>').join('');
   const timeTicks=Array.from({length:4},(_,i)=>{
     const date=new Date(+start+(now-start)*i/3);
     const label=date.toLocaleDateString('en-CA',{month:'short',...(months<=3?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'});
-    return '<text x="'+(left+(right-left)*i/3)+'" y="214" text-anchor="'+['start','middle','middle','end'][i]+'">'+label+'</text>';
+    return '<text x="'+(left+(right-left)*i/3)+'" y="216" text-anchor="'+['start','middle','middle','end'][i]+'">'+label+'</text>';
   }).join('');
   const labelFor=row=>{
     const date=row.date||shortDate(new Date(row.observed_at));
@@ -92,77 +92,40 @@ export function historyView(rows,months,connected,listing={},status='',reference
   const colorFor=row=>colorForRetailer(row.retailer);
   const markers=recorded.map((row,i)=>{
     const color=colorFor(row),px=x(row),py=y(row.price_cents),caption=escapeText(labelFor(row));
-    const mark=row.source?'<rect x="'+(px-2.8)+'" y="'+(py-2.8)+'" width="5.6" height="5.6" rx="1.3" fill="'+color+'" stroke="#151d26" stroke-width=".6"/>':'<circle cx="'+px+'" cy="'+py+'" r="3.5" fill="'+(row.stock==='in_stock'?color:'#162231')+'" stroke="'+color+'"/>';
+    const mark=row.source?'<rect x="'+(px-3.5)+'" y="'+(py-3.5)+'" width="7" height="7" rx="1.8" fill="'+color+'" stroke="#182431" stroke-width="1"/>':'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+(row.stock==='in_stock'?color:'#162231')+'" stroke="'+color+'"/>';
     return '<g class="quote-point" role="button" tabindex="'+(i===count-1?0:-1)+'" aria-label="'+caption+'"><title>'+caption+'</title>'+mark+'<rect x="'+(px-5)+'" y="'+(py-7)+'" width="10" height="14" fill="transparent"/></g>';
   }).join('');
   const paths=[];
-  function drawSeries(samples,color,daily){
-    let prev=null,line='';
+  function drawSeries(samples,color,publishedSeries){
+    let prev=null,solid='',gaps='';
     for(const row of samples){
       if(!valid(row)){prev=null;continue;}
-      if(prev&&(!daily||Date.parse(row.observed_at)-Date.parse(prev.observed_at)===86400000))line+='M'+x(prev)+' '+y(prev.price_cents)+'L'+x(row)+' '+y(row.price_cents);
+      if(prev){
+        const days=(Date.parse(row.observed_at)-Date.parse(prev.observed_at))/86400000;
+        const segment='M'+x(prev)+' '+y(prev.price_cents)+'L'+x(row)+' '+y(row.price_cents);
+        // Dotted connectors are visual comparisons between actual quotes, not interpolated records.
+        if(publishedSeries&&(days>1||prev.date?.length===7||row.date?.length===7))gaps+=segment;
+        else solid+=segment;
+      }
       prev=row;
     }
-    if(line)paths.push('<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>');
+    if(solid)paths.push('<path d="'+solid+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+    if(gaps)paths.push('<path class="chart-gap" d="'+gaps+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-dasharray="4 5" stroke-linecap="round" opacity=".72"/>');
   }
   shops.forEach((shop,i)=>drawSeries(filtered.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),palette[i],false));
   const archives=new Map();
   for(const p of published){
+    // Keep published source series separate; never join independent sellers/sources.
     const key=p.retailer+' '+p.url;
     if(!archives.has(key))archives.set(key,[]);
     archives.get(key).push(p);
   }
   for(const samples of archives.values())drawSeries(samples.sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),colorForRetailer(samples[0].retailer),true);
   const latest=recorded[count-1],low=recorded.reduce((a,b)=>a.price_cents<=b.price_cents?a:b),high=recorded.reduce((a,b)=>a.price_cents>=b.price_cents?a:b);
-  const metric=(name,row,kind)=>'<div class="quote-stat" data-kind="'+kind+'"><dt>'+name+'</dt><dd>'+money(row.price_cents/100)+'</dd><small>'+escapeText(row.date||shortDate(new Date(row.observed_at)))+'</small></div>';
+  const metric=(name,row,kind)=>'<div class="quote-stat" data-kind="'+kind+'"><dt>'+name+'</dt><dd>'+money(row.price_cents/100)+'</dd></div>';
   const summary='<dl class="quote-stats">'+metric('Last recorded',latest,'latest')+metric('Period low',low,'low')+metric('Period high',high,'high')+'</dl>';
-  const legend=[...shops.filter(shop=>recorded.some(p=>p.retailer===shop)).map(shop=>[shop,colorForRetailer(shop)]),...(recorded.some(p=>!shops.includes(p.retailer))?[['Other Canadian references',archiveColor]]:[])].map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
-  const kindLegend='<div class="chart-markers-key"><span><i class="reference-marker"></i> Published quote</span><span><i class="provider-marker"></i> Provider observation</span></div>';
-  const plot='<div class="chart-card"><div class="chart-heading"><span>RECORDED PRICES · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div>'+kindLegend+'<output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output><div class="chart-footnote">Historical records, not live offers. Gaps between published quotes are preserved.</div></div>';
-  if(compact)return plot;
-  const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
-  return plot+sources;
-}
-
-+(value/100).toLocaleString('en-CA',{maximumFractionDigits:2})+'</text>').join('');
-  const timeTicks=Array.from({length:4},(_,i)=>{
-    const date=new Date(+start+(now-start)*i/3);
-    const label=date.toLocaleDateString('en-CA',{month:'short',...(months<=3?{day:'numeric'}:{year:'2-digit'}),timeZone:'UTC'});
-    return '<text x="'+(left+(right-left)*i/3)+'" y="160" text-anchor="'+['start','middle','middle','end'][i]+'">'+label+'</text>';
-  }).join('');
-  const labelFor=row=>{
-    const date=row.date||shortDate(new Date(row.observed_at));
-    return money(row.price_cents/100)+' · '+date+' · '+row.retailer;
-  };
-  const colorFor=row=>row.source?archiveColor:palette[shops.indexOf(row.retailer)];
-  const markers=recorded.map((row,i)=>{
-    const color=colorFor(row),px=x(row),py=y(row.price_cents),caption=escapeText(labelFor(row));
-    const mark=row.source?'<rect x="'+(px-2.8)+'" y="'+(py-2.8)+'" width="5.6" height="5.6" rx="1.3" fill="'+color+'"/>':'<circle cx="'+px+'" cy="'+py+'" r="3.5" fill="'+(row.stock==='in_stock'?color:'#162231')+'" stroke="'+color+'"/>';
-    return '<g class="quote-point" role="button" tabindex="'+(i===count-1?0:-1)+'" aria-label="'+caption+'"><title>'+caption+'</title>'+mark+'<rect x="'+(px-5)+'" y="'+(py-7)+'" width="10" height="14" fill="transparent"/></g>';
-  }).join('');
-  const paths=[];
-  function drawSeries(samples,color,daily){
-    let prev=null,line='';
-    for(const row of samples){
-      if(!valid(row)){prev=null;continue;}
-      if(prev&&(!daily||Date.parse(row.observed_at)-Date.parse(prev.observed_at)===86400000))line+='M'+x(prev)+' '+y(prev.price_cents)+'L'+x(row)+' '+y(row.price_cents);
-      prev=row;
-    }
-    if(line)paths.push('<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.2"/>');
-  }
-  shops.forEach((shop,i)=>drawSeries(filtered.filter(p=>p.retailer===shop).sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),palette[i],false));
-  const archives=new Map();
-  for(const p of published){
-    const key=p.retailer+' '+p.url;
-    if(!archives.has(key))archives.set(key,[]);
-    archives.get(key).push(p);
-  }
-  for(const samples of archives.values())drawSeries(samples.sort((a,b)=>Date.parse(a.observed_at)-Date.parse(b.observed_at)),archiveColor,true);
-  const latest=recorded[count-1],min=Math.min(...prices),max=Math.max(...prices);
-  const metric=(name,value)=>'<div><dt>'+name+'</dt><dd>'+money(value/100)+'</dd></div>';
-  const summary='<dl class="quote-stats">'+metric('Last recorded',latest.price_cents)+metric('Period low',min)+metric('Period high',max)+'</dl>';
-  const legend=[...shops.map((shop,i)=>points.some(p=>p.retailer===shop)?[shop,palette[i]]:null),published.length?['Published price',archiveColor]:null].filter(Boolean).map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
-  const plot='<div class="chart-card">'+summary+'<svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg><div class="chart-key">'+legend+'<small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div><output class="quote-readout">'+escapeText(labelFor(latest))+'</output></div>';
+  const legend=[...shops.filter(shop=>recorded.some(p=>p.retailer===shop)).map(shop=>[shop,colorForRetailer(shop)]),...(recorded.some(p=>!shops.includes(p.retailer))?[['Other references',archiveColor]]:[])].map(([name,color])=>'<span style="--series:'+color+'">'+name+'</span>').join('');
+  const plot='<div class="chart-card"><div class="chart-heading"><span>PRICE TREND · CAD</span><small>'+count+' recorded '+(count===1?'price':'prices')+'</small></div>'+summary+'<div class="chart-plot"><svg viewBox="0 0 '+width+' '+height+'" class="chart" role="group" aria-label="CAD price history, '+points.length+' observations and '+published.length+' historical references"><g class="chart-axes">'+ticks+timeTicks+'</g>'+paths.join('')+markers+'</svg></div><div class="chart-key">'+legend+'</div><aside class="recorded-price-callout"><span class="recorded-price-icon" aria-hidden="true">i</span><div><strong>Recorded price</strong><output class="quote-readout" aria-label="Selected price">'+escapeText(labelFor(latest))+'</output></div></aside><p class="chart-footnote">Squares: published quotes. Circles: provider observations. Dotted lines connect recorded dates across gaps, not measured prices between them.</p></div>';
   if(compact)return plot;
   const sources=published.length?'<details class="price-sources"><summary>Published CAD prices ('+published.length+')</summary>'+published.slice().reverse().map(row=>'<div><time>'+row.date+(row.date.length===7?' · day unknown':'')+'</time> <strong>'+money(row.price_cents/100)+'</strong> '+row.retailer+' · <a href="'+row.url+'" target="_blank" rel="noopener noreferrer">'+row.source+' ↗</a></div>').join('')+'</details>':'';
   return plot+sources;
