@@ -8,18 +8,47 @@ const astralSamples=['08-15','08-16','08-17','08-18','08-19','08-20','08-21','08
   .map(day=>['2026-'+day,291999,'Canada Computers','TechTracker daily price',tracker]);
 
 // Latest manual scan date; partial scans do not imply full catalog coverage.
-export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 9950X3D direct Newegg quote and dated Amazon tracker quote; other catalog references retained'};
+export const lastAgentScan={date:'2026-11-29',coverage:'Partial · 40 additional dated Canadian references across 8 SKUs; Amazon live quotes remain unverified'};
 
 export const archive={
+  'IS-67-XT':[
+    ["2026-11",19478,"Newegg.ca marketplace","November cached black cooler listing · Jinwen Electronics, ships from China; not a direct Newegg offer; stock unverified","https://www.newegg.ca/p/0SS-01Y8-00043"],
+  ],
+  'ROG-LOKI-1000P-SFX-L-GAMING':[
+    ["2026-11",33999,"Canada Computers","November cached exact-model Canadian listing; current stock unverified","https://www.canadacomputers.com/en/power-supplies/243486/asus-rog-loki-series-sfx-l-1000w-power-supply-80-platinum-atx-3-0-rog-loki-1000p-sfx-l-gaming.html"],
+  ],
   '100-100000719WOF':[
+    ["2025-12-07",95900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
+    ["2025-12-15",94900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
+    ["2025-12-22",89900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
+    ["2026-01-01",94900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
+    ["2026-01-05",95900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/112/82167/"],
+    ["2026-01-31",95999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
+    ["2026-02-01",95999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
     ['2026-11-14',92999,'Amazon.ca','PickyPeacock recorded quote · seller and current stock unconfirmed','https://pickypeacock.com/en-ca/cpu/amd-ryzen-9-9950x3d'],
     ['2026-11-29',80499,'Newegg.ca','Agent check · sold and shipped by Newegg','https://www.newegg.ca/amd-ryzen-9-9000-series-ryzen-9-9950x3d-granite-ridge-socket-am5-desktop-cpu-processor/p/N82E16819113884?Item=N82E16819113884&SoldByNewegg=1']
   ],
   'ROG-ASTRAL-RTX5080-O16G-GAMING':[
+    ["2026-01-25",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
+    ["2026-01-26",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
+    ["2026-01-27",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
+    ["2026-01-28",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
+    ["2026-01-29",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
+    ["2026-02-02",262999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/80341/"],
     ['2026-07',250999,'Retailer unspecified','FF07 build notes',notes],...astralSamples,
     ['2026-11-27',309999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00132361']
   ],
   'ROG-ASTRAL-RTX5080-O16G-WHITE':[
+    ["2025-12-03",269999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2025-12-08",231999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2025-12-12",231999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2025-12-16",269999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-01-13",269999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-01-29",259999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-01-30",259999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-01-31",259999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-02-01",259999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
+    ["2026-02-02",259999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/1695/84620/"],
     ['2026-03-27',257999,'ASUS','Pangoly build sheet',pangoly]
   ],
   'ROG-ASTRAL-RTX5090-O32G-GAMING':[
@@ -28,18 +57,33 @@ export const archive={
     ['2026-10-31',950099,'Amazon.ca','NXplace price check',october]
   ],
   'ROG-ASTRAL-RTX5090-O32G-WHITE':[
+    ["2025-12-04",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2025-12-06",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2025-12-12",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2025-12-15",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2026-01-02",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2026-01-03",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2026-01-05",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
+    ["2026-01-08",479999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/videocards/nvidia/rtx5090/full_history/"],
     ['2026-09-10',939999,'Amazon.ca','NXplace price check',september]
   ],
   'ROG STRIX X870-I GAMING WIFI':[
     ['2026-11-27',48999,'Memory Express','Canadian product listing','https://www.memoryexpress.com/Products/MX00131034']
   ],
   'ROG-LOKI-1200T-SFX-L-GAMING':[
+    ["2026-01-13",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
+    ["2026-02-10",44999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
+    ["2026-03-08",38999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
+    ["2026-03-09",38999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
+    ["2026-04-13",37999,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/full_historydetails/142/80302/"],
     ['2026-11',34999,'Newegg.ca','November listing snapshot','https://www.newegg.ca/p/N82E16817320049']
   ],
   'AM5-frame':[
     ['2026-02-19',1490,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1r98zml/']
   ],
   '100-100001084WOF':[
+    ["2026-01-31",63900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
+    ["2026-02-01",63900,"Newegg.ca","NowInStock Canada · historical stock tracker; seller unverified","https://www.nowinstock.net/ca/computers/processors/amd/full_history/"],
     ['2026-03-27',56998,'Amazon.ca','Pangoly build sheet',pangoly],
     ['2026-04-02',56698,'Amazon.ca','Dated Canadian build sheet','https://www.reddit.com/r/buildmeapc/comments/1sah0gb/'],
     ['2026-07',54999,'Newegg.ca','FF07 build notes',notes],
