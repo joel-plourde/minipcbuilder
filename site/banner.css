@@ -303,3 +303,13 @@ button:disabled{cursor:not-allowed;filter:none!important}
 }
 
 @media print{.estimate-panel .distribution-section{background:white}.power-panel .power-hero .power-capacity,.power-panel .power-hero .power-reserve,.power-panel .power-summary,.power-panel .power-summary strong{color:#243345}}
+
+/* Single compact compatibility row above the parts, with details in the fit review. */
+.assembly-panel>.compatibility-status{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;min-height:30px;padding:6px 9px;margin:0 0 10px;border:1px solid #42584d;border-radius:7px;font-size:11px;line-height:1.35}
+.assembly-panel>.compatibility-status[data-state=review]{border-color:#665c3c}
+.assembly-panel>.compatibility-status[data-state=incomplete]{border-color:#416788}
+.compatibility-label{font-weight:650;white-space:nowrap}
+.compatibility-summary{color:inherit;opacity:.88;min-width:0}
+.assembly-panel>.compatibility-status .compatibility-detail{margin-left:auto;white-space:nowrap;font-size:11px;line-height:1.35}
+.assembly-panel>.panel-head{padding-bottom:12px}
+@container(max-width:420px){.assembly-panel>.compatibility-status{gap:3px 8px}.assembly-panel>.compatibility-status .compatibility-detail{margin-left:0}}

@@ -259,8 +259,10 @@ function paintMetrics(){
   status.dataset.state=check.state;
   const description=check.state==='incomplete'?'Open slots: '+check.missing.join(', '):check.state==='review'?check.warnings.join(' · '):'Selected parts match the catalog checks; physical fit still needs verification.';
   const link=metricElement('a','compatibility-detail','Assembly notes ↗');link.href='#assembly-notes-title';link.onclick=event=>{event.preventDefault();el('assembly-notes-title').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
-  const header=metricElement('strong','',check.state==='pass'?'✓ Catalog checks passed':check.state==='review'?'◉ Compatibility review':'○ Incomplete build');
-  status.replaceChildren(header,metricElement('span','',description),link);
+  const header=metricElement('strong','compatibility-label',check.state==='pass'?'✓ Catalog checks passed':check.state==='review'?'◉ Compatibility review':'○ Incomplete build');
+  const summary=metricElement('span','compatibility-summary',check.state==='review'?check.warnings.length+' '+(check.warnings.length===1?'item':'items')+' to check':check.state==='incomplete'?check.missing.length+' open '+(check.missing.length===1?'slot':'slots'):'Physical fit unverified');
+  summary.title=description;
+  status.replaceChildren(header,summary,link);
   const budget=budgetDistribution(build),budgetNode=el('budget-distribution');budgetNode.replaceChildren();distribution(budgetNode,budget.rows,budget.total,money);
   const power=powerDistribution(build),powerNode=el('power-distribution');powerNode.replaceChildren();
   const hero=metricElement('div','power-hero');
