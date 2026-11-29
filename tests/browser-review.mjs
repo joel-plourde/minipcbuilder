@@ -24,9 +24,12 @@ try{
       assert.ok(Math.abs(left.width/(left.width+right.width)-.69)<.01,'desktop column proportion must be 69/31');
       assert.ok(Math.abs(appearance.width-right.width)<2,'appearance and right summaries share column width');
       const preview=await bounds('.visualizer-column>.preview'),notes=await bounds('.assembly-notes');
-      const topGap=appearance.y-preview.y,bottomGap=notes.y-appearance.y-appearance.height;
+      const topGap=appearance.y-preview.y,bottomGap=left.y-appearance.y-appearance.height;
       assert.ok(Math.abs(topGap-64)<2,'appearance visible top gap must be 64px: '+topGap);
       assert.ok(Math.abs(bottomGap-64)<2,'appearance visible bottom gap must be 64px: '+bottomGap);
+      const power=await bounds('.power-panel');
+      assert.ok(Math.abs(notes.y-left.y-64)<2,'lower rail top gap must be 64px: '+(notes.y-left.y));
+      assert.ok(Math.abs(left.y+left.height-power.y-power.height-64)<2,'lower rail bottom gap must be 64px: '+(left.y+left.height-power.y-power.height));
       for(const selector of ['.appearance-panel','.assembly-notes','.estimate-panel','.power-panel']){
         const connector=await page.locator(selector).evaluate(node=>({width:getComputedStyle(node,'::before').width,left:getComputedStyle(node,'::before').left}));
         assert.equal(connector.width,'32px',selector+' connector width');
@@ -34,7 +37,7 @@ try{
       }
     }
     assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
-    if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(list.y-notes.y)<2,'assembly and notes must align');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
+    if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
     assert.equal(await page.locator('.active-build-banner #save-state').count(),0);
     assert.match(await page.locator('.banner-actions #save-state').textContent(),/Unsaved build/);

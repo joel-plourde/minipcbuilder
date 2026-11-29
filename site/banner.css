@@ -475,8 +475,16 @@ button:disabled{cursor:not-allowed;filter:none!important}
 }
 
 /* Balance the visible gaps around Appearance in the upper desktop row.
-   The next summary begins 16px below the preview, so a 48px bottom inset
+   The lower grid row begins 16px below the preview, so a 48px bottom inset
    gives the same 64px visible gap as the top inset. */
 @media screen and (min-width:1280px){
   .configuration-stack>.appearance-panel{margin-block:64px 48px}
+}
+
+/* Mirror the upper appearance breathing room at the edges of the lower
+   summary rail. Keep the panel interiors intrinsic and existing gaps as a
+   minimum; distribute any surplus height only between summary panels. */
+@media screen and (min-width:1280px){
+  .estimate-workspace>.estimate-sidebar{align-self:stretch;display:flex;flex-direction:column;padding-block:64px;min-height:0}
+  .estimate-sidebar>.estimate-stack{flex:1 0 auto;align-content:space-between}
 }
