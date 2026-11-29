@@ -70,15 +70,16 @@ export function totalFees(build){
     return sum+fees.shipping+fees.duties;
   },build.legacyFees??build.extras??0);
 }
+export const shroudAllowance=build=>build.finish==='silver'?75:0;
 export function estimateBreakdown(build) {
   const base=items(build).reduce((sum,item)=>sum+item.price,0);
   // GPU price already reflects its selected retail SKU.
-  const low=base+(build.finish==='silver'?50:0);
-  const high=base+(build.finish==='silver'?100:0);
+  const planned=base+shroudAllowance(build);
   const fees=totalFees(build);
   const round=value=>Math.round(value*100)/100;
-  const components=[low,high].map(round);
-  const total=[low,high].map(value=>round(value*(build.tax?1.14975:1)+fees));
+  // Preserve the existing two-element API for exports and comparisons; both endpoints now agree.
+  const components=[planned,planned].map(round);
+  const total=[planned,planned].map(value=>round(value*(build.tax?1.14975:1)+fees));
   const shipping=round(fees);
   const taxes=total.map((value,i)=>build.tax?round(value-components[i]-shipping):0);
   return {components,shipping,taxes,total};
@@ -92,7 +93,7 @@ export function fit(build) {
   if(build.parts.ram && build.parts.cooler) notes.push('Check RAM clearance · Orient the IS-67-XT fins away from the 44 mm DIMMs. Confirm clearance on assembly.');
   if(build.parts.gpu==='5080' && build.parts.psu===catalog.psu[1][0]) notes.push('Power headroom · 1200 W Loki is a valid option with the RTX 5080.');
   if(build.parts.gpu==='5090' && build.parts.psu===catalog.psu[0][0]) notes.push('Power target · Your 5090 plan specifies the 1200 W Loki. The selected unit is 1000 W.');
-  if(build.finish==='silver') notes.push('Case option · Confirm the Loki shroud is included. The estimate allows $50–100 CAD for it.');
+  if(build.finish==='silver') notes.push('Case option · Confirm the Loki shroud is included. The estimate includes a $75 CAD planning allowance for it.');
   if(build.parts.board && build.parts.cpu) notes.push('Platform match · AM5 processor, Mini-ITX board and DDR5 memory platform.');
   return notes;
 }

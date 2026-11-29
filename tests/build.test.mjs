@@ -9,7 +9,7 @@ test('reference totals include the latest recorded standard GPU quotes',()=>{
 });
 test('finishes change budget and exact GPU SKU',()=>{
   const build={...preset(),finish:'silver',gpuFinish:'white'};
-  assert.deepEqual(estimate(build),[6659.98,6709.98]);
+  assert.deepEqual(estimate(build),[6684.98,6684.98]);
   assert.equal(items(build).find(item=>item.key==='gpu').sku,'ROG-ASTRAL-RTX5080-O16G-WHITE');
 });
 test('imports reject unsupported IDs and invalid budgets',()=>{
@@ -29,8 +29,10 @@ test('calendar windows clamp at month end and exclude future dates',()=>{
 
 test('5080 permits the 1200 W Loki without changing the GPU',()=>{const b=preset('5080-1200');assert.equal(b.parts.gpu,'5080');assert.match(b.parts.psu,/1200/);assert.deepEqual(estimate(b),[7059.98,7059.98]);assert.match(fit(b).join(' '),/Power headroom/);});
 
-test('estimate breakdown reconciles selected parts, finish ranges, taxes and fees',()=>{
+test('estimate breakdown reconciles selected parts, fixed finish allowance, taxes and fees',()=>{
   const b=preset('5080-1200');assert.deepEqual(estimateBreakdown(b),{components:[7059.98,7059.98],shipping:0,taxes:[0,0],total:[7059.98,7059.98]});
   b.tax=true;b.finish='silver';b.gpuFinish='white';b.charges={'FF07-silver':{shipping:25,duties:15},[b.parts.cpu]:{shipping:6,duties:4,enabled:false}};b.legacyFees=5;
-  const costs=estimateBreakdown(b);assert.equal(costs.shipping,45);assert.deepEqual(costs.components,[6769.98,6819.98]);assert.deepEqual(costs.total,estimate(b));for(let i=0;i<2;i++){assert.equal(Math.round((costs.components[i]+costs.shipping+costs.taxes[i])*100),Math.round(costs.total[i]*100));assert.equal(costs.total[i],Math.round((costs.components[i]*1.14975+45)*100)/100);}
+  const costs=estimateBreakdown(b);assert.equal(costs.shipping,45);assert.deepEqual(costs.components,[6794.98,6794.98]);assert.deepEqual(costs.total,estimate(b));for(let i=0;i<2;i++){assert.equal(Math.round((costs.components[i]+costs.shipping+costs.taxes[i])*100),Math.round(costs.total[i]*100));assert.equal(costs.total[i],Math.round((costs.components[i]*1.14975+45)*100)/100);}
 });
+
+test('every finish and GPU combination has a single estimate even with fees and taxes',()=>{for(const tier of ['5080','5090'])for(const finish of ['black','silver'])for(const gpuFinish of ['grey','black','white']){const b={...preset(tier),finish,gpuFinish,tax:true,charges:{['FF07-'+finish]:{shipping:20,duties:5}}};const cost=estimateBreakdown(b);for(const key of ['components','taxes','total'])assert.equal(cost[key][0],cost[key][1]);assert.equal(cost.shipping,25);assert.equal(Math.round(cost.components[0]*100),Math.round((items(b).reduce((sum,item)=>sum+item.price,0)+(finish==='silver'?75:0))*100));}});
