@@ -639,3 +639,11 @@ button:disabled{cursor:not-allowed;filter:none!important}
     .assembly-insights .build-spec-cell,.assembly-insights .upgrade-row{padding:9px}
   }
 }
+
+/* A consistent price baseline and compact selector placement across the paired cards. */
+@media screen{
+.assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{grid-template-rows:minmax(58px,1fr) auto auto}
+.assembly-panel .part.inspect-part .row-price,.assembly-panel .part.inspect-part.has-quick-choices .row-price{grid-column:1/-1;grid-row:2;align-items:flex-start;align-self:end;border-top:1px solid var(--hardware-line);padding-top:9px;text-align:left}
+.assembly-panel .part.inspect-part .price-callout,.assembly-panel .part.inspect-part.has-quick-choices .price-callout{justify-items:start}
+.assembly-panel .part.inspect-part.has-quick-choices .part-quick-choices{grid-column:1/-1;grid-row:3}
+}
