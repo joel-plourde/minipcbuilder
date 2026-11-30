@@ -76,6 +76,12 @@ export const expedition33Fps=Object.freeze({
   '5080':Object.freeze({ultra:37.6,medium:62.5}),
   '5090':Object.freeze({ultra:56.4,medium:91.2})
 });
+export function expedition33GpuComparison(current,target){
+  const before=expedition33Fps[current],after=expedition33Fps[target];
+  if(!before||!after||current===target)return null;
+  const vram={'5080':16,'5090':32};
+  return {performance:Math.round((after.ultra/before.ultra-1)*100),vram:vram[target]-vram[current]};
+}
 export function expedition33Impact(build,key,nextId){
   const current=build.parts[key];
   if(key==='gpu'){

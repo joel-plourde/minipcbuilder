@@ -61,8 +61,14 @@ try{
     assert.ok(await page.locator('.upgrade-delta[data-direction=decrease]').count()>0);
     assert.equal(await page.locator('.upgrade-benefit').count(),5);
     assert.equal(await page.locator('.upgrade-fps-line').count(),2);
+    assert.equal(await page.locator('.upgrade-highlight[data-metric=performance] .upgrade-highlight-value').textContent(),'+50%');
+    assert.equal(await page.locator('.upgrade-highlight[data-metric=vram] .upgrade-highlight-value').textContent(),'+16 GB');
+    assert.match(await page.locator('.upgrade-fps-source').textContent(),/Tweakers GPU benchmarks.*not measurements of your exact FF07/);
+    assert.ok(await page.locator('.upgrade-fps-track').first().evaluate(n=>n.getBoundingClientRect().height>=14));
+    for(const icon of await page.locator('.assembly-panel .part-card-icon,.assembly-insights .insight-icon').all())assert.equal(await icon.evaluate(n=>getComputedStyle(n).borderTopWidth),'0px');
+    if(width>820)for(const spec of await specs.all())assert.ok(await spec.evaluate(n=>n.getBoundingClientRect().height<=100),'desktop specification tiles should be compact');
     assert.equal(await upgrades.evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n).borderLeftColor)).size),5,'each hardware row uses a distinct accent');
-    for(const row of await upgrades.all())assert.equal(await row.evaluate(n=>getComputedStyle(n).borderLeftWidth),'3px');
+    for(const row of await upgrades.all())assert.equal(await row.evaluate(n=>getComputedStyle(n).borderLeftWidth),'4px');
     assert.match(await page.locator('#gaming-reference').textContent(),/37\.6 FPS/);
     assert.match(await page.locator('.upgrade-benefit[data-kind=measured]').textContent(),/37\.6 → 56\.4 FPS/);
     for(const card of await parts.all()){

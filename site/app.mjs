@@ -3,7 +3,7 @@ import {renderCase,renderElevation,renderGpuThumbnail} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
-import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths,expedition33Fps} from './metrics.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths,expedition33Fps,expedition33GpuComparison} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {initTheme,syncThemeAccess} from './theme.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
@@ -275,13 +275,28 @@ function paintInsights(){
       if(current&&target){
         const chart=metricElement('div','upgrade-fps-chart');
         chart.setAttribute('aria-label','Published 4K Ultra average FPS comparison');
-        const max=Math.max(current.ultra,target.ultra);
+        chart.append(metricElement('p','upgrade-fps-heading','4K Ultra · Published average FPS'));
+        const max=Math.max(70,Math.ceil(Math.max(current.ultra,target.ultra)/10)*10);
         for(const [name,value,isTarget] of [[path.from,current.ultra,false],[path.to,target.ultra,true]]){
           const line=metricElement('div','upgrade-fps-line');line.dataset.target=String(isTarget);line.dataset.slower=String(target.ultra<current.ultra);
           const track=metricElement('span','upgrade-fps-track'),fill=metricElement('span','upgrade-fps-fill');
           fill.style.width=(100*value/max)+'%';track.setAttribute('aria-hidden','true');track.append(fill);
           line.append(metricElement('span','',name),track,metricElement('span','upgrade-fps-value',value+' FPS'));chart.append(line);
         }
+        const comparison=expedition33GpuComparison(build.parts.gpu,path.to.replace('RTX ',''));
+        const highlights=metricElement('div','upgrade-highlights');
+        const sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+        for(const [key,title,value,unit] of [
+          ['performance',comparison.performance>=0?'Performance improvement':'Performance reduction',comparison.performance,'%'],
+          ['vram',comparison.vram>=0?'Additional VRAM':'VRAM reduction',comparison.vram,' GB']
+        ]){
+          const stat=metricElement('div','upgrade-highlight');stat.dataset.metric=key;stat.dataset.direction=value>=0?'increase':'decrease';
+          stat.append(metricElement('span','upgrade-highlight-label',title),metricElement('strong','upgrade-highlight-value',sign(value)+unit));highlights.append(stat);
+        }
+        const source=metricElement('p','upgrade-fps-source');
+        const link=metricElement('a','','Tweakers GPU benchmarks');link.href='https://tweakers.net/best-buy-guide/videokaarten/benchmarks';link.target='_blank';link.rel='noopener noreferrer';
+        source.append(document.createTextNode('Source: '),link,document.createTextNode('. These are measured GPU-class results, not measurements of your exact FF07 build.'));
+        chart.append(highlights,source);
         row.append(chart);
       }
     }

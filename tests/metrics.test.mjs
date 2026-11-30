@@ -28,3 +28,11 @@ test('Expedition 33 impacts reverse on GPU selection and distinguish non-GPU ben
   assert.match(p.find(x=>x.key==='psu').impact.text,/578 W estimated reserve/);
   assert.match(expedition33Impact({...b,parts:{...b.parts,gpu:''}},'gpu','5090').text,/56\.4 FPS/);
 });
+
+test('GPU performance and VRAM highlights are directional and unavailable for an empty selection',async()=>{
+  const {expedition33GpuComparison}=await import('../site/metrics.mjs');
+  assert.deepEqual(expedition33GpuComparison('5080','5090'),{performance:50,vram:16});
+  assert.deepEqual(expedition33GpuComparison('5090','5080'),{performance:-33,vram:-16});
+  assert.equal(expedition33GpuComparison('','5090'),null);
+  assert.equal(expedition33GpuComparison('5080','5080'),null);
+});
