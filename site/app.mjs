@@ -75,16 +75,14 @@ function rows(){
     const price=document.createElement('small');price.className='row-price';
     if(item){
       const callout=document.createElement('span');callout.className='price-callout';callout.title='Planning estimate in Canadian dollars';
-      const tag=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      tag.setAttribute('viewBox','0 0 24 24');tag.setAttribute('fill','none');tag.setAttribute('stroke','currentColor');tag.setAttribute('stroke-width','1.8');tag.setAttribute('stroke-linecap','round');tag.setAttribute('stroke-linejoin','round');tag.setAttribute('aria-hidden','true');
-      tag.innerHTML='<path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0L3 12.3V4h8.3l8.7 6.7a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="8" r="1.3"/>';
+      const priceCaption=document.createElement('span');priceCaption.className='price-caption';priceCaption.textContent='EST. · CAD';
       const amount=document.createElement('span');amount.className='price-amount';
       const values=priceLabel(item).split(' – ');
       for(const [index,value] of values.entries()){
         if(index)amount.append(document.createTextNode(' – '),document.createElement('wbr'));
         const figure=document.createElement('span');figure.textContent=value;amount.append(figure);
       }
-      callout.append(tag,amount);price.append(callout);
+      callout.append(priceCaption,amount);price.append(callout);
       if(item.key==='gpu'||item.priceReference){const source=metricElement('span','row-price-source',item.priceReference?'Quote · '+item.priceReference.date:'Catalog estimate');source.title=item.priceReference?item.priceReference.retailer+' · '+item.priceReference.source+' · current stock unverified':'No dated exact-variant price available';price.append(source);}
     }else{price.classList.add('row-price-empty');price.textContent='—';}
     const fee=componentFees(build,item?.sku);

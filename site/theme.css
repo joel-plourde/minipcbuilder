@@ -71,3 +71,10 @@
 .theme-history-controls select{width:100%;min-width:0}
 #theme-history-more{font-size:11px;margin:5px 0}
 @media(max-width:540px){.theme-history-controls{grid-template-columns:1fr}.theme-history-controls button{width:100%}}
+
+@media screen{
+:root[data-theme-assemblyaccent] .assembly-panel{--hardware-accent:var(--theme-assemblyAccent)}
+:root[data-theme-price] .assembly-panel .part.inspect-part .price-callout{color:var(--theme-price)}
+:root[data-theme-border] .assembly-panel{--hardware-line:var(--theme-border)}
+:root[data-theme-insights] .assembly-insights .build-spec-cell,:root[data-theme-insights] .assembly-insights .upgrade-row{background:color-mix(in srgb,var(--theme-insights),var(--text) 4%)}
+}

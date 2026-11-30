@@ -570,3 +570,72 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .visualizer-column>.preview{background:#1b2025;border-color:#353d45}
 #stage[data-viewer=still],#stage[data-viewer=orbit]{background-color:#1a2026;background-image:radial-gradient(ellipse at 50% 80%,#7695a419,transparent 62%),radial-gradient(#85919b38 .8px,transparent .9px);background-size:auto,15px 15px;background-position:center}
 }
+
+/* Muted hardware studio. Theme overrides remain in theme.css. */
+@media screen{
+  .assembly-panel{background:#1d2227;border-color:#373f47;--hardware-accent:#a2b5c3;--hardware-card:#252c32;--hardware-line:#3b444c}
+  .assembly-panel .assembly-kicker,.assembly-panel .part-category{color:var(--hardware-accent)}
+  .assembly-panel .assembly-market{border-color:#46535d;color:#a3b2bd}
+  .assembly-panel .parts-progress{background:#282f36;color:#b8cad6;border-color:#465660}
+  .assembly-panel .parts-progress[data-complete=true]{background:#26352f;color:#adcfb9;border-color:#485e52}
+  .assembly-panel .parts-progress[data-complete=true] .parts-indicator{background:#3b5849}
+  #parts{grid-template-columns:minmax(0,1fr);gap:12px}
+  .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{
+    display:grid;grid-template-columns:42px minmax(0,1fr) 14px;grid-template-rows:auto auto auto;align-content:start;align-items:start;
+    column-gap:11px;row-gap:12px;padding:15px;min-height:142px;border-color:var(--hardware-line);border-radius:12px;background:var(--hardware-card)
+  }
+  .assembly-panel .part.inspect-part:hover,.assembly-panel .part.inspect-part:focus-within{background:#2b343c;border-color:#748897}
+  .assembly-panel .part-card-icon,.assembly-insights .insight-icon{display:grid;place-items:center;background:#303940;color:#afc1cd;border:1px solid #46525c;border-radius:9px}
+  .assembly-panel .part.inspect-part .part-card-icon{grid-column:1;grid-row:1;width:42px;height:42px;background:#303940;color:#afc1cd;border-color:#46525c}
+  .assembly-panel .part.inspect-part .part-card-icon svg{width:30px;height:30px}
+  .assembly-panel .part-name{grid-column:2;grid-row:1;gap:4px}
+  .assembly-panel .part-name strong{font-size:15px;font-weight:650;color:var(--text)}
+  .assembly-panel .part-category{font-size:10px;font-weight:650;letter-spacing:.075em}
+  .assembly-panel .part-card-spec{color:var(--mute);font-size:12px}
+  .assembly-panel .part-card-chevron{grid-column:3;grid-row:1;width:14px;height:14px;color:#82949f;margin-top:4px}
+  .assembly-panel .part.inspect-part .row-price,.assembly-panel .part.inspect-part.has-quick-choices .row-price{grid-column:1/-1;grid-row:2;align-self:end;align-items:flex-start;justify-content:center;text-align:left;min-width:0;border-top:1px solid var(--hardware-line);padding-top:9px;margin-top:0}
+  .assembly-panel .part.inspect-part .price-callout,.assembly-panel .part.inspect-part:hover .price-callout{display:grid;gap:3px;padding:0;background:transparent;border:0;min-height:0;max-width:none;justify-items:start;text-align:left;color:#d6e1e7;font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.035em}
+  .assembly-panel .price-caption{font-size:9px;line-height:1.3;letter-spacing:.12em;font-weight:600;color:var(--mute)}
+  .assembly-panel .part.inspect-part .price-amount{text-align:left;max-width:100%}
+  .assembly-panel .row-price-source,.assembly-panel .row-fees{font-size:10px;text-align:left;white-space:normal;margin:0}
+  .assembly-panel .part.inspect-part.has-quick-choices .part-quick-choices{grid-column:1/-1;grid-row:3;align-self:end;justify-self:start}
+  .assembly-panel .part.inspect-part:not(.has-quick-choices) .row-price{align-self:start}
+  .assembly-insights{gap:12px}
+  .assembly-insights>.build-insight{background:#252b31;border-color:#3d464e;border-radius:12px;padding:15px}
+  .assembly-insights>.build-insight>.kicker{color:var(--hardware-accent)}
+  .assembly-insights .build-insight h3{font-size:18px;font-weight:650}
+  .assembly-insights .build-spec-grid,.assembly-insights .upgrade-paths{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;grid-auto-rows:minmax(min-content,1fr)}
+  .assembly-insights .build-spec-cell,.assembly-insights .upgrade-row{background:#2c333a;border:1px solid #404950;border-radius:9px;padding:11px;align-content:start;min-width:0}
+  .assembly-insights .build-spec-cell+.build-spec-cell,.assembly-insights .upgrade-row+.upgrade-row{border-top:1px solid #404950}
+  .assembly-insights .build-spec-cell{grid-template-columns:minmax(0,1fr);gap:10px;min-height:104px}
+  .assembly-insights .build-spec-cell dt{display:grid;gap:7px;justify-items:start;align-content:start;font-size:11px;color:var(--mute)}
+  .assembly-insights .build-spec-cell dd{text-align:left;font-size:18px;font-weight:650;line-height:1.25}
+  .assembly-insights .insight-icon{width:34px;height:34px;padding:5px}
+  .assembly-insights .insight-icon svg{width:23px;height:23px}
+  .assembly-insights .upgrade-row{grid-template-columns:minmax(0,1fr);gap:7px;justify-items:start;min-height:112px}
+  .assembly-insights .upgrade-label{min-width:0;width:100%}
+  .assembly-insights .upgrade-category{font-size:11px;color:var(--mute)}
+  .assembly-insights .upgrade-transition{font-size:12px;font-weight:600;gap:4px}
+  .assembly-insights .upgrade-from{color:#a5afb8}.assembly-insights .upgrade-to{color:var(--text)}
+  .assembly-insights .upgrade-delta{grid-column:1;font-size:14px;text-align:left;justify-self:start;white-space:normal;max-width:100%;border:0;padding:0;background:none}
+  .assembly-insights .upgrade-delta[data-direction=increase]{color:#cbb894;background:none}
+  .assembly-insights .upgrade-delta[data-direction=decrease]{color:#a6c7b4;background:none}
+  .assembly-insights .upgrade-row:last-child:nth-child(odd){grid-column:1/-1}
+  @container(min-width:580px){
+    #parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{min-height:180px;grid-template-rows:minmax(64px,1fr) auto auto}
+  }
+  @container(min-width:760px){
+    .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{grid-template-columns:46px minmax(0,1fr) 16px;min-height:158px;column-gap:12px}
+    .assembly-panel .part.inspect-part .part-card-icon{width:46px;height:46px}
+    .assembly-panel .part.inspect-part.has-quick-choices .row-price{grid-column:2/4;grid-row:2;align-items:flex-end;text-align:right;border:0;padding-top:0}
+    .assembly-panel .part.inspect-part.has-quick-choices .price-callout{justify-items:end}
+    .assembly-panel .part.inspect-part.has-quick-choices .part-quick-choices{grid-column:1/3;grid-row:3}
+  }
+  @container(max-width:350px){
+    .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{padding:12px;column-gap:9px;grid-template-columns:38px minmax(0,1fr) 12px}
+    .assembly-panel .part.inspect-part .part-card-icon{width:38px;height:38px}
+    .assembly-insights>.build-insight{padding:12px}
+    .assembly-insights .build-spec-cell,.assembly-insights .upgrade-row{padding:9px}
+  }
+}

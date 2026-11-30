@@ -40,14 +40,14 @@ try{
     const specs=page.locator('.build-spec-cell'),upgrades=page.locator('.upgrade-row');
     assert.equal(await specs.count(),6);
     assert.equal(await upgrades.count(),5);
-    for(const group of [specs,upgrades]){
-      const rows=await group.evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {x:r.x,y:r.y,width:r.width,height:r.height,background:s.backgroundColor,overflow:node.scrollWidth>node.clientWidth+2};}));
-      for(const [i,row] of rows.entries()){
-        assert.equal(row.background,'rgba(0, 0, 0, 0)','insight rows must not have nested tile backgrounds');
-        assert.equal(row.overflow,false,'insight row overflow at '+width);
-        assert.ok(row.height>=35,'insight row must have readable spacing');
-        if(i){assert.ok(Math.abs(row.width-rows[0].width)<2,'insight rows must use full width');assert.ok(row.y>=rows[i-1].y+rows[i-1].height-1,'insight rows must not overlap');}
-      }
+    const parts=page.locator('#parts .part');
+    assert.equal(await parts.count(),8);
+    for(const [group,paired] of [[parts,width>820],[specs,true],[upgrades,true]]){
+      const rows=await group.evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,overflow:node.scrollWidth>node.clientWidth+2};}));
+      for(const row of rows){assert.equal(row.overflow,false,'tile overflow at '+width);assert.ok(row.height>=35,'tile spacing');}
+      assert.equal(Math.abs(rows[0].y-rows[1].y)<2,paired,'expected paired tiles at '+width);
+      if(paired)assert.ok(rows[1].x>=rows[0].x+rows[0].width-1,'tiles must not overlap');
+      for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const a=rows[i],b=rows[j];assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,'tiles overlap');}
     }
     assert.ok(await page.locator('.build-spec-cell dd').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=16));
     assert.ok(await page.locator('.upgrade-delta').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=14));
