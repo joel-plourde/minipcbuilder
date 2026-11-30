@@ -78,8 +78,10 @@ try{
     const compat=await bounds('#compatibility'),insights=await bounds('.assembly-insights');
     assert.ok(compat.y>=insights.y+insights.height-1,'compatibility belongs at bottom');
     const still=await bounds('#stage'),stillArt=await bounds('#stage .elevation');
+    const dots=await page.locator('#stage').evaluate(n=>getComputedStyle(n).backgroundImage);assert.match(dots,/radial-gradient/);
     await page.locator('#viewer-modes [data-viewer=orbit]').click();
     const orbit=await bounds('#stage'),orbitArt=await bounds('#stage .orbit-space');
+    assert.equal(await page.locator('#stage').evaluate(n=>getComputedStyle(n).backgroundImage),dots);
     assert.ok(Math.abs(still.height-orbit.height)<4,'stage height changes at '+width+': '+still.height+' / '+orbit.height);
     assert.ok(Math.abs(stillArt.height-orbitArt.height)<2,'art height must match');
     await page.locator('#viewer-modes [data-viewer=still]').click();

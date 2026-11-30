@@ -3,7 +3,7 @@
 #stage[data-viewer=still]{touch-action:pan-y;cursor:default}
 #stage .elevation{display:block;margin:auto;width:100%;height:clamp(170px,55cqw,342px)}
 #stage .ff-component{cursor:pointer}
-#stage[data-viewer=still]{background:#19212b;padding:4px 12px}
+#stage[data-viewer=still]{padding:4px 12px}
 #stage[data-viewer=still] .elevation{height:clamp(158px,46cqw,292px)}
 .product-photo .flat-build{width:100%;max-height:155px}
 .inspect-part{grid-template-columns:28px minmax(0,1fr) minmax(66px,auto) 8px;column-gap:10px;padding:8px 0;min-height:49px}

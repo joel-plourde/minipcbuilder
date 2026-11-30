@@ -15,7 +15,7 @@ const blade = 'url(#ff-blade)';
 const lining = '#14191e';
 const partNames = {
   gpu: 'Graphics card', board: 'Mini-ITX motherboard', cpu: 'Processor',
-  cooler: 'Low-profile CPU cooler', ram: 'Memory', storage: 'Storage', psu: 'Power supply', frame: 'Contact frame',
+  cooler: 'Low-profile CPU cooler', ram: 'Memory', storage: 'Storage', psu: 'Power supply',
 };
 
 function component(key, art) {
@@ -33,15 +33,15 @@ function gradient(name, colors, direction = 'x2="1" y2="1"') {
 
 function materials(silver, gpuFinish) {
   const white = gpuFinish === 'white';
-  const shroud = white ? ['#faf9f5','#c6cbd0','#f6f7f5','#adb2b7'] : gpuFinish === 'grey'
-    ? ['#e0e1df','#a9adaf','#d0d1ce','#81878a'] : ['#252a31','#101318','#2e343b','#0c1014'];
+  const shroud = white ? ['#dedfdb','#c4c7c8','#d8dad8','#a5aaad'] : gpuFinish === 'grey'
+    ? ['#e0e1df','#a9adaf','#d0d1ce','#81878a'] : ['#303236','#1e2023','#393b3f','#181a1d'];
   const collar = gpuFinish === 'black'
     ? [[0,'#14171c'],[.34,'#424951'],[.55,'#242a31'],[.8,'#39404a'],[1,'#191c21']]
     : [[0,'#64666c'],[.18,'#e1dfdc'],[.36,'#66686e'],[.54,'#fcfcf9'],[.77,'#88888a'],[1,'#d0ceca']];
-  const frame = silver ? ['#fbfcfa', '#b7bfca', '#dde1e4', '#7d8790'] :
-    ['#6b7076', '#24292f', '#393e45', '#111419'];
-  const rim = silver ? ['#88959f', '#fff', '#9ca5af', '#59636c'] :
-    ['#393e44', '#9b9da0', '#44494e', '#1e2126'];
+  const frame = silver ? ['#d6d7d5', '#b2b5b8', '#c6c8c8', '#858b90'] :
+    ['#55585d', '#292c30', '#373a3e', '#202226'];
+  const rim = silver ? ['#92989d', '#d8d9d8', '#a5a8aa', '#686d72'] :
+    ['#373a3f', '#73767a', '#45484c', '#282b2f'];
   return `<defs>
     ${gradient('metal', frame.map((c, i) => [i / 3, c]))}
     ${gradient('edge', rim.map((c, i) => [i / 3, c]), 'x2=".25" y2="1"')}
@@ -258,7 +258,7 @@ function inside(p) {
     ${[212,371].map(x=>[27,184].map(y=>round(x,y,3,'#a9926e')).join('')).join('')}
     ${p.gpu ? component('gpu',gpuBackplate(p.psu)) : ''}
     ${p.psu ? powerSupply() : ''}${p.board ? board() : ''}
-    ${p.frame ? component('frame',rect(275,71,47,47,edge,3)+rect(279,75,39,39,lining,1)) : ''}
+    
     ${p.cpu ? component('cpu',rect(280,76,37,37,'#5e7664',1)+rect(283,79,31,31,edge,2)) : ''}
     ${p.ram ? component('ram',dimms) : ''}${p.cooler ? component('cooler',cooler) : ''}
     ${p.storage ? component('storage',drive) : ''}`;
@@ -276,14 +276,14 @@ const planes = {
 };
 
 function sectionShell(w,h,silver){
-  const body=silver?'#b5c9db':'#111316',edge=silver?'#d6e8f6':'#41454b';
+  const body=silver?'#b7b9bc':'#232528',edge=silver?'#d2d4d5':'#494c50';
   return '<path d="M12 3H'+(w-12)+'l9 9v'+(h-24)+'l-9 9H12l-9-9V12z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
-    outlined(13,13,w-26,h-26,silver?'#1b2938':'#090c10',6,silver?ink:'#252c34')+
+    outlined(13,13,w-26,h-26,silver?'#252a30':'#151719',6,silver?ink:'#34373b')+
     [[9,12],[w-9,12],[9,h-12],[w-9,h-12]].map(([x,y])=>round(x,y,2,ink)).join('');
 }
 function flatSection({parts,finish,gpuFinish},angle){
   const part=(key,art)=>parts[key]?component(key,art):'';
-  const gpuColor={grey:'#8399af',white:'#d9e7f2',black:'#334357'}[gpuFinish];
+  const gpuColor={grey:'#8d959c',white:'#c8cacc',black:'#383b40'}[gpuFinish];
   const plan=angle==='top'||angle==='bottom',w=plan?410:168,h=plan?168:233;
   const stroke=(d,color,width=2)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   let art='';
@@ -293,7 +293,7 @@ function flatSection({parts,finish,gpuFinish},angle){
       repeat(33,i=>rect(55+i*9,29,3,27,'#526e88',1))+
       (bottom?stroke('M41 54h94l10 9h181m-279-17h91l11 9h175','#afbad0',3):stroke('M36 28l7-7h62m206 46h53l10-9',sky,3)));
     const board=part('board',outlined(200,82,180,10,'#56788d',2)+rect(205,85,34,3,sky,1));
-    const socket=part('frame',outlined(267,93,51,5,'#a8c0d4',1))+part('cpu',outlined(272,98,41,6,'#bbd2e4',2));
+    const socket=part('cpu',outlined(272,98,41,6,'#bbd2e4',2));
     const ram=part('ram',[338,352].map(x=>outlined(x,92,8,43,'#6799c7',2)+rect(x+2,95,3,15,sky,1)).join(''));
     const cooler=part('cooler',outlined(235,103,96,46,'#63829b',3)+repeat(12,i=>rect(241+i*7,108,3,29,'#263d52',1))+rect(238,141,90,5,'#a0b8cb',2));
     const psu=part('psu',outlined(31,85,132,63,'#526980')+
@@ -331,7 +331,7 @@ function flatFan(x,y,r,light=false){
   return '<g transform="translate('+x+' '+y+') scale('+r/36+')">'+round(0,0,36,ink)+round(0,0,33,light?'#b9d3e5':'#48759b')+vanes+round(0,0,8,light?'#deedf9':sky)+'</g>';
 }
 function flatGpu(finish){
-  const color={grey:'#8399af',white:'#d9e7f2',black:'#334357'}[finish];
+  const color={grey:'#8d959c',white:'#c8cacc',black:'#383b40'}[finish];
   const edgeColor=finish==='black'?'#72869f':'#c0dcf3';
   return component('gpu','<path d="M39 39h323l20 20v94l-17 19H39l-13-14V54z" fill="'+color+'" stroke="'+ink+'" stroke-width="4"/>'+
     '<path d="M32 65l19-21h60m207 121h42l16-17" fill="none" stroke="'+edgeColor+'" stroke-width="4"/>'+
@@ -343,7 +343,6 @@ function flatAssembly(p){
   return part('gpu',outlined(26,42,350,116,'#354859')+'<path d="M43 55h104l18 16" stroke="#779bb9" fill="none" stroke-width="3"/>')+
     part('board',outlined(205,28,173,151,'#395469')+'<path d="M215 38h35v22l17 16m-51 79h24l23-23m96 27h-20l-9-9" stroke="#7298af" stroke-width="2" fill="none"/>')+
     part('psu',outlined(30,38,133,131,'#526980')+flatFan(96,103,43)+rect(41,152,37,4,sky,2))+
-    part('frame',outlined(263,62,55,55,'#89a4be'))+
     part('cpu',outlined(270,69,41,41,'#b3cde3')+rect(280,79,21,21,'#648098',2))+
     part('ram',[338,351].map(x=>outlined(x,40,10,100,'#7eb5e9',2)+rect(x+3,50,3,65,'#305674',1)).join(''))+
     part('cooler','<path d="M232 42h98v93h-96v-15h79V59h-81z" fill="#617e97" stroke="'+ink+'" stroke-width="3"/><path d="M239 48h81m-79 80h79" stroke="'+sky+'" stroke-width="3"/>')+
@@ -352,9 +351,9 @@ function flatAssembly(p){
 export function renderElevation({finish,gpuFinish,parts},angle){
   if(!['gpu','service'].includes(angle))return flatSection({parts,finish,gpuFinish},angle);
   const silver=finish==='silver';
-  const body=silver?'#b5c9db':'#111316',edge=silver?'#d6e8f6':'#41454b';
+  const body=silver?'#b7b9bc':'#232528',edge=silver?'#d2d4d5':'#494c50';
   const shell='<path d="M12 5h386l9 10v195l-11 11H14L3 210V16z" fill="'+body+'" stroke="'+edge+'" stroke-width="3"/>'+
-    outlined(17,21,375,164,silver?'#1b2938':'#090c10',7,silver?ink:'#252c34')+rect(22,221,50,6,silver?ink:'#0b0d10',2)+rect(338,221,50,6,silver?ink:'#0b0d10',2);
+    outlined(17,21,375,164,silver?'#252a30':'#151719',7,silver?ink:'#34373b')+rect(22,221,50,6,silver?ink:'#0b0d10',2)+rect(338,221,50,6,silver?ink:'#0b0d10',2);
   const fascia='<path d="M11 193h386" stroke="'+(silver?ink:'#30363c')+'" stroke-width="3"/>'+
     '<text x="22" y="210" fill="'+(silver?ink:'#b4ccdf')+'" font-family="system-ui,sans-serif" font-weight="700" font-size="9" letter-spacing="2">XIKII  /  FF07</text>'+
     rect(335,202,20,5,ink,2)+rect(361,202,13,5,ink,2)+round(383,204,2.5,'#75bcff');

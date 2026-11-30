@@ -564,3 +564,9 @@ button:disabled{cursor:not-allowed;filter:none!important}
 .chart-card .chart-footnote{margin:9px 0 0!important;color:#a4b3c1!important;font-size:11px!important;line-height:1.45!important}
 @media(max-width:430px){.chart-card{padding:11px}.chart-card .quote-stats{gap:6px}.chart-card .quote-stat+.quote-stat{padding-left:6px}.chart-card .quote-stat dd{font-size:14px}}
 @media print{.chart-card,.recorded-price-callout,.chart-card .quote-readout{background:white;color:#243345;border-color:#aaa}.chart-card .quote-stat[data-kind] dd,.chart-card .quote-stat dt,.chart-heading,.recorded-price-callout strong,.chart-card .chart-footnote{color:#243345!important}}
+
+/* Both viewing modes share the orbit canvas, with fixed hardware materials. */
+@media screen{
+.visualizer-column>.preview{background:#1b2025;border-color:#353d45}
+#stage[data-viewer=still],#stage[data-viewer=orbit]{background-color:#1a2026;background-image:radial-gradient(ellipse at 50% 80%,#7695a419,transparent 62%),radial-gradient(#85919b38 .8px,transparent .9px);background-size:auto,15px 15px;background-position:center}
+}
