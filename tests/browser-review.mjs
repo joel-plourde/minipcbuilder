@@ -85,7 +85,7 @@ try{
     await page.locator('#viewer-modes [data-viewer=still]').click();
     await page.locator('[data-quick-key=cpu][data-quick-value="100-100000719WOF"]').click();
     assert.match(await page.locator('#build-specifications').textContent(),/16C \/ 32T/);
-    assert.match(await page.locator('#count').textContent(),/9 \/ 9 parts/);
+    assert.match(await page.locator('#count').textContent(),/8 \/ 8 parts/);
     await page.locator('[data-quick-key=cpu][data-quick-value="100-100001084WOF"]').click();
     assert.ok((await bounds('.estimate-total')).height<75,'estimate callout too tall');
     assert.ok((await bounds('.power-hero')).height<75,'power callout too tall');

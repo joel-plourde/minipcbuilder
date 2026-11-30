@@ -10,7 +10,7 @@ test('legacy totals survive import and unassigned fees are counted once',()=>{
   const migrated=validate({...old,extras:21.75,budget:8000});
   assert.equal(migrated.legacyFees,21.75);
   assert.equal(migrated.budget,undefined);
-  assert.equal(estimate(migrated)[0],6971.73);
+  assert.equal(estimate(migrated)[0],6956.73);
   assert.deepEqual(validate(JSON.parse(JSON.stringify(migrated))),migrated);
 });
 test('charges are scoped to selected SKUs and survive export and re-selection',()=>{
@@ -18,7 +18,7 @@ test('charges are scoped to selected SKUs and survive export and re-selection',(
   build.charges={[gpu]:{shipping:12.25,duties:7.95},'FF07-black':{shipping:6,duties:0}};
   assert.deepEqual(validate(JSON.parse(JSON.stringify(build))),build);
   assert.equal(totalFees(build),26.2);
-  assert.equal(estimate(build)[0],6976.18);
+  assert.equal(estimate(build)[0],6961.18);
   assert.equal(totalFees({...build,gpuFinish:'white'}),6);
   assert.equal(totalFees({...build,parts:{...build.parts,gpu:''}}),6);
   assert.throws(()=>validate({...build,charges:{[gpu]:{shipping:-1,duties:0}}}));

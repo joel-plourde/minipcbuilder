@@ -29,3 +29,5 @@ For charts, preserve original Canadian archive quotes in the source disclosure; 
 Theme settings are global public colors only. Writes require a validated private-link capability at the Edge Function; do not grant client write access. Keep UI overrides scoped to screen styles and never theme hardware SVG, 3D materials, product photos, or finish swatches.
 
 Theme revisions are append-only snapshots of UI overrides, created atomically with each active-theme update. Restoring a revision or saving a reset must create a new revision, not mutate/delete history. History is accessible only through the validated private capability.
+
+The active catalog has eight components including the case. The optional AM5 contact frame is retired; retain archived quotes but exclude its old selection and fees when loading v1 builds. Do not mutate saved records in place.

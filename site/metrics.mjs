@@ -1,6 +1,6 @@
 import {items,estimateBreakdown,componentFees,catalog,categories,validate,fit,shroudAllowance} from './model.mjs';
-const labels={case:'Chassis',gpu:'GPU',cpu:'CPU',board:'Motherboard',ram:'RAM',storage:'SSD',cooler:'Cooling',psu:'PSU',frame:'Contact frame'};
-export const palette={gpu:'#86cafa',case:'#758ca8',ram:'#91aaa0',cpu:'#a69bc1',board:'#d0a16e',storage:'#7b9cbb',cooler:'#8c9aab',psu:'#5b788e',frame:'#b1beca',reserve:'#354451'};
+const labels={case:'Chassis',gpu:'GPU',cpu:'CPU',board:'Motherboard',ram:'RAM',storage:'SSD',cooler:'Cooling',psu:'PSU'};
+export const palette={gpu:'#86cafa',case:'#758ca8',ram:'#91aaa0',cpu:'#a69bc1',board:'#d0a16e',storage:'#7b9cbb',cooler:'#8c9aab',psu:'#5b788e',reserve:'#354451'};
 export function budgetDistribution(build){
   const rows=items(build).map(item=>{const extra=item.key==='case'?shroudAllowance(build):0;return {key:item.key,label:labels[item.key],value:item.price+extra};}).sort((a,b)=>b.value-a.value);
   return {rows,total:rows.reduce((s,x)=>s+x.value,0)};
@@ -17,7 +17,7 @@ export function powerDistribution(build){
   return {rows,load,capacity,recommended,reserve:capacity?capacity-load:null,utilization:capacity?Math.round(100*load/capacity):null};
 }
 export function compatibility(build){
-  const required=Object.keys(catalog).filter(k=>k!=='frame');
+  const required=Object.keys(catalog);
   const missing=required.filter(k=>!build.parts[k]).map(k=>categories[k]);
   const power=powerDistribution(build);
   const warnings=[];

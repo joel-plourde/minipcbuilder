@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {catalog,preset,items,validate,estimate} from '../site/model.mjs';
 test('64 GB kit and chassis enter the budget once',()=>{
   const build=preset();build.parts.ram=catalog.ram[1][0];
-  assert.deepEqual(estimate(build),[7849.97,7849.97]);
+  assert.deepEqual(estimate(build),[7834.97,7834.97]);
   assert.equal(items(build).filter(row=>row.key==='case').length,1);
   assert.deepEqual(validate(build),build);
 });
