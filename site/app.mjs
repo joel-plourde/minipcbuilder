@@ -260,7 +260,7 @@ function paintInsights(){
   gaming.append(metricElement('p','gaming-reference-note',fps?'Published GPU-class averages, not a measurement of this FF07 build.':'Select a graphics card to see published performance.'));
   const signed=value=>value===0?money(0):(value>0?'+':'−')+money(Math.abs(value));
   el('upgrade-paths').replaceChildren(...upgradePaths(build).map(path=>{
-    const row=metricElement('div','upgrade-row');
+    const row=metricElement('div','upgrade-row');row.dataset.category=path.key;
     const label=metricElement('div','upgrade-label');
     const transition=metricElement('strong','upgrade-transition');
     const arrow=metricElement('span','upgrade-arrow','→');
@@ -269,7 +269,23 @@ function paintInsights(){
     const delta=metricElement('strong','upgrade-delta',rangeText(path.delta,signed));
     delta.dataset.direction=path.delta[0]>0?'increase':path.delta[1]<0?'decrease':'neutral';
     const benefit=metricElement('p','upgrade-benefit',path.impact.text);benefit.dataset.kind=path.impact.kind;
-    row.append(glyph(path.key),label,delta,benefit);return row;
+    row.append(glyph(path.key),label,delta,benefit);
+    if(path.key==='gpu'){
+      const current=expedition33Fps[build.parts.gpu],target=expedition33Fps[path.to.replace('RTX ','')];
+      if(current&&target){
+        const chart=metricElement('div','upgrade-fps-chart');
+        chart.setAttribute('aria-label','Published 4K Ultra average FPS comparison');
+        const max=Math.max(current.ultra,target.ultra);
+        for(const [name,value,isTarget] of [[path.from,current.ultra,false],[path.to,target.ultra,true]]){
+          const line=metricElement('div','upgrade-fps-line');line.dataset.target=String(isTarget);line.dataset.slower=String(target.ultra<current.ultra);
+          const track=metricElement('span','upgrade-fps-track'),fill=metricElement('span','upgrade-fps-fill');
+          fill.style.width=(100*value/max)+'%';track.setAttribute('aria-hidden','true');track.append(fill);
+          line.append(metricElement('span','',name),track,metricElement('span','upgrade-fps-value',value+' FPS'));chart.append(line);
+        }
+        row.append(chart);
+      }
+    }
+    return row;
   }));
 }
 function paintMetrics(){

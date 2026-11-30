@@ -36,7 +36,8 @@ try{
         assert.equal(connector.left,'-33px',selector+' connector placement');
       }
     }
-    if(width>820)assert.ok(b.width>a.width,'upgrade rows need more desktop width');else assert.ok(Math.abs(a.width-b.width)<2,'mobile insights share width');
+    assert.ok(Math.abs(a.width-b.width)<2,'both insights must use full assembly width');
+    assert.ok(b.y>=a.y+a.height-1,'upgrade section belongs below specifications');
     const specs=page.locator('.build-spec-cell'),upgrades=page.locator('.upgrade-row');
     assert.equal(await specs.count(),6);
     assert.equal(await upgrades.count(),5);
@@ -47,7 +48,7 @@ try{
       for(const row of rows){assert.equal(row.overflow,false,'tile overflow at '+width);assert.ok(row.height>=35,'tile spacing');}
       assert.equal(Math.abs(rows[0].y-rows[1].y)<2,paired,'expected paired tiles at '+width);
       if(paired)assert.ok(rows[1].x>=rows[0].x+rows[0].width-1,'tiles must not overlap');
-      if(group===specs&&width>820){assert.ok(Math.abs(rows[0].y-rows[2].y)<2,'three spec cubes across');assert.ok(rows[2].x>rows[1].x);assert.ok(rows[3].y>=rows[0].y+rows[0].height-1);}
+      if(group===specs&&width>820){assert.ok(rows.every(row=>Math.abs(row.y-rows[0].y)<2),'six specs in one desktop row');assert.ok(rows[5].x>rows[4].x);}
       for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const a=rows[i],b=rows[j];assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,'tiles overlap');}
     }
     assert.ok(await page.locator('.build-spec-cell dd').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=16));
@@ -59,6 +60,9 @@ try{
     assert.ok(await page.locator('.upgrade-delta[data-direction=increase]').count()>0);
     assert.ok(await page.locator('.upgrade-delta[data-direction=decrease]').count()>0);
     assert.equal(await page.locator('.upgrade-benefit').count(),5);
+    assert.equal(await page.locator('.upgrade-fps-line').count(),2);
+    assert.equal(await upgrades.evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n).borderLeftColor)).size),5,'each hardware row uses a distinct accent');
+    for(const row of await upgrades.all())assert.equal(await row.evaluate(n=>getComputedStyle(n).borderLeftWidth),'3px');
     assert.match(await page.locator('#gaming-reference').textContent(),/37\.6 FPS/);
     assert.match(await page.locator('.upgrade-benefit[data-kind=measured]').textContent(),/37\.6 → 56\.4 FPS/);
     for(const card of await parts.all()){
@@ -67,8 +71,7 @@ try{
     for(const row of await page.locator('.upgrade-row').all()){
       assert.ok(await row.evaluate(n=>{const d=n.querySelector('.upgrade-delta').getBoundingClientRect(),r=n.getBoundingClientRect();const i=n.querySelector('.insight-icon').getBoundingClientRect(),l=n.querySelector('.upgrade-label').getBoundingClientRect();return d.right<=r.right+1&&d.bottom<=r.bottom+1&&d.x>=l.right-1&&Math.abs((d.y+d.height/2)-(i.y+i.height/2))<2;}),'price callout must remain in its row');
     }
-    if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
-    else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');
+    if(width>820){const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     assert.equal(await page.locator('.active-build-banner #save-state').count(),0);
     assert.match(await page.locator('.banner-actions #save-state').textContent(),/Unsaved build/);
     const save=await bounds('#save'),state=await bounds('#save-state');
