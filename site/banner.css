@@ -640,10 +640,75 @@ button:disabled{cursor:not-allowed;filter:none!important}
   }
 }
 
-/* A consistent price baseline and compact selector placement across the paired cards. */
+
+/* Compact side-by-side prices, two-row spec cubes and single-line upgrade comparisons. */
 @media screen{
-.assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{grid-template-rows:minmax(58px,1fr) auto auto}
-.assembly-panel .part.inspect-part .row-price,.assembly-panel .part.inspect-part.has-quick-choices .row-price{grid-column:1/-1;grid-row:2;align-items:flex-start;align-self:end;border-top:1px solid var(--hardware-line);padding-top:9px;text-align:left}
-.assembly-panel .part.inspect-part .price-callout,.assembly-panel .part.inspect-part.has-quick-choices .price-callout{justify-items:start}
-.assembly-panel .part.inspect-part.has-quick-choices .part-quick-choices{grid-column:1/-1;grid-row:3}
+  .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{
+    grid-template-columns:38px minmax(0,1fr) minmax(0,auto) 12px;
+    grid-template-rows:minmax(0,auto) auto;align-items:start;align-content:start;
+    min-height:105px;gap:8px;padding:12px;
+  }
+  .assembly-panel .part.inspect-part .part-card-icon{width:38px;height:38px}
+  .assembly-panel .part.inspect-part .part-card-icon svg{width:26px;height:26px}
+  .assembly-panel .part.inspect-part .part-name{grid-column:2;grid-row:1;min-width:0}
+  .assembly-panel .part.inspect-part .part-name strong{font-size:14px}
+  .assembly-panel .part-card-chevron{grid-column:4;grid-row:1}
+  .assembly-panel .part.inspect-part .row-price,.assembly-panel .part.inspect-part.has-quick-choices .row-price{
+    grid-column:3;grid-row:1;align-self:start;align-items:flex-end;justify-self:end;
+    text-align:right;border:0;padding:0;margin:0;min-width:0;max-width:108px;
+  }
+  .assembly-panel .part.inspect-part .price-callout,.assembly-panel .part.inspect-part:hover .price-callout{
+    justify-items:end;text-align:right;font-size:17px;gap:2px;max-width:100%;
+  }
+  .assembly-panel .part.inspect-part .price-amount{white-space:nowrap;text-align:right}
+  .assembly-panel .row-price-source,.assembly-panel .row-fees{text-align:right;overflow-wrap:anywhere}
+  .assembly-panel .part.inspect-part.has-quick-choices .part-quick-choices{grid-column:2/-1;grid-row:2;align-self:start;justify-self:start}
+  .assembly-insights>.build-insight{min-width:0;padding:13px}
+  .assembly-insights .build-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-rows:auto;flex:0 0 auto;align-content:start}
+  .assembly-insights .build-spec-cell{min-height:0;aspect-ratio:1.1;gap:6px;padding:8px;align-content:center}
+  .assembly-insights .build-spec-cell dt{gap:5px;font-size:11px;line-height:1.2}
+  .assembly-insights .build-spec-cell dd{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+  .assembly-insights .build-spec-cell .insight-icon{width:27px;height:27px;padding:4px}
+  .assembly-insights .build-spec-cell .insight-icon svg{width:19px;height:19px}
+  .assembly-insights .upgrade-paths{grid-template-columns:minmax(0,1fr);gap:6px;grid-auto-rows:auto;flex:0 0 auto}
+  .assembly-insights .upgrade-row{
+    min-height:0;grid-template-columns:28px minmax(0,1fr) minmax(0,auto);grid-template-rows:auto auto;
+    padding:8px;gap:5px 8px;align-items:center;justify-items:stretch;align-content:start;
+  }
+  .assembly-insights .upgrade-row .insight-icon{grid-column:1;grid-row:1;width:28px;height:28px;padding:4px}
+  .assembly-insights .upgrade-row .insight-icon svg{width:20px;height:20px}
+  .assembly-insights .upgrade-label{grid-column:2;grid-row:1;gap:2px;min-width:0}
+  .assembly-insights .upgrade-category{font-size:10px}
+  .assembly-insights .upgrade-label strong{font-size:12px;line-height:1.25}
+  .assembly-insights .upgrade-delta{grid-column:3;grid-row:1;justify-self:end;text-align:right;font-size:13px;white-space:nowrap;line-height:1.25}
+  .assembly-insights .upgrade-benefit{grid-column:2/-1;grid-row:2;font-size:11px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+  .assembly-insights .upgrade-benefit[data-kind=measured]{color:#b2c8b9}
+  .upgrade-sources{margin-top:9px;font-size:10px;line-height:1.5;color:var(--mute)}
+  .upgrade-sources a{color:var(--hardware-accent);text-underline-offset:2px}
+  .gaming-reference{margin-top:12px;padding:10px;border:1px solid var(--hardware-line);border-radius:9px;background:#2c333a;display:grid;gap:7px}
+  .gaming-reference-kicker{font-size:9px;letter-spacing:.1em;color:var(--hardware-accent);font-weight:650}
+  .gaming-reference-gpu{font-size:15px;color:var(--text)}
+  .gaming-reference-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gaming-reference-stat{display:grid;gap:3px}
+  .gaming-reference-stat span,.gaming-reference-note{font-size:10px;line-height:1.4;color:var(--mute)}
+  .gaming-reference-stat strong{font-size:17px;color:#b2c8b9;font-variant-numeric:tabular-nums;white-space:normal}
+  @container(min-width:580px){
+    .assembly-insights{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+    .assembly-insights .build-spec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @container(min-width:760px){
+    .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{grid-template-columns:40px minmax(0,1fr) minmax(0,auto) 14px;padding:13px;gap:9px;min-height:108px}
+    .assembly-panel .part.inspect-part .part-card-icon{width:40px;height:40px}
+  }
+  @container(max-width:350px){
+    .assembly-panel .part.inspect-part,.assembly-panel .part.inspect-part.has-quick-choices{grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 10px;padding:9px;gap:6px}
+    .assembly-panel .part.inspect-part .part-card-icon{width:32px;height:32px}
+    .assembly-panel .part.inspect-part .part-card-icon svg{width:23px;height:23px}
+    .assembly-panel .part.inspect-part .price-callout,.assembly-panel .part.inspect-part:hover .price-callout{font-size:15px}
+    .assembly-panel .part.inspect-part .row-price,.assembly-panel .part.inspect-part.has-quick-choices .row-price{max-width:92px}
+    .assembly-insights>.build-insight{padding:10px}
+    .assembly-insights .upgrade-row{gap:5px 6px;padding:7px}
+    .assembly-insights .upgrade-delta{font-size:12px}
+  }
 }
+@media print{.gaming-reference{margin-top:10px}.upgrade-benefit,.upgrade-sources,.gaming-reference-note{font-size:11px;color:#243345}}

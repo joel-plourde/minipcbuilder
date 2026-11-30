@@ -36,29 +36,36 @@ try{
         assert.equal(connector.left,'-33px',selector+' connector placement');
       }
     }
-    assert.ok(Math.abs(a.width-b.width)<2,'unequal insight widths at '+width+': '+a.width+' / '+b.width);
+    if(width>820)assert.ok(b.width>a.width,'upgrade rows need more desktop width');else assert.ok(Math.abs(a.width-b.width)<2,'mobile insights share width');
     const specs=page.locator('.build-spec-cell'),upgrades=page.locator('.upgrade-row');
     assert.equal(await specs.count(),6);
     assert.equal(await upgrades.count(),5);
     const parts=page.locator('#parts .part');
     assert.equal(await parts.count(),8);
-    for(const [group,paired] of [[parts,width>820],[specs,true],[upgrades,true]]){
+    for(const [group,paired] of [[parts,width>820],[specs,true],[upgrades,false]]){
       const rows=await group.evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,overflow:node.scrollWidth>node.clientWidth+2};}));
       for(const row of rows){assert.equal(row.overflow,false,'tile overflow at '+width);assert.ok(row.height>=35,'tile spacing');}
       assert.equal(Math.abs(rows[0].y-rows[1].y)<2,paired,'expected paired tiles at '+width);
       if(paired)assert.ok(rows[1].x>=rows[0].x+rows[0].width-1,'tiles must not overlap');
+      if(group===specs&&width>820){assert.ok(Math.abs(rows[0].y-rows[2].y)<2,'three spec cubes across');assert.ok(rows[2].x>rows[1].x);assert.ok(rows[3].y>=rows[0].y+rows[0].height-1);}
       for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const a=rows[i],b=rows[j];assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,'tiles overlap');}
     }
     assert.ok(await page.locator('.build-spec-cell dd').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=16));
-    assert.ok(await page.locator('.upgrade-delta').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=14));
+    assert.ok(await page.locator('.upgrade-delta').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=12));
     const hardwareIcon=await page.locator('.build-spec-cell .insight-icon').first().boundingBox();
-    assert.ok(hardwareIcon.width>=34&&hardwareIcon.height>=34,'hardware icons need a visible anchor');
+    assert.ok(hardwareIcon.width>=27&&hardwareIcon.height>=27,'hardware icons need a visible anchor');
     assert.equal(await page.locator('.upgrade-transition .upgrade-arrow').count(),5);
     assert.equal(await page.locator('.upgrade-transition .upgrade-to').count(),5);
     assert.ok(await page.locator('.upgrade-delta[data-direction=increase]').count()>0);
     assert.ok(await page.locator('.upgrade-delta[data-direction=decrease]').count()>0);
+    assert.equal(await page.locator('.upgrade-benefit').count(),5);
+    assert.match(await page.locator('#gaming-reference').textContent(),/37\.6 FPS/);
+    assert.match(await page.locator('.upgrade-benefit[data-kind=measured]').textContent(),/37\.6 → 56\.4 FPS/);
+    for(const card of await parts.all()){
+      assert.ok(await card.evaluate(n=>{const label=n.querySelector('.part-name').getBoundingClientRect(),price=n.querySelector('.row-price').getBoundingClientRect(),picker=n.querySelector('.part-quick-choices')?.getBoundingClientRect();return price.x>=label.right-1&&Math.abs(price.y-label.y)<3&&(!picker||picker.y>=Math.max(label.bottom,price.bottom)-1)}),'price beside part; picker below');
+    }
     for(const row of await page.locator('.upgrade-row').all()){
-      assert.ok(await row.evaluate(n=>{const d=n.querySelector('.upgrade-delta').getBoundingClientRect(),r=n.getBoundingClientRect();return d.right<=r.right+1&&d.bottom<=r.bottom+1;}),'price callout must remain in its row');
+      assert.ok(await row.evaluate(n=>{const d=n.querySelector('.upgrade-delta').getBoundingClientRect(),r=n.getBoundingClientRect();const i=n.querySelector('.insight-icon').getBoundingClientRect(),l=n.querySelector('.upgrade-label').getBoundingClientRect();return d.right<=r.right+1&&d.bottom<=r.bottom+1&&d.x>=l.right-1&&Math.abs((d.y+d.height/2)-(i.y+i.height/2))<2;}),'price callout must remain in its row');
     }
     if(width>820){assert.ok(Math.abs(a.y-b.y)<2,'desktop insights must share row');const list=await bounds('.assembly-panel'),notes=await bounds('.assembly-notes');assert.ok(Math.abs(notes.y-list.y-(width>=1280?64:0))<2,'assembly and notes must align with desktop inset');assert.ok(Math.abs(a.height-b.height)<2,'desktop insight heights must match');const power=await bounds('.power-panel');assert.ok(list.y+list.height>=power.y+power.height-2,'left column must reach the bottom of the right column');}
     else assert.ok(b.y>=a.y+a.height-1,'mobile insights must stack');

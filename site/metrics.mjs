@@ -71,6 +71,29 @@ export function buildSpecifications(build){
     {key:'psu',label:'PSU',value:psu||'Not selected'}
   ];
 }
+// Published GPU-class averages from Tweakers' Expedition 33 benchmark table.
+export const expedition33Fps=Object.freeze({
+  '5080':Object.freeze({ultra:37.6,medium:62.5}),
+  '5090':Object.freeze({ultra:56.4,medium:91.2})
+});
+export function expedition33Impact(build,key,nextId){
+  const current=build.parts[key];
+  if(key==='gpu'){
+    const before=expedition33Fps[current],after=expedition33Fps[nextId];
+    if(!before)return {kind:'measured',text:after.ultra+' FPS · 4K Ultra average'};
+    const change=Math.round((after.ultra/before.ultra-1)*100);
+    return {kind:'measured',text:before.ultra+' → '+after.ultra+' FPS · 4K Ultra ('+(change>0?'+':'')+change+'%)'};
+  }
+  if(key==='cpu')return {kind:'expected',text:nextId===catalog.cpu[1][0]?'Mostly GPU-bound at 4K; more cores for other workloads.':'Mostly GPU-bound at 4K; fewer cores for other workloads.'};
+  if(key==='ram')return {kind:'expected',text:nextId===catalog.ram[1][0]?'32 GB already exceeds the 16 GB recommendation; extra multitasking headroom.':'32 GB still exceeds the 16 GB recommendation; less multitasking headroom.'};
+  if(key==='storage')return {kind:'unverified',text:nextId===catalog.storage[0][0]?'Faster rated SSD; same 2 TB. Game load-time gain unverified.':'Same 2 TB; game load-time difference unverified.'};
+  if(key==='psu'){
+    const before=powerDistribution(build),after=powerDistribution({...build,parts:{...build.parts,psu:nextId}});
+    const direction=before.capacity?(after.capacity>before.capacity?'More':'Less'):'Added';
+    return {kind:'headroom',text:direction+' power headroom: '+after.reserve+' W estimated reserve; no direct FPS gain.'};
+  }
+  return {kind:'unverified',text:'No verified game-specific comparison.'};
+}
 export function upgradePaths(build){
   return ['gpu','cpu','ram','storage','psu'].flatMap(key=>{
     const choices=quickChoices(key),current=choices.find(x=>x.id===build.parts[key]);
@@ -78,7 +101,7 @@ export function upgradePaths(build){
     const label=x=>key==='gpu'?'RTX '+x.label:key==='storage'?x.label+' PRO':x.label;
     return choices.filter(x=>x.id!==current?.id).map(next=>{
       const delta=Math.round((price(next.id)-price(current?.id))*100)/100;
-      return {key,from:current?label(current):'Empty slot',to:label(next),delta:[delta,delta]};
+      return {key,from:current?label(current):'Empty slot',to:label(next),delta:[delta,delta],impact:expedition33Impact(build,key,next.id)};
     });
   });
 }

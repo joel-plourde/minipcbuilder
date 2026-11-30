@@ -3,7 +3,7 @@ import {renderCase,renderElevation,renderGpuThumbnail} from './visual.mjs';
 
 import {installOrbit} from './orbit-controls.mjs';
 import {partIcon} from './icons.mjs';
-import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths} from './metrics.mjs';
+import {budgetDistribution,powerDistribution,compatibility,snapshot,compareBuilds,palette,assemblyNotes,quickChoices,configurationName,suggestedBuildName,canSaveBuild,namedSave,buildSpecifications,upgradePaths,expedition33Fps} from './metrics.mjs';
 import * as cloud from './cloud.mjs';
 import {initTheme,syncThemeAccess} from './theme.mjs';
 import {historyView,windowRows,retailerView,scanUpdate} from './history.mjs';
@@ -247,6 +247,17 @@ function paintInsights(){
     const title=metricElement('dt','');title.append(glyph(spec.key),metricElement('span','',spec.label));
     cell.append(title,metricElement('dd','',spec.value));return cell;
   }));
+  const gaming=el('gaming-reference'),fps=expedition33Fps[build.parts.gpu];
+  gaming.replaceChildren();
+  gaming.append(metricElement('p','gaming-reference-kicker','EXPEDITION 33 · 4K'),metricElement('strong','gaming-reference-gpu',build.parts.gpu?'RTX '+build.parts.gpu:'No GPU selected'));
+  if(fps){
+    const stats=metricElement('div','gaming-reference-stats');
+    for(const [label,value] of [['Ultra',fps.ultra],['Medium',fps.medium]]){
+      const stat=metricElement('div','gaming-reference-stat');stat.append(metricElement('span','',label),metricElement('strong','',value+' FPS'));stats.append(stat);
+    }
+    gaming.append(stats);
+  }
+  gaming.append(metricElement('p','gaming-reference-note',fps?'Published GPU-class averages, not a measurement of this FF07 build.':'Select a graphics card to see published performance.'));
   const signed=value=>value===0?money(0):(value>0?'+':'−')+money(Math.abs(value));
   el('upgrade-paths').replaceChildren(...upgradePaths(build).map(path=>{
     const row=metricElement('div','upgrade-row');
@@ -257,7 +268,8 @@ function paintInsights(){
     label.append(metricElement('span','upgrade-category',categories[path.key]),transition);
     const delta=metricElement('strong','upgrade-delta',rangeText(path.delta,signed));
     delta.dataset.direction=path.delta[0]>0?'increase':path.delta[1]<0?'decrease':'neutral';
-    row.append(glyph(path.key),label,delta);return row;
+    const benefit=metricElement('p','upgrade-benefit',path.impact.text);benefit.dataset.kind=path.impact.kind;
+    row.append(glyph(path.key),label,delta,benefit);return row;
   }));
 }
 function paintMetrics(){

@@ -16,3 +16,15 @@ test('system specifications reflect selected hardware and open slots',()=>{const
 test('upgrade paths show signed component-only differences and reverse on switching',()=>{const b=preset('5080-1200');let paths=upgradePaths(b);assert.equal(paths.length,5);assert.deepEqual(paths.find(x=>x.key==='cpu').delta,[255,255]);assert.deepEqual(paths.find(x=>x.key==='gpu').delta,[6401,6401]);assert.deepEqual(paths.find(x=>x.key==='ram').delta,[899.99,899.99]);assert.deepEqual(paths.find(x=>x.key==='storage').delta,[-120,-120]);assert.deepEqual(paths.find(x=>x.key==='psu').delta,[-110,-110]);b.parts.gpu='5090';b.tax=true;b.gpuFinish='white';assert.deepEqual(upgradePaths(b).find(x=>x.key==='gpu').delta,[-5800.01,-5800.01]);b.parts.gpu='';const empty=upgradePaths(b).filter(x=>x.key==='gpu');assert.equal(empty.length,2);assert.deepEqual(empty[0].delta,[2579.99,2579.99]);});
 
 test('9950X3D changes core count, planning load, upgrade and price without changing slot count',()=>{const b=preset('5080-1200');b.parts.cpu='100-100000719WOF';assert.equal(buildSpecifications(b).find(x=>x.key==='cpu').value,'16C / 32T');assert.equal(powerDistribution(b).load,690);assert.equal(powerDistribution(b).reserve,510);assert.deepEqual(upgradePaths(b).find(x=>x.key==='cpu').delta,[-255,-255]);assert.match(suggestedBuildName(b),/9950X3D/);assert.equal(estimateBreakdown(b).total[0],7299.98);});
+
+test('Expedition 33 impacts reverse on GPU selection and distinguish non-GPU benefits',async()=>{
+  const {expedition33Fps,expedition33Impact,upgradePaths}=await import('../site/metrics.mjs');
+  const b=preset(),p=upgradePaths(b);
+  assert.equal(expedition33Fps['5080'].ultra,37.6);
+  assert.equal(expedition33Fps['5090'].ultra,56.4);
+  assert.match(p.find(x=>x.key==='gpu').impact.text,/37\.6 → 56\.4 FPS.*\+50%/);
+  assert.match(upgradePaths(preset('5090')).find(x=>x.key==='gpu').impact.text,/56\.4 → 37\.6 FPS.*-33%/);
+  for(const key of ['cpu','ram','storage','psu'])assert.notEqual(p.find(x=>x.key===key).impact.kind,'measured');
+  assert.match(p.find(x=>x.key==='psu').impact.text,/578 W estimated reserve/);
+  assert.match(expedition33Impact({...b,parts:{...b.parts,gpu:''}},'gpu','5090').text,/56\.4 FPS/);
+});
